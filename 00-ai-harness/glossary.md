@@ -105,3 +105,4 @@ flowchart LR
 | Conventional Commits | — | Quy ước viết commit `loại(phạm vi): mô tả`, ví dụ `feat(api): …` |
 | Squash merge | — | Gộp mọi commit của PR thành một commit khi merge vào `main` |
 | Velocity | — | Số điểm story nhóm làm xong trong một sprint; dùng để lên kế hoạch sprint sau |
+| Guard | — | Bộ middleware kiểm quyền ghép sẵn theo cột Quyền của `api-spec.md` §3 (`apps/api/src/middleware/guards.ts`) |

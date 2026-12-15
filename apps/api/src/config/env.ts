@@ -5,13 +5,42 @@ import { z } from 'zod';
  * US-SETUP-01-AC03: thiếu biến bắt buộc thì dừng, báo TÊN biến, không in GIÁ TRỊ.
  * Story nào cần biến mới thì thêm vào schema này và .env.example trong cùng PR.
  */
-const envSchema = z.object({
-  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
-  WEB_ORIGIN: z.url(),
-  PORT: z.coerce.number().int().positive().default(3001),
-  LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error', 'silent']).default('info'),
-  APP_VERSION: z.string().default('0.1.0'),
-});
+const envSchema = z
+  .object({
+    NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+    WEB_ORIGIN: z.url(),
+    PORT: z.coerce.number().int().positive().default(3001),
+    LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error', 'silent']).default('info'),
+    APP_VERSION: z.string().default('0.1.0'),
+    // US-SETUP-02: Firebase Admin SDK. Production cần service account (JSON một dòng);
+    // máy mình và CI dùng Emulator (đặt FIREBASE_AUTH_EMULATOR_HOST).
+    FIREBASE_PROJECT_ID: z.string().min(1).default('demo-trekmate'),
+    FIREBASE_SERVICE_ACCOUNT: z.string().min(1).optional(),
+    FIREBASE_AUTH_EMULATOR_HOST: z.string().min(1).optional(),
+    FIRESTORE_EMULATOR_HOST: z.string().min(1).optional(),
+  })
+  .superRefine((env, ctx) => {
+    if (env.NODE_ENV === 'test') return; // test tự truyền bản giả qua createApp({ deps })
+    if (!env.FIREBASE_SERVICE_ACCOUNT && !env.FIREBASE_AUTH_EMULATOR_HOST) {
+      ctx.addIssue({ code: 'custom', path: ['FIREBASE_SERVICE_ACCOUNT'], message: 'required' });
+    }
+    if (env.NODE_ENV === 'production' && env.FIREBASE_AUTH_EMULATOR_HOST) {
+      // Không bao giờ để production tin token của Emulator.
+      ctx.addIssue({ code: 'custom', path: ['FIREBASE_AUTH_EMULATOR_HOST'], message: 'forbidden' });
+    }
+    if (env.FIREBASE_SERVICE_ACCOUNT && !isJsonObject(env.FIREBASE_SERVICE_ACCOUNT)) {
+      ctx.addIssue({ code: 'custom', path: ['FIREBASE_SERVICE_ACCOUNT'], message: 'invalid' });
+    }
+  });
+
+function isJsonObject(text: string): boolean {
+  try {
+    const value: unknown = JSON.parse(text);
+    return typeof value === 'object' && value !== null;
+  } catch {
+    return false;
+  }
+}
 
 export type Env = z.infer<typeof envSchema>;
 

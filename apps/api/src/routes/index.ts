@@ -1,0 +1,20 @@
+import type { Router } from 'express';
+import type { Env } from '../config/env.js';
+import type { Guards } from '../middleware/guards.js';
+import { healthRouter } from './health.js';
+
+export interface RouteContext {
+  env: Env;
+  guards: Guards;
+}
+
+/**
+ * Nơi gắn mọi router dưới `/api/v1`, theo bảng endpoint api-spec.md §3. Mỗi story thêm một dòng, ví dụ:
+ *   api.get('/me', ...ctx.guards.pendingOrActive, meHandler)                       // #5, US-AUTH-01
+ *   api.use('/trips/:tripId/tasks', ...ctx.guards.tripMember, tasksRouter)         // #23–25, US-COLLAB-04
+ *   api.use('/admin', ...ctx.guards.admin, adminRouter)                            // #30–31, US-ADMIN-01
+ * Router con dùng `Router({ mergeParams: true })` để đọc `:tripId`.
+ */
+export function registerRoutes(api: Router, ctx: RouteContext): void {
+  api.use(healthRouter(ctx.env));
+}

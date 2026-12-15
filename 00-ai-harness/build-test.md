@@ -11,8 +11,9 @@ Module đáp ứng hai đầu ra của T4: **test case và test data**, **kết 
 | Mức | Công cụ | Ở đâu | Kiểm gì |
 |---|---|---|---|
 | Unit | Vitest | `packages/shared/test`, `apps/api/test` (hàm thuần) | Quy tắc nghiệp vụ (BR), kiểm input, hàm tiện ích |
-| Integration API | Vitest + Supertest (+ Firebase Emulator khi cần dữ liệu) | `apps/api/test` | Endpoint: quyền, mã lỗi, ghi đúng dữ liệu, AC phía server |
-| Rules | `@firebase/rules-unit-testing` + Emulator | `apps/api/test/rules` | Mỗi dòng ma trận quyền `db-schema.md` §5 |
+| Integration API | Vitest + Supertest, phụ thuộc giả (`test/fakes.ts`) | `apps/api/test` | Endpoint: quyền, mã lỗi, ghi đúng dữ liệu, AC phía server |
+| Integration Emulator | Vitest + Supertest + Firebase Emulator (`npm run test:emulator`) | `apps/api/test/emulator` | Hành vi phụ thuộc Firebase thật: token, khoá, thu hồi phiên, đọc ghi Firestore |
+| Rules | `@firebase/rules-unit-testing` + Emulator | `apps/api/test/emulator/rules.emulator.test.ts` | Mỗi dòng ma trận quyền `db-schema.md` §5 |
 | Component | Vitest + Testing Library (jsdom) | `apps/web/test` | Trạng thái màn hình, xử lý mã lỗi, form giữ dữ liệu khi lỗi |
 | Test tay | Trình duyệt, checklist trong `test-cases.md` | — | Thứ khó tự động: email OTP thật, bản đồ, realtime hai trình duyệt, responsive |
 

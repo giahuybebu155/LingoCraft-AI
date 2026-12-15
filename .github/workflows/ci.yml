@@ -32,3 +32,25 @@ jobs:
         run: npm run build
       - name: Không có secret server trong bundle (US-SETUP-01-AC02)
         run: node scripts/check-bundle-secrets.mjs apps/web/dist
+
+  emulator:
+    # Test cần Firebase Emulator: token thật (US-SETUP-02) và Security Rules (db-schema.md §5)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/firebase/emulators
+          key: firebase-emulators-15.40.0
+      - run: npm ci
+      - name: Test với Emulator
+        run: npm run test:emulator

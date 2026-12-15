@@ -20,7 +20,8 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "build": "npm run build --workspaces --if-present",
-    "emulators": "firebase emulators:start --only auth,firestore"
+    "emulators": "npx --yes firebase-tools@15.40.0 emulators:start --only auth,firestore",
+    "test:emulator": "npx --yes firebase-tools@15.40.0 emulators:exec --only auth,firestore 'npm run test:emulator -w @trekmate/api'"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

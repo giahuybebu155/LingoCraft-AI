@@ -2,21 +2,29 @@ import cors from 'cors';
 import express, { type Express } from 'express';
 import { API_BASE_PATH } from '@trekmate/shared';
 import type { Env } from './config/env.js';
+import { createFirebaseDeps, type AppDeps } from './lib/deps.js';
 import { createLogger, type Logger } from './lib/logger.js';
 import { errorHandler, notFound } from './middleware/error-handler.js';
 import { requestId } from './middleware/request-id.js';
-import { healthRouter } from './routes/health.js';
+import { createGuards } from './middleware/guards.js';
+import { registerRoutes } from './routes/index.js';
 
-export interface AppDeps {
+export interface CreateAppOptions {
   env: Env;
   logger?: Logger;
+  /** Test truyền bản giả; bỏ trống thì dùng Firebase Admin SDK. */
+  deps?: AppDeps;
 }
 
 /**
  * Tạo app Express. Test gọi hàm này với env giả; src/index.ts gọi với process.env.
- * Thứ tự middleware theo api-spec.md §2. Router mới gắn dưới `api` theo bảng endpoint §3.
+ * Thứ tự middleware theo api-spec.md §2. Router mới gắn trong routes/index.ts.
  */
-export function createApp({ env, logger = createLogger(env.LOG_LEVEL) }: AppDeps): Express {
+export function createApp({
+  env,
+  logger = createLogger(env.LOG_LEVEL),
+  deps = createFirebaseDeps(env),
+}: CreateAppOptions): Express {
   const app = express();
   app.disable('x-powered-by');
 
@@ -25,8 +33,7 @@ export function createApp({ env, logger = createLogger(env.LOG_LEVEL) }: AppDeps
   app.use(express.json({ limit: '100kb' }));
 
   const api = express.Router();
-  api.use(healthRouter(env));
-  // US-SETUP-02: api.use(auth, accountStatus) trước các router cần đăng nhập.
+  registerRoutes(api, { env, guards: createGuards(deps) });
 
   app.use(API_BASE_PATH, api);
   app.use(notFound);

@@ -1,7 +1,8 @@
 import { createApp } from '../src/app.js';
 import { loadEnv } from '../src/config/env.js';
+import { fakeDeps } from './fakes.js';
 
-/** App dùng cho test: env tối thiểu, tắt log. */
+/** App dùng cho test: env tối thiểu, tắt log, phụ thuộc giả (không gọi Firebase). */
 export function testApp(overrides: Record<string, string> = {}) {
   const env = loadEnv({
     NODE_ENV: 'test',
@@ -9,5 +10,5 @@ export function testApp(overrides: Record<string, string> = {}) {
     LOG_LEVEL: 'silent',
     ...overrides,
   });
-  return createApp({ env });
+  return createApp({ env, deps: fakeDeps() });
 }
