@@ -74,6 +74,8 @@ graph LR
     C --> D[Step 4: Product Vision & OKRs]
     D --> E[Step 5: Lean Canvas 9-Box Mapping]
     E --> F[Step 6: MVP MoSCoW Filtering]
+    F --> G[Step 7: Value Proposition Canvas]
+    G --> H[Step 8: User Journey Map]
 ```
 
 ### Step 1: Phân tích Thị trường & Đối thủ (`analyze_market_gaps`)
@@ -97,6 +99,18 @@ graph LR
 
 ### Step 6: Lọc Phạm vi MVP theo Ma trận MoSCoW (`prioritize_mvp_moscow`)
 * Phân định rõ ràng: Must Have (3 Scope cốt lõi trong 4 tuần Vibe Code) vs Won't Have (loại bỏ đặt vé/khách sạn trực tiếp và AI 3D để chống quá tải).
+
+### Step 7: Value Proposition Canvas (`map_value_proposition`)
+* **Đầu vào:** persona (Goals, Pain Points), `02-problem-statement.md`, UVP trong `04-product-canvas.md`, tính năng MVP trong `03-requirements/prd.md` §2 (mã `F-Sn-nn`) và `00-ai-harness/decision-log.md` (phạm vi đã cắt).
+* **Chỉ thị cho Agent:** Mỗi persona một canvas. Bên **Customer Profile**: Customer Jobs, Pains, Gains, mỗi dòng có mã (`J-Pn-nn`, `PA-Pn-nn`, `G-Pn-nn`) và trích nguồn. Bên **Value Map**: Products & Services (chỉ tính năng có trong PRD), Pain Relievers, Gain Creators, mỗi dòng ghi mã pain/gain nó giải quyết.
+* **Bảng Fit bắt buộc:** pain/gain → tính năng → mức đáp ứng (Đủ / Một phần / Chưa, có lý do). Tính năng bị chuyển ra ngoài hai tuần code (DEC-03) ghi "Một phần" hoặc "Chưa" cho đúng thực tế, không tô đẹp.
+* **Cấm:** thêm tính năng không có trong PRD; thêm pain không có trong persona hay problem statement (thiếu bằng chứng thì ghi `[TBD]`).
+
+### Step 8: User Journey Map (`map_user_journey`)
+* **Đầu vào:** như Step 7, cộng `06-value-proposition.md`, màn hình trong `02-design-system/prototype-screens.md`, User Story trong `03-requirements/user-stories/`.
+* **Chỉ thị cho Agent:** Vẽ hai hành trình cho Persona ưu tiên: **Hiện tại (As-is)** khi dùng 4–6 công cụ rời rạc, và **Với TrekMate MVP (To-be)**. Mỗi giai đoạn có: Hành động, Điểm chạm (touchpoint), Suy nghĩ, Cảm xúc (1–5), Pain (mã từ Step 7), Cơ hội. To-be thêm cột Màn hình (Screen ID) và User Story.
+* **Sơ đồ:** Mermaid `journey` cho cả As-is và To-be (cảm xúc 1–5). Thêm bảng "Moment of truth" (2–3 khoảnh khắc quyết định người dùng ở lại hay bỏ đi) gắn với NFR đo được.
+* **Cấm:** đưa vào To-be bước mà MVP chưa làm (đánh dấu "Sau MVP" thay vì vẽ như đã có).
 
 ---
 

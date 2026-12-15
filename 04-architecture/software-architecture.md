@@ -151,7 +151,7 @@ sequenceDiagram
 - **Rules:** từ chối ghi mọi collection; cho đọc khi token có `status == 'active'` và uid thuộc `memberIds` ([db-schema.md](./db-schema.md) §5).
 - **Secret:** `GEMINI_API_KEY`, `PLACES_API_KEY`, `FIREBASE_SERVICE_ACCOUNT`, `SMTP_*` chỉ ở biến môi trường của project API trên Vercel. Khoá Maps JS ở FE là khoá riêng, giới hạn theo domain.
 - **Dữ liệu cá nhân:** OTP lưu băm; log không chứa mật khẩu, OTP, token, nội dung prompt (NFR-12).
-- **Rủi ro R-A1:** listener Firestore ở FE vẫn đọc được tới khi ID token cũ hết hạn (thời hạn token do Firebase đặt, tra khi chạy) sau khi bị khoá. Giảm thiểu: FE gọi `GET /me` khi mở app và mỗi lần API trả `account-locked` thì đăng xuất ngay. Chấp nhận cho MVP `[PROP]`.
+- **Rủi ro R-A1:** listener Firestore ở FE vẫn đọc được tới khi ID token cũ hết hạn (thời hạn token do Firebase đặt, tra khi chạy) sau khi bị khoá. Giảm thiểu: FE gọi `GET /me` khi mở app và mỗi lần API trả `account-locked` thì đăng xuất ngay. Đã chấp nhận cho MVP [DEC: DEC-11].
 
 ## 6. Đáp ứng NFR
 
@@ -230,15 +230,15 @@ package.json                 npm workspaces
 |---|---|---|---|---|
 | ADR-01 | BE là Express trên Vercel Function | Firebase Cloud Functions | Giữ kiến trúc nhóm đã trình bày; test bằng Supertest; phụ thuộc giới hạn thời gian function của Vercel | [DEC: DEC-04] |
 | ADR-02 | FE React + Vite + TypeScript | React + JavaScript | Kiểu dùng chung với BE qua `packages/shared` | [DEC: DEC-05] |
-| ADR-03 | Mọi ghi qua API, client chỉ đọc Firestore | Client ghi thẳng qua Rules | Quy tắc nghiệp vụ ở một chỗ; Rules đơn giản; mỗi thao tác ghi thêm một lượt mạng | [PROP] |
-| ADR-04 | OTP tự làm: mã 6 số băm trong Firestore, gửi qua SMTP (Nodemailer) | Link xác minh email có sẵn của Firebase | Đúng yêu cầu "OTP" của Scope 1; nhóm tự lo hạn, số lần thử, chống spam | [PROP], A-2 |
+| ADR-03 | Mọi ghi qua API, client chỉ đọc Firestore | Client ghi thẳng qua Rules | Quy tắc nghiệp vụ ở một chỗ; Rules đơn giản; mỗi thao tác ghi thêm một lượt mạng | [DEC: DEC-09] |
+| ADR-04 | OTP tự làm: mã 6 số băm trong Firestore, gửi qua SMTP (Nodemailer) | Link xác minh email có sẵn của Firebase | Đúng yêu cầu "OTP" của Scope 1; nhóm tự lo hạn, số lần thử, chống spam; SMTP Gmail cho MVP | [DEC: DEC-10], A-2 |
 | ADR-05 | Model Gemini qua biến môi trường | Ghim tên model trong code | Đổi model không cần sửa code | [DEC: DEC-06] |
 | ADR-06 | Monorepo npm workspaces trong repo này | Repo code riêng | Một PR chứa cả code, test, tài liệu | [DEC: DEC-07] |
 | ADR-07 | Toạ độ chỉ từ Places, không từ AI | Tin toạ độ AI trả | Đúng Luật 1 và NFR-03; thêm chi phí Places | [DEC: skill.md Luật 1] |
 
 ## Giả định
 
-- Dịch vụ SMTP cụ thể (Gmail với mật khẩu ứng dụng, hoặc dịch vụ gửi mail giao dịch) chưa chốt; ADR-04 chỉ cố định giao thức `[PROP]`.
+- Gmail SMTP có giới hạn số email gửi mỗi ngày; đủ cho MVP và UAT `[TBD: tra hạn mức khi cấu hình]` (DEC-10).
 - Firebase gói Spark có đủ cho Admin SDK, Auth, Firestore ở quy mô MVP `[TBD: tra hạn mức khi tạo project]`.
 
 ## Báo lại cho giai đoạn trước

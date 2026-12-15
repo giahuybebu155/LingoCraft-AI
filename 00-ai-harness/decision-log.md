@@ -31,6 +31,9 @@ Nơi ghi mọi quyết định đã chốt của PO và nhóm. AI phải đọc 
 | DEC-06 | 15/12/2026 | Tài liệu ghi "Gemini API (dòng Flash)"; tên model cụ thể chỉ chốt trong AI contract và đặt ở biến môi trường `GEMINI_MODEL` | Ghim "Gemini 1.5 Flash" (Google đã ngừng model này) | PO | README, 01-discovery, skill.md; xử lý R-3 | |
 | DEC-07 | 15/12/2026 | Code đặt **cùng repo** này: `apps/web` (FE), `apps/api` (BE) | Repo code riêng | PO | Cấu trúc repo T3 | |
 | DEC-08 | 15/12/2026 | `00-ai-harness/` là nguồn chuẩn của mọi skill. `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md` chỉ trỏ về đây | Mỗi công cụ AI một bộ hướng dẫn riêng | PO | Cách nhóm dùng AI | |
+| DEC-09 | 15/12/2026 | Mọi thao tác ghi dữ liệu đi qua API Express; client chỉ đọc Firestore cho phần realtime (ADR-03) | Client ghi thẳng Firestore qua Security Rules | PO | `04-architecture/*`, Rules | |
+| DEC-10 | 15/12/2026 | OTP tự làm (mã 6 số băm trong Firestore), gửi email qua SMTP Gmail bằng mật khẩu ứng dụng cho MVP; đổi dịch vụ qua biến môi trường `SMTP_*` (ADR-04) | Link xác minh có sẵn của Firebase; dịch vụ gửi mail trả phí | PO | US-AUTH-02, US-AUTH-03, US-ADMIN-01 | |
+| DEC-11 | 15/12/2026 | Chấp nhận rủi ro R-A1: tài khoản vừa bị khoá còn đọc realtime tới khi ID token cũ hết hạn; FE đăng xuất ngay khi API trả `account-locked` | Kiểm thêm trạng thái trong mọi listener | PO | `software-architecture.md` §5 | |
 
 ## Đã xử lý từ open-decisions
 

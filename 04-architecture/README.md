@@ -25,16 +25,18 @@ flowchart LR
 
 | File | Nội dung | Mức tin cậy | Khoảng trống lớn nhất |
 |---|---|---|---|
-| [software-architecture.md](./software-architecture.md) | C4, luồng chính, bảo mật, NFR, deploy, cấu trúc repo, ADR | trung bình | Giới hạn thời gian function Vercel `[TBD]`; dịch vụ SMTP |
+| [software-architecture.md](./software-architecture.md) | C4, luồng chính, bảo mật, NFR, deploy, cấu trúc repo, ADR | trung bình | Giới hạn thời gian function Vercel `[TBD]` |
 | [db-schema.md](./db-schema.md) | 14 collection, kiểu TypeScript, index, ma trận quyền | trung bình | Phụ thuộc OPEN-01 (quyền trong chuyến) |
 | [api-spec.md](./api-spec.md) | 31 dòng endpoint, middleware, mã lỗi, realtime | trung bình | Chi tiết endpoint T4–T5 bổ sung khi làm story |
 | [ai-contract.md](./ai-contract.md) | Prompt, JSON Schema, xác minh Places, lỗi, 8 test | trung bình | Kiểm tra structured output của model khi tích hợp |
 
-## Câu hỏi cho Tech Lead / PO
+## Câu hỏi đã trả lời
 
-1. **ADR-03:** mọi thao tác ghi đi qua API, client chỉ đọc Firestore. Đồng ý? (Khuyến nghị: đồng ý, để quy tắc nghiệp vụ nằm một chỗ.)
-2. **ADR-04:** OTP tự làm và gửi qua SMTP. Dùng Gmail mật khẩu ứng dụng hay một dịch vụ gửi mail giao dịch? (Khuyến nghị: Gmail cho MVP vì miễn phí, đổi được qua biến môi trường.)
-3. **R-A1:** chấp nhận tài khoản bị khoá còn đọc realtime được tới khi token cũ hết hạn? (Khuyến nghị: chấp nhận cho MVP.)
+| Câu hỏi | Trả lời | Ngày |
+|---|---|---|
+| ADR-03 mọi thao tác ghi qua API | Đồng ý — DEC-09 | 15/12/2026 |
+| ADR-04 OTP qua SMTP | Gmail mật khẩu ứng dụng cho MVP — DEC-10 | 15/12/2026 |
+| R-A1 tài khoản bị khoá còn đọc realtime tới khi token hết hạn | Chấp nhận cho MVP — DEC-11 | 15/12/2026 |
 
 ## Báo lại cho giai đoạn trước
 

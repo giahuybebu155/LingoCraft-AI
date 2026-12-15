@@ -64,6 +64,7 @@ graph TD
 │   ├── prompts-and-reviews.md                # Nhật ký Human-in-the-loop & review thực tế
 │   ├── skill.md                              # PO Discovery Skill (Single Source of Truth)
 │   ├── ui-ux-skill.md                        # UI/UX Web Design & Component Skill
+│   ├── ui-ux-prototype.md                    # Module prototype bấm thử (GĐ2, T2)
 │   ├── requirements-skill.md                 # Requirements Skill GĐ3 (PRD + User Stories)
 │   ├── requirements-contract.md              # Quy tắc chung GĐ3: thẻ nguồn, ID, truy vết, AC
 │   ├── requirements-prd.md                   # Module PRD
@@ -81,13 +82,16 @@ graph TD
 │   ├── 03-product-vision.md                  # Tầm nhìn Geoffrey Moore, 3 Goals & SMART OKRs
 │   ├── 04-product-canvas.md                  # Product Canvas, Lean Canvas 9 ô & User Journey
 │   ├── 05-mvp-moscow.md                      # Phân loại phạm vi MVP theo ma trận MoSCoW
+│   ├── 06-value-proposition.md               # Value Proposition Canvas 2 persona + bảng Fit với MVP
+│   ├── 07-user-journey-map.md                # Hành trình As-is / To-be, Moment of truth
 │   └── personas/                             # Chân dung người dùng từ dữ liệu thực tế
 │       ├── persona-01-student.md             # Bạn An - Sinh viên VKU (Trưởng nhóm du lịch tiết kiệm)
 │       └── persona-02-working-pro.md         # Anh Tuấn - Nhân viên văn phòng (Du lịch ngắn ngày)
 ├── 02-design-system/                         # Hệ thống thiết kế giao diện (V2 DRAFT)
 │   ├── design-tokens-v2.md                   # Màu, chữ, khoảng cách, Light/Dark
 │   ├── component-library-v2.md               # Component tái sử dụng + quy trình Vibe Coding tạm thời
-│   └── prototype-screens.md                  # Đặc tả 32 màn hình (Screen ID)
+│   ├── prototype-screens.md                  # Đặc tả 32 màn hình (Screen ID)
+│   └── prototype/                            # Prototype HTML bấm thử luồng MVP (index.html + README)
 ├── 03-requirements/                          # Đặc tả yêu cầu & User Stories (V1 DRAFT, chờ PO review)
 │   ├── README.md                             # Mục lục, đầu vào đã dùng, bảng độ phủ
 │   ├── prd.md                                # PRD: FR, BR, NFR, vai trò, thực thể nghiệp vụ
