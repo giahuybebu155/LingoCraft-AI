@@ -31,7 +31,7 @@ Mọi tác vụ do AI Agent thực hiện bắt buộc phải bám sát dữ li�
 * **Đơn vị thực hiện:** Nhóm F5 — Trường Đại học CNTT & Truyền thông Việt - Hàn (VKU).
 * **3 Trụ cột Phạm vi (3 System Scopes) bắt buộc:**
   1. **SCOPE 1 — Quản lý Tài khoản & Phân quyền:** Đăng ký, đăng nhập xác thực mã OTP qua Email, cập nhật hồ sơ sở thích cá nhân/gu du lịch (phượt, nghỉ dưỡng, ẩm thực, văn hóa), phân quyền Người dùng (Traveler) vs Quản trị viên (Admin), cơ chế khóa tài khoản vi phạm (Revoke Token) và gửi email thông báo.
-  2. **SCOPE 2 — Quản lý Lịch trình & Công việc:** Lập kế hoạch du lịch bằng Google Gemini 1.5 Flash API (< 30s), tối ưu tuyến đường tương tác trên Google Maps Platform (kéo thả điểm đến, trích xuất tọa độ POI, tính khoảng cách ngắn nhất), phân công Checklist công việc nhóm thời gian thực (Realtime Kanban ToDo $\rightarrow$ InProgress $\rightarrow$ Done) qua liên kết link/QR.
+  2. **SCOPE 2 — Quản lý Lịch trình & Công việc:** Lập kế hoạch du lịch bằng Google Gemini API (dòng Flash, tên model chốt trong AI contract) (< 30s), tối ưu tuyến đường tương tác trên Google Maps Platform (kéo thả điểm đến, trích xuất tọa độ POI, tính khoảng cách ngắn nhất), phân công Checklist công việc nhóm thời gian thực (Realtime Kanban ToDo $\rightarrow$ InProgress $\rightarrow$ Done) qua liên kết link/QR.
   3. **SCOPE 3 — Quản lý Ngân sách & Chi phí:** Thiết lập tổng hạn mức và tự động phân bổ theo tỷ lệ vàng (Di chuyển 30%, Lưu trú/Phòng 30%, Ăn uống 25%, Dự phòng 15%); bóc tách chi phí thực tế, trừ tự động và trực quan hóa biểu đồ tròn (Pie Chart) kèm cảnh báo đỏ khi chi tiêu vượt quá 90%; tự động tính toán bù trừ chênh lệch và quyết toán chia tiền nhóm qua mã VietQR chuẩn NAPAS 247.
 * **Dữ liệu thực nghiệm & Case Study thực tế:**
   * **Kịch bản thực tế (Slide 10):** Bạn An (Sinh viên VKU) làm trưởng nhóm lập kế hoạch chuyến đi Đà Nẵng – Hà Nội (4N3Đ) cho 4 người với ngân sách 3.500.000 VNĐ/người. Kết quả: Tạo lịch trình hoàn chỉnh trong 45 giây, gợi ý 12 điểm đến tối ưu tuyến ngắn nhất không bị ngược đường, quản lý ngân sách đạt độ chính xác 92% so với thực tế.
@@ -74,6 +74,8 @@ graph LR
     C --> D[Step 4: Product Vision & OKRs]
     D --> E[Step 5: Lean Canvas 9-Box Mapping]
     E --> F[Step 6: MVP MoSCoW Filtering]
+    F --> G[Step 7: Value Proposition Canvas]
+    G --> H[Step 8: User Journey Map]
 ```
 
 ### Step 1: Phân tích Thị trường & Đối thủ (`analyze_market_gaps`)
@@ -98,6 +100,18 @@ graph LR
 ### Step 6: Lọc Phạm vi MVP theo Ma trận MoSCoW (`prioritize_mvp_moscow`)
 * Phân định rõ ràng: Must Have (3 Scope cốt lõi trong 4 tuần Vibe Code) vs Won't Have (loại bỏ đặt vé/khách sạn trực tiếp và AI 3D để chống quá tải).
 
+### Step 7: Value Proposition Canvas (`map_value_proposition`)
+* **Đầu vào:** persona (Goals, Pain Points), `02-problem-statement.md`, UVP trong `04-product-canvas.md`, tính năng MVP trong `03-requirements/prd.md` §2 (mã `F-Sn-nn`) và `00-ai-harness/decision-log.md` (phạm vi đã cắt).
+* **Chỉ thị cho Agent:** Mỗi persona một canvas. Bên **Customer Profile**: Customer Jobs, Pains, Gains, mỗi dòng có mã (`J-Pn-nn`, `PA-Pn-nn`, `G-Pn-nn`) và trích nguồn. Bên **Value Map**: Products & Services (chỉ tính năng có trong PRD), Pain Relievers, Gain Creators, mỗi dòng ghi mã pain/gain nó giải quyết.
+* **Bảng Fit bắt buộc:** pain/gain → tính năng → mức đáp ứng (Đủ / Một phần / Chưa, có lý do). Tính năng bị chuyển ra ngoài hai tuần code (DEC-03) ghi "Một phần" hoặc "Chưa" cho đúng thực tế, không tô đẹp.
+* **Cấm:** thêm tính năng không có trong PRD; thêm pain không có trong persona hay problem statement (thiếu bằng chứng thì ghi `[TBD]`).
+
+### Step 8: User Journey Map (`map_user_journey`)
+* **Đầu vào:** như Step 7, cộng `06-value-proposition.md`, màn hình trong `02-design-system/prototype-screens.md`, User Story trong `03-requirements/user-stories/`.
+* **Chỉ thị cho Agent:** Vẽ hai hành trình cho Persona ưu tiên: **Hiện tại (As-is)** khi dùng 4–6 công cụ rời rạc, và **Với TrekMate MVP (To-be)**. Mỗi giai đoạn có: Hành động, Điểm chạm (touchpoint), Suy nghĩ, Cảm xúc (1–5), Pain (mã từ Step 7), Cơ hội. To-be thêm cột Màn hình (Screen ID) và User Story.
+* **Sơ đồ:** Mermaid `journey` cho cả As-is và To-be (cảm xúc 1–5). Thêm bảng "Moment of truth" (2–3 khoảnh khắc quyết định người dùng ở lại hay bỏ đi) gắn với NFR đo được.
+* **Cấm:** đưa vào To-be bước mà MVP chưa làm (đánh dấu "Sau MVP" thay vì vẽ như đã có).
+
 ---
 
 ## 5. Nhật ký Con người Kiểm soát & Sửa lỗi AI (Human-in-the-loop Audit Log)
@@ -106,7 +120,7 @@ graph LR
 | :--- | :--- | :--- | :--- |
 | **AUDIT-01** | **Phạm vi & Tính năng MVP**<br>*(Project Manager)* | AI tự ý đưa tính năng Booking phòng khách sạn trực tiếp và liên kết cổng thanh toán quốc tế Visa/Mastercard vào Must-Have, làm vỡ khung thời gian 4 tuần Vibe Code MVP. | Khóa cứng **Luật 2 (Anti-Scope Creep)**: Chuyển toàn bộ chức năng đặt dịch vụ trực tiếp sang *Won't Have*, chỉ tập trung 3 Scope cốt lõi: Tài khoản, Lên lịch AI + Maps + Checklist, và Quản lý ngân sách + VietQR. |
 | **AUDIT-02** | **Chân dung Persona & Ngân sách**<br>*(UI/UX Lead)* | AI tạo persona người dùng đi tour sang trọng với ngân sách 20 triệu/chuyến, không khớp thực tế sinh viên và báo cáo slide VKU. | Chuẩn hóa Persona 01 bám sát Case Study: Bạn An (Sinh viên VKU), ngân sách 3.500.000 VNĐ/người cho chuyến đi 4N3Đ Đà Nẵng – Hà Nội, bổ sung đầy đủ ánh xạ sang giao diện Web Responsive. |
-| **AUDIT-03** | **Quản trị Rủi ro Kỹ thuật**<br>*(AI Integration Developer)* | AI không tính đến rủi ro nghẽn Quota hoặc quá tải thời gian phản hồi của Gemini 1.5 Flash API khi nhiều người dùng cùng tạo lịch trình. | Bổ sung phương án ứng phó vào Skill: Sử dụng cơ chế Caching dữ liệu lịch trình mẫu trên Cloud Firestore để giảm tải request trực tiếp và đảm bảo KPI phản hồi $< 30\text{s}$. |
+| **AUDIT-03** | **Quản trị Rủi ro Kỹ thuật**<br>*(AI Integration Developer)* | AI không tính đến rủi ro nghẽn Quota hoặc quá tải thời gian phản hồi của Gemini API (dòng Flash) khi nhiều người dùng cùng tạo lịch trình. | Bổ sung phương án ứng phó vào Skill: Sử dụng cơ chế Caching dữ liệu lịch trình mẫu trên Cloud Firestore để giảm tải request trực tiếp và đảm bảo KPI phản hồi $< 30\text{s}$. |
 
 ---
 

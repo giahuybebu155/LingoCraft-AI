@@ -1,6 +1,6 @@
-﻿> **Liên kết ngữ cảnh:** [UI/UX Skill](../00-ai-harness/ui-ux-skill.md) | [Design Tokens](./design-tokens.md) | [Screens](./prototype-screens.md) | [Product Backlog](../03-requirements/product-backlog.md)
+﻿> **Liên kết ngữ cảnh:** [UI/UX Skill](../00-ai-harness/ui-ux-skill.md) | [Design Tokens](./design-tokens-v2.md) | [Screens](./prototype-screens.md) | [Product Backlog](../03-requirements/product-backlog.md)
 
-# Component Library — SmartTrip Web
+# Component Library — TrekMate
 
 Đặc tả component tái sử dụng cho web responsive. Tên component là đề xuất; implementation cụ thể cần theo framework đã được nhóm chốt. Mọi giao diện dùng token ngữ nghĩa thay vì mã màu cứng và ưu tiên component có sẵn trong thư viện.
 
@@ -80,11 +80,11 @@ Hiển thị nguồn và thời điểm cập nhật bên cạnh dữ liệu gi�
 - Mọi thao tác có thể dùng bàn phím; focus không bị che và thứ tự tab theo luồng đọc.
 - Kiểm tra ở độ phóng đại 200%, tương phản và chế độ giảm chuyển động.
 
-## 5. Vibe Coding Skill — TripMate
+## 5. Vibe Coding Skill — TrekMate
 
 ### 5.1. Mục tiêu
 
-Quy chuẩn hóa quy trình sử dụng AI hỗ trợ lập trình (**Vibe Coding**) cho dự án **TripMate**, đảm bảo code sinh ra đồng nhất với Design Tokens, tuân thủ Component Library, sạch, dễ bảo trì và xử lý minh bạch dữ liệu du lịch/AI.
+Quy chuẩn hóa quy trình sử dụng AI hỗ trợ lập trình (**Vibe Coding**) cho dự án **TrekMate**, đảm bảo code sinh ra đồng nhất với Design Tokens, tuân thủ Component Library, sạch, dễ bảo trì và xử lý minh bạch dữ liệu du lịch/AI.
 
 ### 5.2. Nguyên tắc cốt lõi khi prompting (Context-First)
 
@@ -97,9 +97,9 @@ Quy chuẩn hóa quy trình sử dụng AI hỗ trợ lập trình (**Vibe Codin
 1. **Định nghĩa phạm vi nhỏ (Atomic Task):** Chia tính năng thành từng khối nhỏ, ví dụ chỉ làm `TripRequestForm`, `ActivityCard` hoặc `BudgetSummary`.
 2. **Sinh khung giao diện và trạng thái:** Yêu cầu code đầy đủ các trạng thái bắt buộc: `default`, `hover`, `focus-visible`, `disabled`, `loading`, `error` và `empty`.
 3. **Kiểm tra Accessibility và Responsive:** Rà soát `aria-describedby`, điều hướng bàn phím, chiều cao nút tối thiểu 44px, tương phản WCAG AA, `prefers-reduced-motion`, Desktop hai cột và Mobile/Tablet một cột.
-4. **Review và Commit:** Đọc hiểu toàn bộ code AI sinh ra, loại bỏ code thừa và kiểm tra tính nhất quán với nghiệp vụ TripMate trước khi commit.
+4. **Review và Commit:** Đọc hiểu toàn bộ code AI sinh ra, loại bỏ code thừa và kiểm tra tính nhất quán với nghiệp vụ TrekMate trước khi commit.
 
-### 5.4. TripMate Guardrails
+### 5.4. TrekMate Guardrails
 
 - Tách bạch khoản có giá thật, khoản ước tính và khoản chưa xác định trong `BudgetSummary`.
 - Dữ liệu lịch trình hoặc giá cả từ AI/người ngoài phải đi kèm `ItineraryStatus`, nhãn độ tin cậy và thời điểm cập nhật.

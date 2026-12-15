@@ -120,7 +120,7 @@ flowchart LR
 ## 6. Ranh giới
 
 - Không viết code, không tạo file ngoài `03-requirements/` (trừ thêm thuật ngữ vào `00-ai-harness/glossary.md`).
-- Không thiết kế cơ sở dữ liệu hay API chi tiết: đó là việc của `04-architecture/`. US chỉ ghi **thực thể nghiệp vụ** (Trip, Expense…) và hành vi; kiến trúc sẽ chuyển thành schema và endpoint.
+- Không thiết kế cơ sở dữ liệu hay API chi tiết: đó là việc của `04-architecture/`, viết theo [architecture-skill.md](./architecture-skill.md). US chỉ ghi **thực thể nghiệp vụ** (Trip, Expense…) và hành vi; kiến trúc sẽ chuyển thành schema và endpoint.
 - Không đổi phạm vi MVP, màn hình hay quyết định giai đoạn trước. Cần đổi thì ghi `REQ-OPEN-nn`.
 - Giai đoạn kết thúc khi PRD và User Stories được PO duyệt (`APPROVED`), hoặc phần còn thiếu được PO chấp nhận để trống và ghi lý do trong `open-decisions.md`.
 

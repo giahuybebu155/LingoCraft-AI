@@ -1,6 +1,6 @@
-﻿> **Liên kết ngữ cảnh:** [UI/UX Skill](../00-ai-harness/ui-ux-skill.md) | [Personas](../01-discovery/personas/persona-01-trip-planner.md) | [Component Library](./component-library.md) | [Screens](./prototype-screens.md) | [Backlog](../03-requirements/product-backlog.md)
+﻿> **Liên kết ngữ cảnh:** [UI/UX Skill](../00-ai-harness/ui-ux-skill.md) | [Personas](../01-discovery/personas/persona-01-student.md) | [Component Library](./component-library-v2.md) | [Screens](./prototype-screens.md) | [Backlog](../03-requirements/product-backlog.md)
 
-# Design Tokens — SmartTrip Web
+# Design Tokens — TrekMate
 
 ## 1. Hướng thiết kế
 

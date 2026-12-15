@@ -11,13 +11,14 @@ context_vault:
   - 01-discovery/05-mvp-moscow.md
   - 01-discovery/personas/persona-01-student.md
   - 01-discovery/personas/persona-02-working-pro.md
-  - 02-design-system/design-tokens.md
-  - 02-design-system/component-library.md
+  - 02-design-system/design-tokens-v2.md
+  - 02-design-system/component-library-v2.md
+  - 00-ai-harness/ui-ux-prototype.md
   - 02-design-system/prototype-screens.md
   - 03-requirements/product-backlog.md
 ---
 
-> **Liên kết ngữ cảnh:** [Skill Discovery (SSOT)](./skill.md) | [PO Kit](./po-kit.md) | [Persona Student](../01-discovery/personas/persona-01-student.md) | [Persona Working Pro](../01-discovery/personas/persona-02-working-pro.md) | [Design Tokens](../02-design-system/design-tokens.md) | [Component Library](../02-design-system/component-library.md) | [Product Backlog](../03-requirements/product-backlog.md)
+> **Liên kết ngữ cảnh:** [Skill Discovery (SSOT)](./skill.md) | [PO Kit](./po-kit.md) | [Persona Student](../01-discovery/personas/persona-01-student.md) | [Persona Working Pro](../01-discovery/personas/persona-02-working-pro.md) | [Design Tokens](../02-design-system/design-tokens-v2.md) | [Component Library](../02-design-system/component-library-v2.md) | [Product Backlog](../03-requirements/product-backlog.md)
 
 # SKILL: Product Designer & Web SPA UI/UX Agent (`ui-ux-skill.md`)
 
@@ -66,6 +67,8 @@ flowchart LR
     C --> D["Step 4: Sinh Giao dien React SPA"]
     E["Step 5: Kiem tra Responsive & Accessibility"] <-- D
 ```
+
+**Trước khi có code (Tuần 2):** chạy **Step 0 — Prototype bấm thử** theo module [ui-ux-prototype.md](./ui-ux-prototype.md): dựng bản HTML tĩnh dùng đúng token, nối các Screen ID của luồng chính, để PO và nhóm bấm thử trước khi viết React. Step 1–5 ở trên áp dụng khi code ở GĐ4.
 
 ### 5 Domain Components Trọng Tâm Cần Chuẩn Hóa
 1. **`ItineraryTimelineCard`:** Thẻ địa điểm du lịch kèm giờ gợi ý, ảnh thumbnail, danh mục và nút kéo thả đổi thứ tự.

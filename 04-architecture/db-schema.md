@@ -1,0 +1,373 @@
+---
+topic: Database Schema (Firestore)
+status: DRAFT
+sources: [03-requirements/prd.md, 03-requirements/user-stories/us-01-auth-and-profile.md, 03-requirements/user-stories/us-02-ai-itinerary-generator.md, 03-requirements/user-stories/us-03-interactive-map-routing.md, 03-requirements/user-stories/us-04-group-task-checklist.md, 03-requirements/user-stories/us-05-budget-expense-vietqr.md, 03-requirements/open-decisions.md, 00-ai-harness/decision-log.md]
+updated: 15/12/2026
+---
+
+> **Liên kết ngữ cảnh:** [Architecture Skill](../00-ai-harness/architecture-skill.md) | [Module Data Model](../00-ai-harness/architecture-data-model.md) | [Software Architecture](./software-architecture.md) | [API Spec](./api-spec.md) | [AI Contract](./ai-contract.md) | [PRD §3b](../03-requirements/prd.md) | [Decision Log](../00-ai-harness/decision-log.md)
+
+# Thiết kế database — Cloud Firestore
+
+**Từ viết tắt trong file:** US (User Story), BR / NFR (quy tắc nghiệp vụ / yêu cầu phi chức năng), VNĐ, `uid` (mã người dùng Firebase Auth), A-n (giả định), API (Express BE ghi qua Firebase Admin SDK). Nghĩa đầy đủ ở [glossary.md](../00-ai-harness/glossary.md).
+
+## TL;DR
+
+- **14 collection** (7 gốc, 7 con của `trips`) phủ đủ 13 thực thể nghiệp vụ trong PRD §3b. `UserAccount` và `UserProfile` gộp vào `users/{uid}`.
+- **Mọi thao tác ghi đi qua API Express** (Admin SDK, bỏ qua Rules) để kiểm BR và quyền một chỗ [DEC: DEC-04]. Client chỉ **đọc** Firestore, và chỉ đọc trực tiếp những gì cần realtime: `tasks`, `items`, `expenses`, thông tin chuyến.
+- Quyền đọc dựa trên mảng `memberIds` trong document chuyến và custom claim `status == 'active'` trên ID token.
+- Tiền là số nguyên VNĐ, ngày chuyến `YYYY-MM-DD` giờ Việt Nam (BR-04).
+
+## 1. Cây collection
+
+```text
+users/{uid}                         UserAccount + UserProfile
+otpCodes/{uid}                      OTP đang chờ xác minh (chỉ API)
+invites/{code}                      Invite — tra theo mã khi mở link
+aiRequests/{requestId}              AiPlanRequest + kết quả xem trước
+aiUsage/{uid_yyyymmdd}              Đếm lượt AI theo ngày giờ VN (chỉ API)
+adminAuditLogs/{logId}              AdminAuditLog (chỉ API)
+trips/{tripId}                      Trip
+  members/{uid}                     TripMember
+  items/{itemId}                    ItineraryItem
+  tasks/{taskId}                    Task
+  budget/main                       Budget (một document)
+  expenses/{expenseId}              Expense
+  settlements/latest                Settlement (bản mới nhất)
+  payees/{uid}                      PayeeBankInfo của thành viên trong chuyến
+```
+
+```mermaid
+erDiagram
+    USERS ||--o{ TRIP_MEMBERS : "tham gia"
+    TRIPS ||--|{ TRIP_MEMBERS : "co"
+    TRIPS ||--o{ ITEMS : "lich trinh"
+    TRIPS ||--o{ TASKS : "checklist"
+    TRIPS ||--o| BUDGET : "han muc"
+    TRIPS ||--o{ EXPENSES : "khoan chi"
+    TRIPS ||--o| SETTLEMENT : "quyet toan"
+    TRIPS ||--o{ INVITES : "loi moi"
+    USERS ||--o{ AI_REQUESTS : "yeu cau"
+    AI_REQUESTS }o--|| TRIPS : "cho chuyen"
+    USERS ||--o{ AUDIT_LOGS : "admin thao tac"
+```
+
+## 2. Kiểu dùng chung
+
+```ts
+type Vnd = number;              // số nguyên VNĐ, > 0 với khoản chi và hạn mức (BR-04)
+type IsoDate = string;          // 'YYYY-MM-DD', giờ Việt Nam
+type HhMm = string;             // 'HH:mm'
+type Timestamp = FirebaseFirestore.Timestamp;
+type LatLng = { lat: number; lng: number };
+
+type AccountStatus = 'pending' | 'active' | 'locked';
+type AccountRole = 'user' | 'admin';
+type TripRole = 'organizer' | 'member';
+type TravelInterest = 'phuot' | 'nghi_duong' | 'am_thuc' | 'van_hoa';   // A-5
+type Pace = 'thu_tha' | 'vua_phai' | 'day_dac';                          // A-5
+type TaskStatus = 'todo' | 'in_progress' | 'done';
+type BudgetCategory = 'transport' | 'lodging' | 'food' | 'reserve';
+type ItemSource = 'ai' | 'manual';
+```
+
+## 3. Collection
+
+### `users/{uid}` — UserAccount + UserProfile
+- **US:** US-AUTH-01…07, US-SETUP-02, US-ADMIN-01 · **Ai ghi:** API
+
+```ts
+interface User {
+  uid: string;
+  email: string;
+  displayName: string;          // 2–50 ký tự
+  avatarUrl?: string;           // lý do: hiển thị trong chuyến nhóm
+  phone?: string;               // tuỳ chọn; lý do: liên lạc trong nhóm (A-5)
+  interests: TravelInterest[];  // đầu vào lịch AI (FR-14)
+  pace?: Pace;
+  status: AccountStatus;        // bản sao của custom claim, để Admin tìm kiếm
+  role: AccountRole;            // bản sao của custom claim; chỉ API ghi (BR-12)
+  lockedReason?: string;        // ≥ 10 ký tự (A-13)
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+}
+```
+
+Nguồn sự thật của `status` và `role` khi kiểm quyền là **custom claim** trên Firebase Auth; trường trong document chỉ để hiển thị và tìm kiếm. API cập nhật cả hai trong cùng thao tác.
+
+### `otpCodes/{uid}` — OTP đăng ký
+- **US:** US-AUTH-02, US-AUTH-03 · **Ai ghi:** API · Client không đọc
+
+```ts
+interface OtpCode {
+  codeHash: string;             // băm của mã 6 chữ số, không lưu mã gốc
+  expiresAt: Timestamp;         // +10 phút (A-2)
+  attemptsLeft: number;         // 5 → 0 (A-2)
+  lastSentAt: Timestamp;        // gửi lại sau 60 giây (A-2)
+}
+```
+
+### `trips/{tripId}` — Trip
+- **US:** US-TRIP-01…03, US-PLAN-01 · **Ai ghi:** API
+
+```ts
+interface Trip {
+  id: string;
+  name: string;                 // 1–80 ký tự
+  destination: string;          // tên điểm đến, ví dụ "Hà Nội"
+  startDate: IsoDate;
+  endDate: IsoDate;             // ≥ startDate (BR-08)
+  travelerCount: number;        // 1–20 (BR-08, A-3)
+  organizerId: string;
+  memberIds: string[];          // phi chuẩn hoá để truy vấn và Rules; ≤ 20 (A-4)
+  itineraryUpdatedAt?: Timestamp;
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+}
+```
+
+### `trips/{tripId}/members/{uid}` — TripMember
+- **US:** US-TRIP-02, US-COLLAB-01, US-COLLAB-02 · **Ai ghi:** API
+
+```ts
+interface TripMember {
+  uid: string;
+  role: TripRole;
+  displayName: string;          // bản chép từ users, làm mới khi người dùng sửa hồ sơ
+  avatarUrl?: string;
+  joinedAt: Timestamp;
+}
+```
+
+### `invites/{code}` — Invite
+- **US:** US-COLLAB-01 · **Ai ghi:** API
+
+```ts
+interface Invite {
+  code: string;                 // ngẫu nhiên ≥ 16 ký tự, dùng cho cả link và QR
+  tripId: string;
+  createdBy: string;
+  status: 'active' | 'revoked' | 'expired';
+  expiresAt: Timestamp;         // +7 ngày (A-4)
+  createdAt: Timestamp;
+}
+```
+
+Đặt ở gốc để tra theo mã mà không cần biết `tripId`. Người mở link chỉ thấy tên chuyến qua API, không đọc trực tiếp.
+
+### `trips/{tripId}/items/{itemId}` — ItineraryItem
+- **US:** US-PLAN-01, US-PLAN-02, US-PLAN-03 · **Ai ghi:** API
+
+```ts
+interface ItineraryItem {
+  id: string;
+  day: number;                  // 1..số ngày của chuyến
+  order: number;                // thứ tự trong ngày, bắt đầu từ 0
+  startTime?: HhMm;
+  durationMin?: number;
+  title: string;                // tên hoạt động
+  placeName?: string;
+  placeId?: string;             // Google Places, chỉ có khi đã xác minh
+  location?: LatLng;            // chỉ từ Places; trống → "Chưa có vị trí" (BR-11)
+  verified: boolean;            // server gán; true khi có placeId + location
+  estimatedCost?: Vnd;          // không cộng vào đã chi (BR-03)
+  source: ItemSource;
+  aiRequestId?: string;
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+}
+```
+
+### `trips/{tripId}/tasks/{taskId}` — Task
+- **US:** US-COLLAB-03, US-COLLAB-04 · **Ai ghi:** API · **Realtime:** client lắng nghe (NFR-09)
+
+```ts
+interface Task {
+  id: string;
+  title: string;                // 1–120 ký tự
+  description?: string;         // ≤ 1000 ký tự
+  assigneeId?: string;          // phải là thành viên hiện tại (BR-09)
+  dueDate?: IsoDate;
+  status: TaskStatus;
+  createdBy: string;
+  updatedBy: string;
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+}
+```
+
+### `trips/{tripId}/budget/main` — Budget
+- **US:** US-BUDGET-01, US-BUDGET-02 · **Ai ghi:** API
+
+```ts
+interface Budget {
+  total: Vnd;                                      // > 0, tổng nhóm (A-9)
+  ratios: Record<BudgetCategory, number>;          // phần trăm nguyên, tổng = 100; mặc định 30/30/25/15 (BR-01)
+  allocations: Record<BudgetCategory, Vnd>;        // dẫn xuất: làm tròn xuống, dư cộng vào reserve (BR-01)
+  updatedAt: Timestamp;
+}
+```
+
+### `trips/{tripId}/expenses/{expenseId}` — Expense
+- **US:** US-BUDGET-02, US-BUDGET-03 · **Ai ghi:** API · **Realtime:** client lắng nghe
+
+```ts
+interface Expense {
+  id: string;
+  amount: Vnd;                  // > 0 (BR-04)
+  description: string;          // 1–120 ký tự
+  date: IsoDate;
+  category: BudgetCategory;
+  payerId: string;              // thành viên hiện tại (BR-09)
+  sharerIds: string[];          // ≥ 1, đều là thành viên (BR-09)
+  createdBy: string;
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+}
+```
+
+### `trips/{tripId}/settlements/latest` — Settlement
+- **US:** US-BUDGET-04, US-BUDGET-05 · **Ai ghi:** API
+
+```ts
+interface Settlement {
+  computedAt: Timestamp;
+  status: 'valid' | 'stale';     // stale khi có khoản chi thêm/sửa/xoá sau computedAt (BR-06)
+  balances: { uid: string; paid: Vnd; owed: Vnd; diff: Vnd }[];
+  transfers: { fromUid: string; toUid: string; amount: Vnd }[];   // không có khoản 0 ₫ (BR-05)
+}
+```
+
+### `trips/{tripId}/payees/{uid}` — PayeeBankInfo
+- **US:** US-BUDGET-05 · **Ai ghi:** API (chủ thông tin tự nhập, A-12)
+
+```ts
+interface PayeeBankInfo {
+  bankBin: string;              // mã ngân hàng theo danh sách NAPAS
+  accountNo: string;
+  accountName: string;          // lý do thu: sinh VietQR (FR-30)
+  updatedAt: Timestamp;
+}
+```
+
+Đặt trong chuyến để chỉ thành viên cùng chuyến đọc được, không lộ sang chuyến khác.
+
+### `aiRequests/{requestId}` — AiPlanRequest
+- **US:** US-PLAN-01, US-SETUP-03 · **Ai ghi:** API · Chi tiết ở [ai-contract.md](./ai-contract.md)
+
+```ts
+interface AiPlanRequest {
+  id: string;
+  uid: string;
+  tripId: string;
+  inputHash: string;            // băm đầu vào đã chuẩn hoá, dùng cache 24 giờ (US-SETUP-03-AC03)
+  input: AiPlanInput;           // định nghĩa ở ai-contract.md §3
+  status: 'running' | 'succeeded' | 'failed' | 'applied';
+  errorCode?: string;
+  model: string;                // giá trị GEMINI_MODEL lúc gọi
+  promptVersion: string;
+  durationMs?: number;
+  preview?: AiPlanPreview;      // kết quả đã xác minh, chờ người dùng Áp dụng (FR-15)
+  createdAt: Timestamp;
+  appliedAt?: Timestamp;
+}
+```
+
+### `aiUsage/{uid_yyyymmdd}` — đếm lượt AI
+- **US:** US-SETUP-03, US-PLAN-01-AC05 · **Ai ghi:** API (transaction)
+
+```ts
+interface AiUsage { uid: string; day: IsoDate; count: number }   // ≤ 5 / ngày giờ VN (A-14)
+```
+
+### `adminAuditLogs/{logId}` — AdminAuditLog
+- **US:** US-ADMIN-01, US-ADMIN-02 · **Ai ghi:** API
+
+```ts
+interface AdminAuditLog {
+  id: string;
+  actorUid: string;
+  targetUid: string;
+  action: 'lock' | 'unlock';
+  reason: string;
+  result: 'ok' | 'email-failed';   // email lỗi không huỷ thao tác khoá (BR-10)
+  createdAt: Timestamp;
+}
+```
+
+## 4. Truy vấn và index
+
+| Màn hình / API | Truy vấn | Index |
+|---|---|---|
+| USER-01 Chuyến của tôi | `trips` where `memberIds` array-contains uid, order by `startDate` desc | Composite: `memberIds` (array-contains) + `startDate` desc |
+| TRIP-04 Lịch trình | `trips/{id}/items` order by `day`, `order` | Composite: `day` asc + `order` asc |
+| TRIP-09 Checklist | `trips/{id}/tasks` order by `createdAt` | Single-field (mặc định) |
+| BUD-03 Khoản chi | `trips/{id}/expenses` order by `date` desc | Single-field (mặc định) |
+| ADMIN-02 Tìm tài khoản | `users` where `email` == q hoặc `displayName` >= q | Single-field (mặc định) |
+| Giới hạn lượt AI | get `aiUsage/{uid_yyyymmdd}` | — |
+| Cache AI | `aiRequests` where `tripId` == id, `inputHash` == h, `status` == 'succeeded', `createdAt` > now−24h | Composite: `tripId` + `inputHash` + `status` + `createdAt` |
+
+## 5. Ma trận quyền (đặc tả Security Rules)
+
+Client **không có quyền ghi** collection nào; mọi ghi qua API (Admin SDK). Bảng dưới là quyền **đọc** của client và quyền ghi mà API phải tự kiểm. "Active" nghĩa là token có claim `status == 'active'`.
+
+| Collection | Đọc từ client | Ghi qua API — ai được | Điều kiện thêm |
+|---|---|---|---|
+| `users/{uid}` | chính chủ (active hoặc pending) | chính chủ sửa hồ sơ, sở thích; Admin sửa `status` | `role`, `status` chỉ Admin hoặc luồng OTP |
+| `otpCodes` | ✗ | luồng đăng ký / xác minh | — |
+| `trips/{id}` | active và uid ∈ `memberIds` | Organizer sửa; User tạo | `organizerId`, `memberIds` chỉ API đặt |
+| `members` | active và thành viên | API khi tạo chuyến, tham gia | không trùng thành viên (FR-21) |
+| `invites` | ✗ (xem qua API) | Organizer tạo, thu hồi | hết hạn 7 ngày (A-4) |
+| `items` | active và thành viên | Organizer (A-1) | BR-11: `location` chỉ từ Places |
+| `tasks` | active và thành viên | thành viên tạo; sửa nếu là người tạo, người được giao, hoặc Organizer (A-1) | BR-09 |
+| `budget` | active và thành viên | Organizer (A-9) | tổng tỷ lệ = 100 |
+| `expenses` | active và thành viên | thành viên tạo; người tạo hoặc Organizer sửa, xoá (A-10) | BR-04, BR-09; đánh dấu settlement `stale` (BR-06) |
+| `settlements` | active và thành viên | thành viên bấm tính (A-11) | BR-05 |
+| `payees` | active và thành viên | chính chủ | — |
+| `aiRequests` | ✗ (xem qua API) | Organizer của chuyến | giới hạn lượt |
+| `aiUsage` | ✗ | API | transaction |
+| `adminAuditLogs` | ✗ (xem qua API) | Admin | — |
+
+Mẫu Rules cho collection con của chuyến (GĐ4 viết đầy đủ và test bằng Emulator):
+
+```text
+function isActive() { return request.auth != null && request.auth.token.status == 'active'; }
+function isMember(tripId) {
+  return isActive() && request.auth.uid in get(/databases/$(database)/documents/trips/$(tripId)).data.memberIds;
+}
+match /trips/{tripId} {
+  allow read: if isActive() && request.auth.uid in resource.data.memberIds;
+  allow write: if false;
+  match /{sub=**} { allow read: if isMember(tripId); allow write: if false; }
+}
+```
+
+## 6. Dữ liệu dẫn xuất
+
+| Trường | Tính khi nào | Ai tính |
+|---|---|---|
+| `Budget.allocations` | Mỗi lần đặt hoặc sửa hạn mức, tỷ lệ | API (BR-01) |
+| `Settlement.status = 'stale'` | Mỗi lần thêm, sửa, xoá khoản chi | API trong cùng batch ghi (BR-06) |
+| `TripMember.displayName`, `avatarUrl` | Người dùng sửa hồ sơ | API cập nhật mọi chuyến người đó thuộc về |
+| Tổng đã chi, tỷ lệ sử dụng | Khi hiển thị | Client tính từ `expenses` realtime (không lưu) |
+| `ItineraryItem.verified` | Khi tạo hoặc sửa địa điểm | API sau khi đối chiếu Places |
+
+## 7. Vòng đời và xoá dữ liệu
+
+- Xoá chuyến (Organizer): xoá document chuyến và toàn bộ collection con, thu hồi lời mời còn hiệu lực. Chưa có US xoá chuyến trong MVP → `[PROP]`, chờ PO.
+- Khoá tài khoản không xoá dữ liệu; mở khoá trả lại quyền như cũ.
+- `otpCodes/{uid}` xoá ngay sau khi xác minh thành công.
+- `aiRequests` giữ 30 ngày cho thống kê NFR-01, NFR-06 `[PROP]`.
+
+## 8. Dữ liệu seed và test
+
+- Seed cho Emulator: 1 Admin, 4 User active (nhóm 4 người của Persona P1), 1 User pending, 1 User locked; 1 chuyến Hà Nội 4 ngày có lịch trình, 6 task, hạn mức 14.000.000 ₫ và 8 khoản chi.
+- File seed: `apps/api/seed/*.json`, script `npm run seed` (GĐ4 viết).
+
+## Giả định
+
+Dùng A-1 (quyền trong chuyến), A-2 (OTP), A-3 (trường chuyến), A-4 (lời mời), A-5 (hồ sơ), A-9…A-14 trong [open-decisions.md](../03-requirements/open-decisions.md). Khi PO trả lời, sửa ràng buộc và ma trận quyền tương ứng.
+
+## Bàn giao
+
+- **GĐ4:** khối `ts` → `packages/shared/src/types/`; Zod schema cùng chỗ; `firestore.rules` + test Emulator cho mỗi dòng ma trận quyền; `firestore.indexes.json` từ §4; seed từ §8.

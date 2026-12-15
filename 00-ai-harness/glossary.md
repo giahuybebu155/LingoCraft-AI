@@ -13,9 +13,10 @@ flowchart LR
 
 | Viết tắt | Viết đầy đủ | Nghĩa trong dự án |
 |---|---|---|
-| GĐ | Giai đoạn | GĐ1 Discovery, GĐ2 Design System, GĐ3 Requirements, GĐ4 Architecture |
+| GĐ | Giai đoạn | GĐ1 Discovery, GĐ2 Design System, GĐ3 Requirements (gồm phần Architecture cuối T2), GĐ4 Vibe Code, GĐ5 Release & Showcase |
 | PO | Product Owner | Người quyết định phạm vi và duyệt tài liệu |
 | PM | Project Manager | Trưởng dự án |
+| T1–T6 | Tuần 1–6 | 6 tuần của đề cương học phần: T1 Discovery, T2 Define & Design, T3 Develop I, T4 Develop II, T5 Verify & Release, T6 Validate & Showcase |
 | MVP | Minimum Viable Product | Bản nhỏ nhất đủ dùng, làm trong 4 tuần |
 | Scope 1/2/3 | — | 3 phân hệ: Tài khoản & phân quyền; Lịch trình & công việc; Ngân sách & chi phí |
 | PRD | Product Requirements Document | Tài liệu yêu cầu sản phẩm |
@@ -59,6 +60,7 @@ flowchart LR
 | `AS-nn` | Acceptance Scenario xuyên màn hình | AS-02 | `prototype-screens.md` §7 |
 | `OPEN-nn` | Câu hỏi còn mở của GĐ2 | OPEN-09 | `prototype-screens.md` §9 |
 | `REQ-OPEN-nn` | Câu hỏi còn mở của GĐ3 | REQ-OPEN-02 | `03-requirements/open-decisions.md` |
+| `DEC-nn` | Quyết định đã chốt | DEC-03 | `00-ai-harness/decision-log.md` |
 | `A-n` | Assumption, giả định | A-3 | file dùng nó |
 | `AUDIT-nn` | Ghi chép lỗi AI và cách sửa | AUDIT-02 | `skill.md` §5 |
 
@@ -74,3 +76,20 @@ flowchart LR
 | VietQR | — | Chuẩn mã QR chuyển khoản liên ngân hàng Việt Nam |
 | WCAG | Web Content Accessibility Guidelines | Chuẩn khả năng truy cập web |
 | Given / When / Then | — | Cách viết AC: bối cảnh / hành động / kết quả (Gherkin) |
+| FE / BE | Frontend / Backend | Phần chạy trên trình duyệt (`apps/web`) / phần chạy trên server (`apps/api`) |
+| DB | Database | Cơ sở dữ liệu; ở đây là Cloud Firestore |
+| REST | Representational State Transfer | Kiểu thiết kế API theo tài nguyên và phương thức HTTP |
+| HTTP | Hypertext Transfer Protocol | Giao thức web; mã 4xx là lỗi phía người gọi, 5xx là lỗi phía server |
+| JSON | JavaScript Object Notation | Định dạng dữ liệu API và đầu ra AI |
+| JSON Schema | — | Khuôn mô tả cấu trúc JSON; dùng để buộc Gemini trả đúng dạng |
+| SDK | Software Development Kit | Thư viện gọi dịch vụ (Firebase JS SDK, Firebase Admin SDK) |
+| ID token | — | Token đăng nhập Firebase gửi kèm mỗi request API |
+| Custom claim | — | Thông tin (`role`, `status`) gắn vào ID token, chỉ server đặt |
+| Security Rules | — | Quy tắc Firestore quyết định client được đọc, ghi gì |
+| Emulator | Firebase Local Emulator Suite | Chạy Auth, Firestore trên máy để test, không đụng dữ liệu thật |
+| Zod | — | Thư viện kiểm dữ liệu đầu vào cho TypeScript |
+| SMTP | Simple Mail Transfer Protocol | Giao thức gửi email (OTP, thông báo khoá) |
+| C4 | Context, Container, Component, Code | Cách vẽ kiến trúc theo 4 mức chi tiết |
+| ADR | Architecture Decision Record | Ghi chép một quyết định kiến trúc: bối cảnh, lựa chọn, phương án loại, hệ quả |
+| CI | Continuous Integration | Tự chạy lint, test khi mở PR |
+| PR | Pull Request | Yêu cầu gộp code vào nhánh chính, kèm review |

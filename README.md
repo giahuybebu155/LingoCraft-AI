@@ -35,16 +35,16 @@ graph TD
 | Scope | Tên phân hệ | Mô tả nghiệp vụ cốt lõi |
 | :--- | :--- | :--- |
 | **SCOPE 1** | **Quản Lý Tài Khoản & Phân Quyền** | Đăng ký, đăng nhập xác thực mã OTP qua Email, cập nhật hồ sơ sở thích & gu du lịch cá nhân, phân quyền Người dùng (Traveler) & Quản trị viên (Admin), cơ chế khóa tài khoản bảo mật (Revoke Token). |
-| **SCOPE 2** | **Quản Lý Lịch Trình & Công Việc** | Lập kế hoạch du lịch tự động bằng Google Gemini 1.5 Flash API (< 30s), tối ưu tuyến đường di chuyển ngắn nhất trên Google Maps tương tác, phân công Checklist công việc nhóm theo thời gian thực (Realtime ToDo $\rightarrow$ InProgress $\rightarrow$ Done). |
+| **SCOPE 2** | **Quản Lý Lịch Trình & Công Việc** | Lập kế hoạch du lịch tự động bằng Google Gemini API (dòng Flash, tên model chốt trong AI contract) (< 30s), tối ưu tuyến đường di chuyển ngắn nhất trên Google Maps tương tác, phân công Checklist công việc nhóm theo thời gian thực (Realtime ToDo $\rightarrow$ InProgress $\rightarrow$ Done). |
 | **SCOPE 3** | **Quản Lý Ngân Sách & Chi Phí** | Thiết lập hạn mức chi tiêu tự động theo tỷ lệ vàng (Di chuyển 30%, Lưu trú 30%, Ăn uống 25%, Dự phòng 15%), bóc tách khoản chi thực tế kèm cảnh báo đỏ khi chạm > 90%, tự động tính toán chênh lệch và quyết toán chia tiền qua VietQR. |
 
 ---
 
 ## 🏗️ Kiến Trúc Công Nghệ Áp Dụng
 
-* **Frontend:** React.js + Tailwind CSS (Single Page Application - SPA hiện đại, tối ưu trải nghiệm Responsive trên Desktop & Mobile Web).
+* **Frontend:** React + Vite + TypeScript + Tailwind CSS (Single Page Application - SPA hiện đại, tối ưu trải nghiệm Responsive trên Desktop & Mobile Web).
 * **Backend:** Node.js + Express.js (RESTful API điều phối nghiệp vụ, xác thực bảo mật và trung gian truyền thông AI Gateway).
-* **AI Engine & Bản đồ:** Google Gemini 1.5 Flash API (Grounding trên dữ liệu POI) & Google Maps Platform API (Maps, Places, Directions).
+* **AI Engine & Bản đồ:** Google Gemini API (dòng Flash, tên model chốt trong AI contract) (Grounding trên dữ liệu POI) & Google Maps Platform API (Maps, Places, Directions).
 * **Cơ sở dữ liệu & Xác thực:** Firebase Ecosystem (Cloud Firestore Realtime NoSQL & Firebase Authentication).
 * **Hạ tầng triển khai:** Vercel Hosting & Cloudflare DNS.
 
@@ -54,17 +54,27 @@ graph TD
 
 ```text
 ├── README.md                                 # Bản đồ tri thức & Tổng quan dự án (File này)
+├── AGENTS.md                                 # Điểm vào chung cho mọi AI Agent (Cursor, Codex…)
+├── CLAUDE.md                                 # Điểm vào cho Claude Code, trỏ về AGENTS.md
 ├── .github/
-│   └── copilot-instructions.md               # Chỉ thị ngữ cảnh cho AI Agent trong Vault
+│   └── copilot-instructions.md               # Chỉ thị ngữ cảnh cho GitHub Copilot
+├── .agents/skills/                           # Skill design bên thứ ba (frontend-design, ui-ux-pro-max)
 ├── 00-ai-harness/                            # Bộ công cụ điều phối, kiểm soát & ghìm cương AI
 │   ├── po-kit.md                             # Quy tắc PO, guardrails & biểu mẫu chuẩn
 │   ├── prompts-and-reviews.md                # Nhật ký Human-in-the-loop & review thực tế
 │   ├── skill.md                              # PO Discovery Skill (Single Source of Truth)
 │   ├── ui-ux-skill.md                        # UI/UX Web Design & Component Skill
+│   ├── ui-ux-prototype.md                    # Module prototype bấm thử (GĐ2, T2)
 │   ├── requirements-skill.md                 # Requirements Skill GĐ3 (PRD + User Stories)
 │   ├── requirements-contract.md              # Quy tắc chung GĐ3: thẻ nguồn, ID, truy vết, AC
 │   ├── requirements-prd.md                   # Module PRD
 │   ├── requirements-user-stories.md          # Module User Stories + Backlog
+│   ├── decision-log.md                       # Nhật ký quyết định của PO và nhóm
+│   ├── architecture-skill.md                 # Architecture Skill (cuối T2): kiến trúc, DB, API, AI contract
+│   ├── architecture-solution.md              # Module kiến trúc giải pháp
+│   ├── architecture-data-model.md            # Module database Firestore
+│   ├── architecture-api.md                   # Module API Express
+│   ├── architecture-ai-contract.md           # Module hợp đồng AI Gemini
 │   └── glossary.md                           # Thuật ngữ và từ viết tắt
 ├── 01-discovery/                             # Giai đoạn Nghiên cứu & Định nghĩa Sản phẩm
 │   ├── 01-market-and-needs.md                # Nhu cầu người dùng, phân tích đối thủ & Market Gap
@@ -72,25 +82,31 @@ graph TD
 │   ├── 03-product-vision.md                  # Tầm nhìn Geoffrey Moore, 3 Goals & SMART OKRs
 │   ├── 04-product-canvas.md                  # Product Canvas, Lean Canvas 9 ô & User Journey
 │   ├── 05-mvp-moscow.md                      # Phân loại phạm vi MVP theo ma trận MoSCoW
+│   ├── 06-value-proposition.md               # Value Proposition Canvas 2 persona + bảng Fit với MVP
+│   ├── 07-user-journey-map.md                # Hành trình As-is / To-be, Moment of truth
 │   └── personas/                             # Chân dung người dùng từ dữ liệu thực tế
 │       ├── persona-01-student.md             # Bạn An - Sinh viên VKU (Trưởng nhóm du lịch tiết kiệm)
 │       └── persona-02-working-pro.md         # Anh Tuấn - Nhân viên văn phòng (Du lịch ngắn ngày)
-├── 02-design-system/                         # Hệ thống thiết kế giao diện (File trống - Chờ GĐ 2)
-│   ├── component-library.md
-│   ├── design-tokens.md
-│   └── prototype-screens.md
+├── 02-design-system/                         # Hệ thống thiết kế giao diện (V2 DRAFT)
+│   ├── design-tokens-v2.md                   # Màu, chữ, khoảng cách, Light/Dark
+│   ├── component-library-v2.md               # Component tái sử dụng + quy trình Vibe Coding tạm thời
+│   ├── prototype-screens.md                  # Đặc tả 32 màn hình (Screen ID)
+│   └── prototype/                            # Prototype HTML bấm thử luồng MVP (index.html + README)
 ├── 03-requirements/                          # Đặc tả yêu cầu & User Stories (V1 DRAFT, chờ PO review)
 │   ├── README.md                             # Mục lục, đầu vào đã dùng, bảng độ phủ
 │   ├── prd.md                                # PRD: FR, BR, NFR, vai trò, thực thể nghiệp vụ
 │   ├── open-decisions.md                     # Câu hỏi mở, giả định, lỗi báo lại GĐ trước
-│   ├── product-backlog.md                    # Backlog 4 sprint + ma trận truy vết
+│   ├── product-backlog.md                    # Backlog 2 sprint + T5 nếu kịp (DEC-03), ma trận truy vết
 │   └── user-stories/
 │       ├── us-01-auth-and-profile.md
 │       ├── us-02-ai-itinerary-generator.md
 │       ├── us-03-interactive-map-routing.md
 │       ├── us-04-group-task-checklist.md
 │       └── us-05-budget-expense-vietqr.md
-└── 04-architecture/                          # Kiến trúc hệ thống & Thiết kế CSDL (File trống - Chờ GĐ 4)
-    ├── db-schema.md
-    └── software-architecture.md
+└── 04-architecture/                          # Kiến trúc giải pháp & thiết kế CSDL (V1 DRAFT)
+    ├── README.md                             # Mục lục, câu hỏi cho Tech Lead / PO
+    ├── software-architecture.md              # C4, luồng chính, bảo mật, NFR, deploy, cấu trúc repo, ADR
+    ├── db-schema.md                          # Collection Firestore, kiểu, index, ma trận quyền
+    ├── api-spec.md                           # Endpoint Express, middleware, mã lỗi
+    └── ai-contract.md                        # Prompt, JSON Schema, xác minh địa điểm, test
 ```

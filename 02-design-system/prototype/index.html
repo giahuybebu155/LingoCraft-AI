@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TrekMate — Prototype bấm thử (T2)</title>
+<meta name="claude:search" content="Prototype bấm thử của ứng dụng web lập kế hoạch du lịch nhóm: đăng ký và xác minh OTP, tạo chuyến, sinh lịch trình bằng AI rồi xem trước, chỉnh lịch theo ngày, mời bạn bằng link và chia việc trên checklist. Thanh điều khiển phía trên đổi vai trò, trạng thái demo và nhảy tới từng màn hình theo mã. Giao diện xanh lá đậm trên nền sáng, dạng thẻ, dùng được trên điện thoại và máy tính. Còn gọi là clickable prototype, wireflow, mockup HTML.">
+<style>
+/* ===== Design tokens: 02-design-system/design-tokens-v2.md (Light) ===== */
+:root{
+  --color-brand-primary:#176B5B; --color-brand-hover:#105447; --color-brand-soft:#E8F4F0;
+  --color-accent:#E6A23C; --color-success:#18794E; --color-warning:#9A6700; --color-error:#B42318;
+  --color-text-primary:#17211F; --color-text-secondary:#52615D;
+  --color-surface:#FFFFFF; --color-background:#F5F8F7; --color-border:#D7E1DD;
+  --font:"Be Vietnam Pro","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --type-display:700 36px/1.2 var(--font); --type-title:700 28px/1.25 var(--font); --type-heading:600 20px/1.35 var(--font);
+  --type-body:400 16px/1.6 var(--font); --type-body-strong:600 16px/1.5 var(--font); --type-caption:400 14px/1.5 var(--font);
+  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-6:24px; --space-8:32px;
+  --radius-control:10px; --radius-card:16px; --radius-panel:20px;
+  --size-control-min:44px; --layout-content-max:1200px;
+  /* Dẫn xuất từ token cho vùng demo, không dùng trong giao diện sản phẩm */
+  --demo-bg:var(--color-text-primary); --demo-fg:var(--color-surface);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{font:var(--type-body);font-family:var(--font);color:var(--color-text-primary);background:var(--color-background)}
+a{color:var(--color-brand-primary)}
+:focus-visible{outline:3px solid var(--color-accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== Demo bar (công cụ review, không thuộc sản phẩm) ===== */
+.demo{position:sticky;top:0;z-index:50;background:var(--demo-bg);color:var(--demo-fg);font:var(--type-caption);font-family:var(--font);
+  padding:var(--space-2) var(--space-4);display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-4);align-items:center}
+.demo b{font-weight:600}
+.demo .demo-l{display:inline-flex;gap:var(--space-1);align-items:center;margin:0;font:inherit}
+.demo select,.demo button{width:auto;font:inherit;min-height:32px;border-radius:var(--radius-control);border:1px solid var(--color-border);padding:0 var(--space-2);background:var(--color-surface);color:var(--color-text-primary)}
+.demo .sid{background:var(--color-accent);color:var(--color-text-primary);padding:2px var(--space-2);border-radius:var(--radius-control);font-weight:600}
+
+/* ===== Layout ===== */
+.app{max-width:var(--layout-content-max);margin:0 auto;padding:var(--space-4);padding-bottom:96px}
+section[data-screen]{display:none}
+section[data-screen].on{display:block}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);margin-bottom:var(--space-4)}
+.brand{font:var(--type-heading);color:var(--color-brand-primary);text-decoration:none}
+h1{font:var(--type-title);margin:0 0 var(--space-2)}
+h2{font:var(--type-heading);margin:0 0 var(--space-3)}
+p{margin:0 0 var(--space-3)}
+.muted{color:var(--color-text-secondary)}
+.caption{font:var(--type-caption)}
+.card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-card);padding:var(--space-4);margin-bottom:var(--space-3)}
+.narrow{max-width:440px;margin:var(--space-6) auto}
+.grid{display:grid;gap:var(--space-3)}
+@media(min-width:1024px){.split{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-6)} .bottomnav{display:none!important} .sidenav{display:flex!important}}
+.row{display:flex;gap:var(--space-2);flex-wrap:wrap;align-items:center}
+.spread{display:flex;justify-content:space-between;align-items:center;gap:var(--space-2)}
+
+/* ===== Controls ===== */
+.btn{font:var(--type-body-strong);font-family:var(--font);min-height:var(--size-control-min);padding:0 var(--space-4);border-radius:var(--radius-control);
+  border:1px solid var(--color-brand-primary);background:var(--color-brand-primary);color:var(--color-surface);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2)}
+.btn:hover{background:var(--color-brand-hover)}
+.btn.sec{background:var(--color-surface);color:var(--color-brand-primary)}
+.btn.sec:hover{background:var(--color-brand-soft)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--color-brand-primary)}
+.btn.danger{background:var(--color-surface);color:var(--color-error);border-color:var(--color-error)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.block{width:100%}
+label{display:block;font:var(--type-body-strong);margin:var(--space-3) 0 var(--space-1)}
+input,select,textarea{width:100%;font:var(--type-body);font-family:var(--font);min-height:var(--size-control-min);padding:var(--space-2) var(--space-3);
+  border:1px solid var(--color-border);border-radius:var(--radius-control);background:var(--color-surface);color:var(--color-text-primary)}
+.err{color:var(--color-error);font:var(--type-caption);margin-top:var(--space-1)}
+.invalid{border-color:var(--color-error)}
+.otp{display:flex;gap:var(--space-2)} .otp input{text-align:center;font:var(--type-heading);padding:0}
+.chip{display:inline-flex;align-items:center;min-height:36px;padding:0 var(--space-3);border-radius:999px;border:1px solid var(--color-border);background:var(--color-surface);font:var(--type-caption);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--color-brand-soft);border-color:var(--color-brand-primary);color:var(--color-brand-primary);font-weight:600}
+.badge{display:inline-flex;align-items:center;gap:var(--space-1);font:var(--type-caption);padding:0 var(--space-2);border-radius:var(--radius-control);border:1px solid currentColor}
+.b-ai{color:var(--color-brand-primary);background:var(--color-brand-soft)}
+.b-warn{color:var(--color-warning)}
+.b-ok{color:var(--color-success)}
+.b-err{color:var(--color-error)}
+.alert{border-radius:var(--radius-card);padding:var(--space-3) var(--space-4);margin-bottom:var(--space-3);border:1px solid}
+.alert.info{background:var(--color-brand-soft);border-color:var(--color-brand-primary)}
+.alert.warn{border-color:var(--color-warning);color:var(--color-warning);background:var(--color-surface)}
+.alert.error{border-color:var(--color-error);color:var(--color-error);background:var(--color-surface)}
+.empty{text-align:center;padding:var(--space-8) var(--space-4)}
+.tabs{display:flex;gap:var(--space-2);overflow-x:auto;margin-bottom:var(--space-3)}
+.tabs button{flex:0 0 auto}
+.item{display:grid;grid-template-columns:64px 1fr auto;gap:var(--space-3);align-items:start}
+.item .time{font:var(--type-body-strong);color:var(--color-brand-primary)}
+.task{display:grid;grid-template-columns:1fr auto;gap:var(--space-2);align-items:center}
+.status{font:var(--type-caption);font-weight:600}
+.status.todo{color:var(--color-text-secondary)} .status.in_progress{color:var(--color-warning)} .status.done{color:var(--color-success)}
+.avatar{width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--color-brand-soft);color:var(--color-brand-primary);font:var(--type-caption);font-weight:600}
+.progress{height:8px;border-radius:999px;background:var(--color-brand-soft);overflow:hidden}
+.progress>span{display:block;height:100%;background:var(--color-brand-primary)}
+.spinner{width:40px;height:40px;border-radius:50%;border:4px solid var(--color-brand-soft);border-top-color:var(--color-brand-primary);animation:spin 1s linear infinite;margin:0 auto var(--space-3)}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ===== Navigation in trip ===== */
+.bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--color-surface);border-top:1px solid var(--color-border);display:grid;grid-template-columns:repeat(4,1fr)}
+.bottomnav a,.sidenav a{min-height:56px;display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--color-text-secondary);font:var(--type-caption);font-weight:600}
+.bottomnav a[aria-current="page"],.sidenav a[aria-current="page"]{color:var(--color-brand-primary);box-shadow:inset 0 3px 0 var(--color-brand-primary)}
+.sidenav{display:none;gap:var(--space-2);margin-bottom:var(--space-4);border-bottom:1px solid var(--color-border)}
+.sidenav a{padding:0 var(--space-4)}
+
+/* ===== Dialog ===== */
+.overlay{position:fixed;inset:0;z-index:60;background:rgba(23,33,31,.5);display:none;align-items:flex-end;justify-content:center}
+.overlay.on{display:flex}
+@media(min-width:768px){.overlay{align-items:center}}
+.dialog{background:var(--color-surface);border-radius:var(--radius-panel) var(--radius-panel) 0 0;padding:var(--space-6);width:100%;max-width:520px;max-height:90vh;overflow:auto}
+@media(min-width:768px){.dialog{border-radius:var(--radius-panel)}}
+.toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);z-index:70;background:var(--color-text-primary);color:var(--color-surface);padding:var(--space-3) var(--space-4);border-radius:var(--radius-control);font:var(--type-caption);display:none;max-width:90vw}
+.toast.on{display:block}
+.sid-tag{float:right;font:var(--type-caption);color:var(--color-text-secondary);border:1px dashed var(--color-border);border-radius:var(--radius-control);padding:0 var(--space-2)}
+.qr{width:160px;height:160px;margin:var(--space-3) auto;display:block}
+</style>
+</head>
+<body>
+
+<div class="demo" role="region" aria-label="Thanh điều khiển demo (không thuộc sản phẩm)">
+  <b>Prototype TrekMate — dữ liệu minh họa</b>
+  <span>Màn: <span class="sid" id="demoSid">AUTH-01</span></span>
+  <label class="demo-l">Vai trò
+    <select id="demoRole"><option value="organizer">An — Trip Organizer</option><option value="member">Bình — Trip Member</option></select></label>
+  <label class="demo-l">Trạng thái demo
+    <select id="demoState"></select></label>
+  <label class="demo-l">Đi tới
+    <select id="demoJump"></select></label>
+</div>
+
+<main class="app" id="app">
+
+<!-- ========== AUTH-01 ========== -->
+<section data-screen="AUTH-01" data-title="Đăng nhập" data-states="default:Mặc định|error:Sai email hoặc mật khẩu">
+  <div class="narrow">
+    <a class="brand" href="#AUTH-01">TrekMate</a><span class="sid-tag">AUTH-01</span>
+    <h1 style="margin-top:var(--space-6)">Đăng nhập</h1>
+    <p class="muted">Lập lịch trình và chia việc cho cả nhóm ở một nơi.</p>
+    <div class="alert error" data-show="error">Email hoặc mật khẩu không đúng.</div>
+    <form onsubmit="go('USER-01');return false">
+      <label for="l-email">Email</label><input id="l-email" type="email" value="an.sv@example.com" autocomplete="email">
+      <label for="l-pass">Mật khẩu</label><input id="l-pass" type="password" value="••••••••">
+      <div style="height:var(--space-4)"></div>
+      <button class="btn block">Đăng nhập</button>
+    </form>
+    <p class="caption" style="margin-top:var(--space-4)">Chưa có tài khoản? <a href="#AUTH-02">Đăng ký</a></p>
+    <p class="caption muted">Quên mật khẩu: Sau MVP (REQ-OPEN-02).</p>
+  </div>
+</section>
+
+<!-- ========== AUTH-02 ========== -->
+<section data-screen="AUTH-02" data-title="Đăng ký" data-states="default:Mặc định|validation:Email đã đăng ký">
+  <div class="narrow">
+    <a class="brand" href="#AUTH-01">TrekMate</a><span class="sid-tag">AUTH-02</span>
+    <h1 style="margin-top:var(--space-6)">Tạo tài khoản</h1>
+    <form onsubmit="go('AUTH-03');return false">
+      <label for="r-name">Tên hiển thị</label><input id="r-name" value="An">
+      <label for="r-email">Email</label><input id="r-email" type="email" value="an.sv@example.com">
+      <div class="err" data-show="validation">Email này đã có tài khoản. <a href="#AUTH-01">Đăng nhập</a></div>
+      <label for="r-pass">Mật khẩu</label><input id="r-pass" type="password" value="••••••••">
+      <p class="caption muted">Ít nhất 8 ký tự *</p>
+      <button class="btn block">Đăng ký và nhận mã</button>
+    </form>
+  </div>
+</section>
+
+<!-- ========== AUTH-03 ========== -->
+<section data-screen="AUTH-03" data-title="Xác minh OTP" data-states="default:Mặc định|wrong:Sai mã (còn 4 lần)|expired:Mã hết hạn|locked:Sai 5 lần">
+  <div class="narrow">
+    <a class="brand" href="#AUTH-01">TrekMate</a><span class="sid-tag">AUTH-03</span>
+    <h1 style="margin-top:var(--space-6)">Xác minh email</h1>
+    <p class="muted">Nhập mã 6 số đã gửi tới <b>an.sv@example.com</b>. Mã có hiệu lực 10 phút.</p>
+    <div class="alert error" data-show="wrong">Mã không đúng. Bạn còn 4 lần thử.</div>
+    <div class="alert warn" data-show="expired">Mã đã hết hạn. Hãy gửi mã mới.</div>
+    <div class="alert error" data-show="locked">Bạn đã nhập sai 5 lần. Mã này không còn dùng được, hãy gửi mã mới.</div>
+    <form onsubmit="go('USER-05');return false">
+      <div class="otp" role="group" aria-label="Mã OTP 6 số">
+        <input aria-label="Số 1" value="4" maxlength="1"><input aria-label="Số 2" value="8" maxlength="1"><input aria-label="Số 3" value="2" maxlength="1">
+        <input aria-label="Số 4" value="1" maxlength="1"><input aria-label="Số 5" value="9" maxlength="1"><input aria-label="Số 6" value="0" maxlength="1">
+      </div>
+      <div style="height:var(--space-4)"></div>
+      <button class="btn block">Xác thực</button>
+    </form>
+    <div class="spread" style="margin-top:var(--space-3)">
+      <span class="caption muted" id="resendHint">Gửi lại sau 42 giây</span>
+      <button class="btn ghost" id="resendBtn" disabled onclick="toast('Đã gửi mã mới (minh họa)')">Gửi lại mã</button>
+    </div>
+  </div>
+</section>
+
+<!-- ========== AUTH-05 ========== -->
+<section data-screen="AUTH-05" data-title="Tài khoản bị khoá / hết phiên" data-states="locked:Bị khoá|expired:Hết phiên">
+  <div class="narrow">
+    <span class="sid-tag">AUTH-05</span>
+    <div data-show="locked">
+      <h1>Tài khoản đã bị khoá</h1>
+      <p>Tài khoản của bạn đã bị quản trị viên khoá. Bạn đã được đăng xuất khỏi mọi thiết bị.</p>
+      <p class="muted caption">Lý do và cách liên hệ đã được gửi vào email của bạn. *</p>
+    </div>
+    <div data-show="expired">
+      <h1>Phiên đăng nhập đã hết hạn</h1>
+      <p>Vui lòng đăng nhập lại để tiếp tục.</p>
+    </div>
+    <a class="btn" href="#AUTH-01">Về trang đăng nhập</a>
+  </div>
+</section>
+
+<!-- ========== USER-05 ========== -->
+<section data-screen="USER-05" data-title="Sở thích du lịch" data-states="default:Mặc định">
+  <div class="narrow">
+    <span class="sid-tag">USER-05</span>
+    <h1>Bạn thích đi kiểu nào?</h1>
+    <p class="muted">Dùng để gợi ý lịch trình hợp gu. Có thể bỏ qua và sửa sau.</p>
+    <label>Sở thích</label>
+    <div class="row" data-toggle-group>
+      <button class="chip" aria-pressed="false">Phượt</button><button class="chip" aria-pressed="false">Nghỉ dưỡng</button>
+      <button class="chip" aria-pressed="true">Ẩm thực</button><button class="chip" aria-pressed="true">Văn hoá</button>
+    </div>
+    <label>Nhịp độ</label>
+    <div class="row" data-radio-group>
+      <button class="chip" aria-pressed="false">Thư thả (2–3 điểm/ngày)</button>
+      <button class="chip" aria-pressed="true">Vừa phải (3–5)</button>
+      <button class="chip" aria-pressed="false">Dày đặc (5–7)</button>
+    </div>
+    <div style="height:var(--space-6)"></div>
+    <div class="row"><button class="btn" onclick="go('USER-01')">Lưu và tiếp tục</button><button class="btn ghost" onclick="go('USER-01')">Bỏ qua</button></div>
+  </div>
+</section>
+
+<!-- ========== USER-01 ========== -->
+<section data-screen="USER-01" data-title="Chuyến của tôi" data-states="default:Có chuyến|empty:Chưa có chuyến|error:Lỗi tải">
+  <div class="topbar"><a class="brand" href="#USER-01">TrekMate</a><span class="row"><span class="sid-tag">USER-01</span><a class="btn ghost" href="#AUTH-01">Đăng xuất</a></span></div>
+  <div class="spread"><h1>Chuyến của tôi</h1><a class="btn" href="#USER-02">+ Tạo chuyến</a></div>
+  <div data-show="default">
+    <h2 style="margin-top:var(--space-4)">Sắp diễn ra</h2>
+    <a class="card" href="#TRIP-01" style="display:block;text-decoration:none;color:inherit">
+      <div class="spread"><b>Hà Nội 4 ngày 3 đêm</b><span class="badge b-ai" id="roleBadge">Organizer</span></div>
+      <p class="caption muted" style="margin:var(--space-1) 0 0">12/07/2027 – 15/07/2027 · 4 người</p>
+    </a>
+    <h2 style="margin-top:var(--space-4)">Đã qua</h2>
+    <div class="card"><div class="spread"><b>Hội An cuối tuần</b><span class="badge">Member</span></div><p class="caption muted" style="margin:var(--space-1) 0 0">03/05/2026 – 04/05/2026 · 3 người</p></div>
+  </div>
+  <div class="card empty" data-show="empty"><h2>Bạn chưa có chuyến nào</h2><p class="muted">Tạo chuyến đầu tiên để bắt đầu lập lịch cùng nhóm.</p><a class="btn" href="#USER-02">Tạo chuyến</a></div>
+  <div class="alert error" data-show="error"><b>Không tải được danh sách chuyến.</b><br><button class="btn sec" style="margin-top:var(--space-2)" onclick="setState('default')">Thử lại</button></div>
+</section>
+
+<!-- ========== USER-02 ========== -->
+<section data-screen="USER-02" data-title="Tạo chuyến" data-states="default:Mặc định|validation:Ngày về trước ngày đi">
+  <div class="narrow">
+    <span class="sid-tag">USER-02</span>
+    <a class="btn ghost" href="#USER-01">← Chuyến của tôi</a>
+    <h1>Tạo chuyến mới</h1>
+    <form onsubmit="return submitTrip()">
+      <label for="t-name">Tên chuyến</label><input id="t-name" value="Hà Nội 4 ngày 3 đêm">
+      <label for="t-dest">Điểm đến</label><input id="t-dest" value="Hà Nội">
+      <div class="grid" style="grid-template-columns:1fr 1fr">
+        <div><label for="t-start">Ngày đi</label><input id="t-start" type="date" value="2027-07-12"></div>
+        <div><label for="t-end">Ngày về</label><input id="t-end" type="date" value="2027-07-15"></div>
+      </div>
+      <div class="err" data-show="validation">Ngày về không được trước ngày đi.</div>
+      <label for="t-count">Số người</label><input id="t-count" type="number" min="1" max="20" value="4">
+      <p class="caption muted">Từ 1 đến 20 người.</p>
+      <button class="btn block">Tạo chuyến</button>
+    </form>
+  </div>
+</section>
+
+<!-- ========== Trip shell nav (rendered by JS into trip screens) ========== -->
+<template id="tripNav">
+  <nav class="sidenav" aria-label="Điều hướng chuyến">
+    <a href="#TRIP-01" data-nav="TRIP-01">Tổng quan</a><a href="#TRIP-04" data-nav="TRIP-04">Lịch trình</a>
+    <a href="#TRIP-06" data-nav="TRIP-06">Bản đồ</a><a href="#TRIP-09" data-nav="TRIP-09">Việc nhóm</a><a href="#BUD-02" data-nav="BUD-02">Chi phí</a>
+  </nav>
+</template>
+
+<!-- ========== TRIP-01 ========== -->
+<section data-screen="TRIP-01" data-trip data-title="Tổng quan chuyến" data-states="default:Có lịch trình|noplan:Chưa có lịch trình|forbidden:Không thuộc chuyến">
+  <div data-hide="forbidden">
+    <div class="topbar"><a class="btn ghost" href="#USER-01">← Chuyến của tôi</a><span class="sid-tag">TRIP-01</span></div>
+    <div data-nav-slot></div>
+    <h1>Hà Nội 4 ngày 3 đêm</h1>
+    <p class="muted">12/07/2027 – 15/07/2027 · Hà Nội</p>
+    <div class="split">
+      <div>
+        <div class="card">
+          <div class="spread"><h2 style="margin:0">Lịch trình</h2>
+            <span class="badge b-ok" data-show="default">4 ngày · 14 hoạt động</span><span class="badge b-warn" data-show="noplan">Chưa có</span></div>
+          <div data-show="noplan" style="margin-top:var(--space-3)">
+            <p class="muted">Chưa có lịch trình. Tạo gợi ý bằng AI hoặc tự thêm hoạt động.</p>
+            <div class="row" data-organizer><a class="btn" href="#TRIP-02">Tạo lịch bằng AI</a><a class="btn sec" href="#TRIP-04">Tự thêm</a></div>
+            <p class="caption muted" data-member>Chỉ người tổ chức tạo được lịch trình.</p>
+          </div>
+          <div data-show="default" style="margin-top:var(--space-3)"><a class="btn sec" href="#TRIP-04">Xem lịch trình</a></div>
+        </div>
+        <div class="card">
+          <div class="spread"><h2 style="margin:0">Việc nhóm</h2><span class="caption">3/6 xong</span></div>
+          <div class="progress" style="margin:var(--space-3) 0" role="img" aria-label="Đã xong 3 trên 6 việc"><span style="width:50%"></span></div>
+          <a class="btn sec" href="#TRIP-09">Mở checklist</a>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="spread"><h2 style="margin:0">Thành viên (4/20)</h2><button class="btn sec" data-organizer onclick="openDialog('TRIP-07')">Mời</button></div>
+          <div class="row" style="margin-top:var(--space-3)"><span class="avatar">An</span><span class="avatar">Bì</span><span class="avatar">Ch</span><span class="avatar">Dũ</span></div>
+        </div>
+        <div class="card">
+          <div class="spread"><h2 style="margin:0">Ngân sách</h2><span class="badge">Sau MVP</span></div>
+          <p class="caption muted" style="margin-top:var(--space-2)">Hạn mức, khoản chi và quyết toán VietQR làm ở T5 nếu kịp (DEC-03).</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div data-show="forbidden"><a href="#SYS-01" onclick="go('SYS-01');return false">→ SYS-01</a></div>
+</section>
+
+<!-- ========== TRIP-02 / TRIP-03 ========== -->
+<section data-screen="TRIP-02" data-trip data-title="Tạo lịch trình AI" data-states="default:Nhập yêu cầu|loading:TRIP-03 Đang tạo|preview:TRIP-03 Xem trước|error:TRIP-03 Lỗi AI|limit:Hết lượt hôm nay">
+  <div class="topbar"><a class="btn ghost" href="#TRIP-01">← Tổng quan</a><span class="sid-tag" id="aiSid">TRIP-02</span></div>
+  <div data-show="default limit">
+    <h1>Tạo lịch trình bằng AI</h1>
+    <div class="alert info">Đề xuất có thể cần xác minh. Bạn xem trước và quyết định có áp dụng hay không.</div>
+    <div class="alert warn" data-show="limit">Bạn đã dùng hết 5 lượt hôm nay. Lượt mới có từ 00:00. Bạn vẫn có thể <a href="#TRIP-04">tự thêm hoạt động</a>.</div>
+    <div class="split">
+      <div>
+        <label>Điểm đến</label><input value="Hà Nội">
+        <div class="grid" style="grid-template-columns:1fr 1fr"><div><label>Số ngày</label><input value="4" readonly></div><div><label>Số người</label><input value="4" readonly></div></div>
+        <label>Ngân sách mỗi người (VNĐ)</label><input value="3.500.000">
+      </div>
+      <div>
+        <label>Sở thích</label>
+        <div class="row" data-toggle-group><button class="chip" aria-pressed="true">Ẩm thực</button><button class="chip" aria-pressed="true">Văn hoá</button><button class="chip" aria-pressed="false">Nghỉ dưỡng</button><button class="chip" aria-pressed="false">Phượt</button></div>
+        <label>Nhịp độ</label>
+        <div class="row" data-radio-group><button class="chip" aria-pressed="false">Thư thả</button><button class="chip" aria-pressed="true">Vừa phải</button><button class="chip" aria-pressed="false">Dày đặc</button></div>
+        <label for="ai-note">Ghi chú (tuỳ chọn)</label><textarea id="ai-note" rows="2" placeholder="Ví dụ: có 1 bạn ăn chay"></textarea>
+      </div>
+    </div>
+    <div class="row" style="margin-top:var(--space-4)">
+      <button class="btn" id="genBtn" data-organizer onclick="generate()">Tạo gợi ý</button>
+      <a class="btn ghost" href="#TRIP-04">Tự thêm hoạt động</a>
+    </div>
+    <p class="caption muted" data-organizer>Còn <span id="quota">3</span>/5 lượt hôm nay.</p>
+    <p class="alert warn" data-member>Chỉ người tổ chức chuyến tạo được lịch trình bằng AI. *</p>
+  </div>
+  <div data-show="loading" class="card empty" aria-live="polite">
+    <div class="spinner" aria-hidden="true"></div>
+    <h2>Đang tạo lịch trình…</h2>
+    <p class="muted">Thường mất dưới 30 giây. Bạn có thể ở lại trang này.</p>
+  </div>
+  <div data-show="preview">
+    <div class="spread"><h1>Xem trước lịch trình</h1><span class="badge b-ai">Gợi ý AI</span></div>
+    <div class="alert warn">1 địa điểm chưa có vị trí trên bản đồ. Bạn có thể sửa sau khi áp dụng.</div>
+    <div class="tabs" role="tablist" id="previewTabs"></div>
+    <div id="previewList"></div>
+    <div class="row" style="margin-top:var(--space-4)">
+      <button class="btn" onclick="applyPlan()">Áp dụng</button>
+      <button class="btn sec" onclick="setState('default')">Chỉnh yêu cầu</button>
+      <a class="btn ghost" href="#TRIP-04">Tự thêm hoạt động</a>
+    </div>
+  </div>
+  <div data-show="error">
+    <h1>Chưa tạo được lịch trình</h1>
+    <div class="alert error">Không thể tạo lịch trình lần này. Lượt vừa rồi đã được tính. *</div>
+    <div class="row"><button class="btn" onclick="generate()">Thử lại</button><a class="btn sec" href="#TRIP-04">Tự thêm hoạt động</a><button class="btn" disabled>Áp dụng</button></div>
+  </div>
+</section>
+
+<!-- ========== TRIP-04 ========== -->
+<section data-screen="TRIP-04" data-trip data-title="Lịch trình theo ngày" data-states="default:Có hoạt động|emptyday:Ngày chưa có hoạt động">
+  <div class="topbar"><a class="btn ghost" href="#TRIP-01">← Tổng quan</a><span class="sid-tag">TRIP-04</span></div>
+  <div data-nav-slot></div>
+  <div class="spread"><h1>Lịch trình</h1><button class="btn" data-organizer onclick="openDialog('TRIP-05')">+ Thêm</button></div>
+  <div class="tabs" role="tablist" id="dayTabs"></div>
+  <div id="dayList"></div>
+  <p class="caption muted">Chi phí trong lịch trình là <b>ước tính</b>, không cộng vào số đã chi.</p>
+</section>
+
+<!-- ========== TRIP-09 ========== -->
+<section data-screen="TRIP-09" data-trip data-title="Checklist nhóm" data-states="default:Có việc|empty:Chưa có việc">
+  <div class="topbar"><a class="btn ghost" href="#TRIP-01">← Tổng quan</a><span class="sid-tag">TRIP-09</span></div>
+  <div data-nav-slot></div>
+  <div class="spread"><h1>Việc nhóm</h1><button class="btn" onclick="openDialog('TRIP-10')">+ Thêm việc</button></div>
+  <div data-show="default">
+    <div class="progress" style="margin:var(--space-3) 0" role="img" id="taskProgressLabel"><span id="taskProgress"></span></div>
+    <p class="caption muted" id="taskCount"></p>
+    <div id="taskList"></div>
+    <button class="btn ghost" onclick="simulateRealtime()">Mô phỏng: Bình cập nhật từ máy khác</button>
+  </div>
+  <div class="card empty" data-show="empty"><h2>Chưa có việc nào</h2><p class="muted">Thêm việc cần chuẩn bị và giao cho từng bạn.</p><button class="btn" onclick="openDialog('TRIP-10')">Thêm việc đầu tiên</button></div>
+</section>
+
+<!-- ========== USER-03 ========== -->
+<section data-screen="USER-03" data-title="Chấp nhận lời mời" data-states="default:Lời mời hợp lệ|expired:Lời mời hết hạn|already:Đã là thành viên">
+  <div class="narrow">
+    <span class="sid-tag">USER-03</span>
+    <div data-show="default">
+      <h1>An mời bạn tham gia chuyến</h1>
+      <div class="card"><b>Hà Nội 4 ngày 3 đêm</b><p class="caption muted" style="margin:0">12/07/2027 – 15/07/2027 · 4 thành viên</p></div>
+      <button class="btn block" onclick="toast('Đã tham gia chuyến');go('TRIP-01')">Tham gia chuyến</button>
+    </div>
+    <div data-show="expired"><h1>Lời mời đã hết hạn</h1><p class="muted">Hãy nhờ người tổ chức gửi lời mời mới.</p><a class="btn sec" href="#USER-01">Về chuyến của tôi</a></div>
+    <div data-show="already"><h1>Bạn đã ở trong chuyến này</h1><a class="btn" href="#TRIP-01">Mở chuyến</a></div>
+  </div>
+</section>
+
+<!-- ========== SYS-01 ========== -->
+<section data-screen="SYS-01" data-title="Lỗi chung" data-states="403:Không có quyền|404:Không tìm thấy|offline:Mất mạng">
+  <div class="narrow empty">
+    <span class="sid-tag">SYS-01</span>
+    <div data-show="403"><h1>Bạn không có quyền xem trang này</h1><p class="muted">Nếu bạn được mời, hãy mở lại link mời.</p></div>
+    <div data-show="404"><h1>Không tìm thấy trang</h1></div>
+    <div data-show="offline"><h1>Mất kết nối mạng</h1><p class="muted">Kiểm tra mạng rồi thử lại.</p></div>
+    <a class="btn" href="#USER-01">Về chuyến của tôi</a>
+  </div>
+</section>
+
+<!-- ========== Placeholders Sau MVP ========== -->
+<section data-screen="TRIP-06" data-trip data-title="Bản đồ (Sau MVP)" data-states="default:Sau MVP">
+  <div class="topbar"><a class="btn ghost" href="#TRIP-01">← Tổng quan</a><span class="sid-tag">TRIP-06</span></div>
+  <div data-nav-slot></div>
+  <div class="card empty"><h2>Bản đồ và tuyến đi</h2><p class="muted">US-PLAN-03 làm ở T5 nếu kịp (DEC-03). Prototype chưa vẽ màn này.</p></div>
+</section>
+<section data-screen="BUD-02" data-trip data-title="Ngân sách (Sau MVP)" data-states="default:Sau MVP">
+  <div class="topbar"><a class="btn ghost" href="#TRIP-01">← Tổng quan</a><span class="sid-tag">BUD-02</span></div>
+  <div data-nav-slot></div>
+  <div class="card empty"><h2>Ngân sách và quyết toán</h2><p class="muted">Scope 3 làm ở T5 nếu kịp (DEC-03). Prototype chưa vẽ màn này.</p></div>
+</section>
+
+</main>
+
+<!-- ========== Bottom nav (mobile) ========== -->
+<nav class="bottomnav" id="bottomNav" aria-label="Điều hướng chuyến" hidden>
+  <a href="#TRIP-04" data-nav="TRIP-04">Lịch trình</a><a href="#TRIP-06" data-nav="TRIP-06">Bản đồ</a><a href="#TRIP-09" data-nav="TRIP-09">Việc nhóm</a><a href="#BUD-02" data-nav="BUD-02">Chi phí</a>
+</nav>
+
+<!-- ========== Dialogs ========== -->
+<div class="overlay" id="dlg-TRIP-05" role="dialog" aria-modal="true" aria-labelledby="t05h">
+  <div class="dialog">
+    <span class="sid-tag">TRIP-05</span><h2 id="t05h">Thêm hoạt động</h2>
+    <label for="a-title">Tên hoạt động</label><input id="a-title" placeholder="Ví dụ: Ăn bún chả">
+    <div class="err" id="a-err" hidden>Nhập tên hoạt động.</div>
+    <div class="grid" style="grid-template-columns:1fr 1fr"><div><label for="a-time">Giờ bắt đầu</label><input id="a-time" type="time" value="12:00"></div><div><label for="a-cost">Chi phí ước tính (VNĐ)</label><input id="a-cost" inputmode="numeric" placeholder="0"></div></div>
+    <label for="a-place">Địa điểm</label><input id="a-place" placeholder="Tên địa điểm (không bắt buộc)">
+    <p class="caption muted">Địa điểm nhập tay sẽ được tìm trên bản đồ sau khi lưu; nếu không thấy sẽ ghi "Chưa có vị trí".</p>
+    <div class="row" style="margin-top:var(--space-4)"><button class="btn" onclick="saveActivity()">Lưu</button><button class="btn ghost" onclick="closeDialogs()">Huỷ</button></div>
+  </div>
+</div>
+<div class="overlay" id="dlg-TRIP-07" role="dialog" aria-modal="true" aria-labelledby="t07h">
+  <div class="dialog">
+    <span class="sid-tag">TRIP-07</span><h2 id="t07h">Mời bạn vào chuyến</h2>
+    <p class="muted">Ai có link hoặc quét mã đều tham gia được sau khi đăng nhập. Lời mời hết hạn sau 7 ngày.</p>
+    <label for="inv">Link mời</label>
+    <div class="row"><input id="inv" readonly value="https://trekmate.app/invite/k3Xq9…" style="flex:1"><button class="btn sec" onclick="toast('Đã sao chép link')">Sao chép</button></div>
+    <svg class="qr" viewBox="0 0 21 21" role="img" aria-label="Mã QR minh họa của lời mời"><rect width="21" height="21" fill="var(--color-surface)"/><g fill="var(--color-text-primary)"><rect x="0" y="0" width="7" height="7"/><rect x="14" y="0" width="7" height="7"/><rect x="0" y="14" width="7" height="7"/><rect x="2" y="2" width="3" height="3" fill="var(--color-surface)"/><rect x="16" y="2" width="3" height="3" fill="var(--color-surface)"/><rect x="2" y="16" width="3" height="3" fill="var(--color-surface)"/><rect x="9" y="1" width="2" height="2"/><rect x="9" y="5" width="3" height="2"/><rect x="8" y="9" width="2" height="3"/><rect x="12" y="9" width="3" height="2"/><rect x="16" y="10" width="2" height="2"/><rect x="10" y="14" width="2" height="3"/><rect x="14" y="15" width="3" height="2"/><rect x="18" y="17" width="2" height="3"/></g></svg>
+    <div class="row"><a class="btn sec" href="#USER-03" onclick="closeDialogs()">Xem như người được mời</a><button class="btn danger" onclick="toast('Đã thu hồi lời mời');closeDialogs()">Thu hồi</button><button class="btn ghost" onclick="closeDialogs()">Đóng</button></div>
+  </div>
+</div>
+<div class="overlay" id="dlg-TRIP-10" role="dialog" aria-modal="true" aria-labelledby="t10h">
+  <div class="dialog">
+    <span class="sid-tag">TRIP-10</span><h2 id="t10h">Thêm việc</h2>
+    <label for="k-title">Việc cần làm</label><input id="k-title" placeholder="Ví dụ: Thuê 2 xe máy">
+    <div class="err" id="k-err" hidden>Nhập tên việc.</div>
+    <label for="k-who">Giao cho</label><select id="k-who"><option value="">Chưa giao</option><option>An</option><option>Bình</option><option>Chi</option><option>Dũng</option></select>
+    <label for="k-due">Hạn</label><input id="k-due" type="date" value="2027-07-10">
+    <div class="row" style="margin-top:var(--space-4)"><button class="btn" onclick="saveTask()">Lưu</button><button class="btn ghost" onclick="closeDialogs()">Huỷ</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* Dữ liệu minh họa theo prototype-screens §8.3 */
+const PLAN=[
+ {day:1,items:[["08:00","Ăn sáng phở","Phở Thìn Lò Đúc",60000,true],["09:30","Dạo hồ","Hồ Hoàn Kiếm",0,true],["14:00","Tham quan","Văn Miếu – Quốc Tử Giám",30000,true],["19:00","Ăn tối bún chả","Bún chả Hàng Mành",70000,true]]},
+ {day:2,items:[["07:30","Viếng lăng","Lăng Chủ tịch Hồ Chí Minh",0,true],["10:00","Tham quan","Bảo tàng Dân tộc học",40000,true],["15:00","Cà phê trứng","Café Giảng",35000,true],["19:30","Phố đi bộ","Chợ đêm phố cổ Hà Nội",100000,false]]},
+ {day:3,items:[["09:00","Làng gốm","Làng gốm Bát Tràng",50000,true],["13:00","Ăn trưa","Chả cá Lã Vọng",150000,true],["16:00","Hoàng thành","Hoàng thành Thăng Long",30000,true]]},
+ {day:4,items:[["08:00","Ăn sáng bánh cuốn","Bánh cuốn Thanh Vân",45000,true],["10:00","Mua quà","Chợ Đồng Xuân",200000,true],["14:00","Ra ga về Đà Nẵng","Ga Hà Nội",0,true]]}
+];
+let itinerary=JSON.parse(JSON.stringify(PLAN));
+let tasks=[{t:"Đặt vé tàu khứ hồi",who:"An",s:"done"},{t:"Đặt homestay phố cổ",who:"Bình",s:"done"},{t:"Thuê 2 xe máy",who:"Chi",s:"in_progress"},{t:"Mua sim 4G",who:"Dũng",s:"todo"},{t:"Lập quỹ chung",who:"An",s:"done"},{t:"Kiểm tra thời tiết",who:"",s:"todo"}];
+let quota=3, currentDay=1, previewDay=1;
+const fmt=n=>n.toLocaleString('vi-VN')+' ₫';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const screens=$$('section[data-screen]');
+let state={};
+
+function role(){return $('#demoRole').value}
+function cur(){return (location.hash||'#AUTH-01').slice(1)}
+function go(id){location.hash=id}
+function setState(s){state[cur()]=s;render()}
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2400)}
+
+function render(){
+  let id=cur(); let sec=$(`section[data-screen="${id}"]`);
+  if(!sec){id='SYS-01';sec=$('section[data-screen="SYS-01"]');state['SYS-01']='404'}
+  screens.forEach(s=>s.classList.toggle('on',s===sec));
+  const states=sec.dataset.states.split('|').map(x=>x.split(':'));
+  let st=state[id]||states[0][0];
+  if(id==='TRIP-02'&&role()!=='organizer') st='default';   // US-PLAN-01-AC07: Member không tạo, không áp dụng lịch AI
+  $('#demoState').innerHTML=states.map(([v,l])=>`<option value="${v}" ${v===st?'selected':''}>${l}</option>`).join('');
+  sec.querySelectorAll('[data-show]').forEach(el=>el.hidden=!el.dataset.show.split(' ').includes(st));
+  sec.querySelectorAll('[data-hide]').forEach(el=>el.hidden=el.dataset.hide.split(' ').includes(st));
+  const isOrg=role()==='organizer';
+  sec.querySelectorAll('[data-organizer]').forEach(el=>el.hidden=!isOrg);
+  sec.querySelectorAll('[data-member]').forEach(el=>el.hidden=isOrg);
+  const slot=sec.querySelector('[data-nav-slot]'); if(slot&&!slot.firstElementChild) slot.appendChild($('#tripNav').content.cloneNode(true));
+  $$('[data-nav]').forEach(a=>a.setAttribute('aria-current',a.dataset.nav===id?'page':'false'));
+  $('#bottomNav').hidden=!sec.hasAttribute('data-trip');
+  let sid=id; if(id==='TRIP-02'&&['loading','preview','error'].includes(st)) sid='TRIP-03';
+  $('#demoSid').textContent=sid; if($('#aiSid'))$('#aiSid').textContent=sid;
+  $('#demoJump').value=id;
+  document.title=`${sid} — ${sec.dataset.title} · TrekMate prototype`;
+  const rb=$('#roleBadge'); if(rb) rb.textContent=isOrg?'Organizer':'Member';
+  if(id==='TRIP-02'){ $('#genBtn').disabled=!isOrg||st==='limit'||quota<=0; $('#quota').textContent=quota; if(st==='preview')renderPreview(); }
+  if(id==='TRIP-04') renderDay(st);
+  if(id==='TRIP-09') renderTasks();
+  if(id==='AUTH-03') startResend();
+  window.scrollTo(0,0);
+}
+
+/* ===== AI ===== */
+let genBusy=false;
+function generate(){
+  if(genBusy) return;               // TRIP-02-AC02: bấm nhiều lần chỉ một yêu cầu
+  if(quota<=0){setState('limit');return}
+  genBusy=true; quota--; setState('loading');
+  setTimeout(()=>{genBusy=false; setState('preview')},1800);
+}
+function renderPreview(){
+  $('#previewTabs').innerHTML=PLAN.map(d=>`<button class="chip" role="tab" aria-pressed="${d.day===previewDay}" onclick="previewDay=${d.day};renderPreview()">Ngày ${d.day}</button>`).join('');
+  $('#previewList').innerHTML=itemsHtml(PLAN[previewDay-1].items,false);
+}
+function applyPlan(){
+  if(itinerary.length && !confirmReplace()) return;
+  itinerary=JSON.parse(JSON.stringify(PLAN)); toast('Đã áp dụng lịch trình'); state['TRIP-01']='default'; go('TRIP-04');
+}
+function confirmReplace(){ return true; /* US-PLAN-01-AC06: dialog xác nhận thay thế — để GĐ2 vẽ */ }
+
+/* ===== Timeline ===== */
+function itemsHtml(items,editable){
+  return items.map((it,i)=>{const [time,title,place,cost,ok]=it;
+    return `<div class="card item"><span class="time">${time}</span>
+      <div><b>${title}</b><div class="caption muted">${place}</div>
+        <div class="row" style="margin-top:var(--space-1)">${ok?'<span class="badge b-ok">✓ Đã xác minh</span>':'<span class="badge b-warn">! Chưa có vị trí</span>'}
+        ${cost?`<span class="caption">~${fmt(cost*4)} (ước tính, 4 người)</span>`:''}</div></div>
+      ${editable&&role()==='organizer'?`<div class="grid" style="gap:var(--space-1)"><button class="btn ghost" aria-label="Lên" onclick="move(${i},-1)" ${i===0?'disabled':''}>↑</button><button class="btn ghost" aria-label="Xuống" onclick="move(${i},1)" ${i===items.length-1?'disabled':''}>↓</button></div>`:'<span></span>'}
+    </div>`}).join('');
+}
+function renderDay(st){
+  $('#dayTabs').innerHTML=itinerary.map(d=>`<button class="chip" role="tab" aria-pressed="${d.day===currentDay}" onclick="currentDay=${d.day};render()">Ngày ${d.day}</button>`).join('');
+  const items=st==='emptyday'?[]:itinerary[currentDay-1].items;
+  $('#dayList').innerHTML=items.length?itemsHtml(items,true):`<div class="card empty"><h2>Ngày ${currentDay} chưa có hoạt động</h2>${role()==='organizer'?'<button class="btn" onclick="openDialog(\'TRIP-05\')">Thêm hoạt động</button>':''}</div>`;
+}
+function move(i,d){const a=itinerary[currentDay-1].items;[a[i],a[i+d]]=[a[i+d],a[i]];render();toast('Đã đổi thứ tự')}
+function saveActivity(){
+  const t=$('#a-title').value.trim(); $('#a-err').hidden=!!t; $('#a-title').classList.toggle('invalid',!t); if(!t)return;
+  itinerary[currentDay-1].items.push([$('#a-time').value||'--:--',t,$('#a-place').value||'Chưa nhập địa điểm',parseInt(($('#a-cost').value||'0').replace(/\D/g,''))/4||0,false]);
+  itinerary[currentDay-1].items.sort((a,b)=>a[0].localeCompare(b[0]));
+  $('#a-title').value='';closeDialogs();state['TRIP-04']='default';render();toast('Đã thêm hoạt động');
+}
+
+/* ===== Tasks ===== */
+const NEXT={todo:'in_progress',in_progress:'done',done:'todo'}, LABEL={todo:'Cần làm',in_progress:'Đang làm',done:'Xong'};
+function canEdit(t){return role()==='organizer'||t.who==='Bình'}
+function renderTasks(){
+  const done=tasks.filter(t=>t.s==='done').length;
+  $('#taskProgress').style.width=(tasks.length?done/tasks.length*100:0)+'%';
+  $('#taskProgressLabel').setAttribute('aria-label',`Đã xong ${done} trên ${tasks.length} việc`);
+  $('#taskCount').textContent=`${done}/${tasks.length} việc đã xong`;
+  $('#taskList').innerHTML=tasks.map((t,i)=>`<div class="card task"><div><b>${t.t}</b><div class="row caption muted">${t.who?`<span class="avatar">${t.who.slice(0,2)}</span> ${t.who}`:'Chưa giao'} · <span class="status ${t.s}">${LABEL[t.s]}</span></div></div>
+    <button class="btn sec" onclick="cycle(${i})" ${canEdit(t)?'':'disabled title="Chỉ người được giao hoặc người tổ chức"'}>${t.s==='done'?'Mở lại':t.s==='todo'?'Bắt đầu':'Xong'}</button></div>`).join('');
+}
+function cycle(i){tasks[i].s=NEXT[tasks[i].s];renderTasks()}
+function saveTask(){
+  const t=$('#k-title').value.trim(); $('#k-err').hidden=!!t; $('#k-title').classList.toggle('invalid',!t); if(!t)return;
+  tasks.push({t,who:$('#k-who').value,s:'todo'}); $('#k-title').value=''; closeDialogs(); state['TRIP-09']='default'; render(); toast('Đã thêm việc');
+}
+function simulateRealtime(){const t=tasks.find(x=>x.who==='Chi'&&x.s!=='done')||tasks[0]; t.s='done'; renderTasks(); toast(`${t.who||'Một bạn'} vừa đánh dấu "${t.t}" là Xong`)}
+
+/* ===== Misc ===== */
+function submitTrip(){
+  const bad=$('#t-end').value<$('#t-start').value;
+  state['USER-02']=bad?'validation':'default'; render(); $('#t-end').classList.toggle('invalid',bad);
+  if(!bad){state['TRIP-01']='noplan';itinerary=[1,2,3,4].map(d=>({day:d,items:[]}));go('TRIP-01');toast('Đã tạo chuyến')}
+  return false;
+}
+let rs;
+function startResend(){clearInterval(rs);let s=42;const b=$('#resendBtn'),h=$('#resendHint');b.disabled=true;h.textContent=`Gửi lại sau ${s} giây`;
+  rs=setInterval(()=>{s-=1;if(s<=0){clearInterval(rs);b.disabled=false;h.textContent='Chưa nhận được mã?'}else h.textContent=`Gửi lại sau ${s} giây`},1000)}
+function openDialog(id){const d=$('#dlg-'+id);d.classList.add('on');$('#demoSid').textContent=id;const f=d.querySelector('input,select,button');f&&f.focus()}
+function closeDialogs(){$$('.overlay').forEach(o=>o.classList.remove('on'));$('#demoSid').textContent=cur()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDialogs()});
+$$('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)closeDialogs()}));
+document.addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;
+  if(c.parentElement.hasAttribute('data-toggle-group')) c.setAttribute('aria-pressed',c.getAttribute('aria-pressed')!=='true');
+  if(c.parentElement.hasAttribute('data-radio-group')) c.parentElement.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===c));});
+
+$('#demoJump').innerHTML=screens.map(s=>`<option value="${s.dataset.screen}">${s.dataset.screen} — ${s.dataset.title}</option>`).join('');
+$('#demoJump').onchange=e=>go(e.target.value);
+$('#demoState').onchange=e=>setState(e.target.value);
+$('#demoRole').onchange=()=>render();
+window.addEventListener('hashchange',render);
+render();
+</script>
+</body>
+</html>

@@ -58,6 +58,8 @@ flowchart LR
 
 GĐ3 không sửa các file này; đội GĐ1 / GĐ2 quyết định.
 
+**Cập nhật 15/12/2026:** R-2 và R-3 đã xử lý theo DEC-01 và DEC-06 trong [decision-log.md](../00-ai-harness/decision-log.md). R-1 còn mở.
+
 | ID | File | Vấn đề | Đề xuất |
 |---|---|---|---|
 | R-1 | `01-discovery/01-market-and-needs.md`, `00-ai-harness/skill.md` §2 | KPI "AI < 30s" mâu thuẫn với case study "45 giây" và "30 đến 45 giây" | Ghi rõ 45 giây là kết quả case study cũ, KPI mới là < 30 giây |

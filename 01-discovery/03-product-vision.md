@@ -10,7 +10,7 @@ Tuân thủ đúng khuôn mẫu 6 mệnh đề kinh điển của **Geoffrey Moo
 * **Who** *(Nỗi đau cốt lõi)*: Mệt mỏi vì phải chuyển đổi qua lại giữa 4–6 công cụ phân mảnh (Google Maps, TikTok, Excel, Zalo, chatbot AI), mất hàng chục giờ chuẩn bị, lo sợ AI bịa địa điểm đi ngược đường và đau đầu vì chia tiền nhóm.
 * **The** *(Tên sản phẩm)*: **TrekMate**
 * **Is a** *(Danh mục sản phẩm)*: Nền tảng Web lên kế hoạch du lịch thông minh All-in-One (Smart Travel Planner Single Page Application).
-* **That** *(Giá trị mang lại)*: Giúp người dùng tạo lịch trình theo ngày hoàn chỉnh chỉ trong **$< 30\text{s}$** bằng AI Gemini 1.5 Flash, trực quan hóa tuyến đường ngắn nhất trên Google Maps tương tác, phân công Checklist công việc nhóm thời gian thực và tự động phân bổ ngân sách, quyết toán chia tiền qua mã **VietQR**.
+* **That** *(Giá trị mang lại)*: Giúp người dùng tạo lịch trình theo ngày hoàn chỉnh chỉ trong **$< 30\text{s}$** bằng AI Gemini Flash, trực quan hóa tuyến đường ngắn nhất trên Google Maps tương tác, phân công Checklist công việc nhóm thời gian thực và tự động phân bổ ngân sách, quyết toán chia tiền qua mã **VietQR**.
 * **Unlike** *(Khác với các lựa chọn thay thế)*: Các nền tảng quốc tế (Wanderlog, TripIt) giao diện tiếng Anh đắt đỏ, không bản địa hóa thanh toán; chatbot AI thông thường (ChatGPT) thiếu bản đồ và hay bịa địa điểm; hoặc phương pháp lập bảng tính Excel/Zalo thủ công rối rắm.
 * **Our product** *(Điểm khác biệt cốt lõi)*: Cung cấp giải pháp trọn gói 3 Scope tích hợp chặt chẽ, bản địa hóa 100% cho thị trường Việt Nam với mô hình **AI Grounding** neo vào dữ liệu POI kiểm chứng, tỷ lệ phân bổ ngân sách vàng **30-30-25-15** và cơ chế thanh toán chuyển khoản VietQR chuẩn NAPAS 247 một chạm.
 
@@ -19,7 +19,7 @@ Tuân thủ đúng khuôn mẫu 6 mệnh đề kinh điển của **Geoffrey Moo
 ## 2. Ba Mục tiêu Sản phẩm Cốt lõi (3 Product Goals)
 
 ### Goal 1: Đơn giản hóa quy trình lập lịch trình bằng AI có kiểm chứng
-* Tự động hóa việc xây dựng lịch trình thông minh dựa trên mô hình Gemini 1.5 Flash, đảm bảo thời gian phản hồi **$< 30\text{s}$** (và dưới **45s** cho chuyến đi phức tạp 4N3Đ).
+* Tự động hóa việc xây dựng lịch trình thông minh dựa trên mô hình Gemini Flash, đảm bảo thời gian phản hồi **$< 30\text{s}$** (và dưới **45s** cho chuyến đi phức tạp 4N3Đ).
 * 100% địa điểm đề xuất được neo vào kho POI thực tế, tối ưu thứ tự ghé thăm trên Google Maps để tránh lãng phí thời gian di chuyển ngược đường.
 
 ### Goal 2: Tối ưu hóa cộng tác nhóm & điều phối công việc thời gian thực
@@ -50,7 +50,7 @@ Tuân thủ đúng khuôn mẫu 6 mệnh đề kinh điển của **Geoffrey Moo
 
 ```mermaid
 flowchart LR
-    A["Nguoi dung nhap: Diem den, Ngay, Ngan sach, Gu di"] --> B["Backend Gateway build Prompt Gemini 1.5 Flash"]
+    A["Nguoi dung nhap: Diem den, Ngay, Ngan sach, Gu di"] --> B["Backend Gateway build Prompt Gemini Flash"]
     B --> C["AI tra ve JSON lich trinh neo tren POI thuc te"]
     C --> D["Google Maps API toi uu tuyen duong & ve Polyline"]
     
