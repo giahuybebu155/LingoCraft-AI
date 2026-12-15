@@ -43,7 +43,7 @@ flowchart LR
 | `auth` | Không có token → 401. Token hỏng, hết hạn, bị thu hồi → 401 | `unauthenticated`, `session-expired` |
 | `accountStatus` | Claim `status = locked` hoặc user `disabled` → 403. `pending` chỉ được gọi `/auth/otp/*` và `GET /me` | `account-locked`, `account-pending` |
 | `requireAdmin` | Claim `role != admin` → 403 | `forbidden` |
-| `tripAccess(level)` | Đọc `trips/{tripId}`; uid không thuộc `memberIds` → 403 không kèm tên chuyến (US-SETUP-02-AC04); cần Organizer mà không phải → 403 | `not-trip-member`, `not-trip-organizer` |
+| `tripAccess(level)` | Đọc `trips/{tripId}`; uid không thuộc `memberIds` hoặc chuyến không tồn tại → 403 không kèm tên chuyến (US-SETUP-02-AC04, DEC-12); cần Organizer mà không phải → 403 | `not-trip-member`, `not-trip-organizer` |
 | `validate` | Zod schema từ `packages/shared` | `validation-failed` (kèm `fields`) |
 | `errorHandler` | Bắt mọi lỗi, ghi log kèm requestId, trả 500 `internal` | `internal` |
 

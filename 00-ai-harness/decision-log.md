@@ -34,6 +34,7 @@ Nơi ghi mọi quyết định đã chốt của PO và nhóm. AI phải đọc 
 | DEC-09 | 15/12/2026 | Mọi thao tác ghi dữ liệu đi qua API Express; client chỉ đọc Firestore cho phần realtime (ADR-03) | Client ghi thẳng Firestore qua Security Rules | PO | `04-architecture/*`, Rules | |
 | DEC-10 | 15/12/2026 | OTP tự làm (mã 6 số băm trong Firestore), gửi email qua SMTP Gmail bằng mật khẩu ứng dụng cho MVP; đổi dịch vụ qua biến môi trường `SMTP_*` (ADR-04) | Link xác minh có sẵn của Firebase; dịch vụ gửi mail trả phí | PO | US-AUTH-02, US-AUTH-03, US-ADMIN-01 | |
 | DEC-11 | 15/12/2026 | Chấp nhận rủi ro R-A1: tài khoản vừa bị khoá còn đọc realtime tới khi ID token cũ hết hạn; FE đăng xuất ngay khi API trả `account-locked` | Kiểm thêm trạng thái trong mọi listener | PO | `software-architecture.md` §5 | |
+| DEC-12 | 15/12/2026 | Chuyến không tồn tại trả 403 `not-trip-member` giống hệt người ngoài chuyến, để không dò được tripId nào có thật | Trả 404 `not-found` | PO | `api-spec.md` §2, `apps/api/src/middleware/trip-access.ts` | PR #4 |
 
 ## Đã xử lý từ open-decisions
 

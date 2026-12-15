@@ -15,7 +15,7 @@ declare global {
 /**
  * Middleware `tripAccess(level)` (api-spec.md §2) cho route có `:tripId`.
  * US-SETUP-02-AC04: không phải thành viên → 403 `not-trip-member`, message không chứa tên chuyến.
- * Chuyến không tồn tại cũng trả `not-trip-member` để không dò được tripId nào có thật [PROP].
+ * Chuyến không tồn tại cũng trả `not-trip-member` để không dò được tripId nào có thật (DEC-12).
  */
 export function tripAccess(level: 'member' | 'organizer', trips: TripReader): RequestHandler {
   return async (req, res, next) => {

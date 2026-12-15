@@ -70,4 +70,4 @@ Story "T5 nếu kịp" làm theo thứ tự ở [product-backlog.md](../03-requi
 | ID | File | Vấn đề | Đề xuất |
 |---|---|---|---|
 | DEV-R1 | `04-architecture/software-architecture.md` §6 | Chưa ghi cách Vercel cài monorepo cho project api (cần `@trekmate/shared` đã build) | Xác nhận ở lần deploy đầu, cập nhật §6 |
-| DEV-R2 | `04-architecture/api-spec.md` §2 | Chưa nói chuyến **không tồn tại** trả gì ở `tripAccess` | Code trả `not-trip-member` giống người ngoài để không dò được id `[PROP]`; Tech Lead xác nhận rồi ghi vào §2 |
+| DEV-R2 | `04-architecture/api-spec.md` §2 | Chưa nói chuyến **không tồn tại** trả gì ở `tripAccess` | Đã xử lý: PO chốt DEC-12 (trả `not-trip-member` như người ngoài), cập nhật §2 |
