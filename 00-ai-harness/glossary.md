@@ -16,6 +16,7 @@ flowchart LR
 | GĐ | Giai đoạn | GĐ1 Discovery, GĐ2 Design System, GĐ3 Requirements, GĐ4 Architecture |
 | PO | Product Owner | Người quyết định phạm vi và duyệt tài liệu |
 | PM | Project Manager | Trưởng dự án |
+| T1–T6 | Tuần 1–6 | 6 tuần của đề cương học phần: T1 Discovery, T2 Define & Design, T3 Develop I, T4 Develop II, T5 Verify & Release, T6 Validate & Showcase |
 | MVP | Minimum Viable Product | Bản nhỏ nhất đủ dùng, làm trong 4 tuần |
 | Scope 1/2/3 | — | 3 phân hệ: Tài khoản & phân quyền; Lịch trình & công việc; Ngân sách & chi phí |
 | PRD | Product Requirements Document | Tài liệu yêu cầu sản phẩm |
@@ -59,6 +60,7 @@ flowchart LR
 | `AS-nn` | Acceptance Scenario xuyên màn hình | AS-02 | `prototype-screens.md` §7 |
 | `OPEN-nn` | Câu hỏi còn mở của GĐ2 | OPEN-09 | `prototype-screens.md` §9 |
 | `REQ-OPEN-nn` | Câu hỏi còn mở của GĐ3 | REQ-OPEN-02 | `03-requirements/open-decisions.md` |
+| `DEC-nn` | Quyết định đã chốt | DEC-03 | `00-ai-harness/decision-log.md` |
 | `A-n` | Assumption, giả định | A-3 | file dùng nó |
 | `AUDIT-nn` | Ghi chép lỗi AI và cách sửa | AUDIT-02 | `skill.md` §5 |
 

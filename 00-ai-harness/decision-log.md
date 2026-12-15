@@ -1,0 +1,40 @@
+---
+topic: Decision Log
+status: ACTIVE
+sources: [03-requirements/open-decisions.md, README.md]
+updated: 15/12/2026
+---
+
+> **Liên kết ngữ cảnh:** [Open Decisions GĐ3](../03-requirements/open-decisions.md) | [Requirements Contract](./requirements-contract.md) | [Glossary](./glossary.md) | [README](../README.md)
+
+# Nhật ký quyết định (Decision Log)
+
+**Từ viết tắt trong file:** DEC-nn (mã quyết định), PO (Product Owner), MVP (Minimum Viable Product), FE / BE (Frontend / Backend), US (User Story), T1–T6 (tuần 1–6 của đề cương). Nghĩa đầy đủ ở [glossary.md](./glossary.md).
+
+Nơi ghi mọi quyết định đã chốt của PO và nhóm. AI phải đọc file này trước khi sinh tài liệu hoặc code; quyết định ở đây thắng nội dung cũ trong các file khác. Câu hỏi còn mở vẫn nằm ở [open-decisions.md](../03-requirements/open-decisions.md); khi PO trả lời, chuyển câu trả lời sang đây.
+
+## Cách ghi
+
+- Mỗi quyết định một dòng, mã `DEC-nn` tăng dần, không dùng lại mã.
+- Ghi người quyết định theo vai trò (PO, Tech Lead, cả nhóm), không ghi tên.
+- Đổi quyết định cũ: thêm dòng mới, ghi "thay DEC-nn" ở cột Ghi chú; không xoá dòng cũ.
+
+## Quyết định đã chốt
+
+| ID | Ngày | Quyết định | Phương án bị loại | Người chốt | Ảnh hưởng | Ghi chú |
+|---|---|---|---|---|---|---|
+| DEC-01 | 15/12/2026 | Tên sản phẩm duy nhất là **TrekMate**. Tên repo LingoCraft-AI giữ nguyên | SmartTrip, TripMate | PO | Mọi file; xử lý R-2 | |
+| DEC-02 | 15/12/2026 | Phạm vi MVP chuẩn là **3 Scope** trong README (Tài khoản & phân quyền; Lịch trình & công việc; Ngân sách & chi phí) | Phạm vi M1–M7 của repo thử nghiệm cá nhân | PO | PRD, backlog | |
+| DEC-03 | 15/12/2026 | Cắt backlog code còn khoảng **55 điểm** cho T3–T4: giữ lõi Scope 1 và Scope 2. US-PLAN-03 (bản đồ tối ưu tuyến), US-BUDGET-04/05 (quyết toán, VietQR), US-ADMIN-01 chuyển thành "làm nếu kịp" ở T5 | Giữ 25 story Must, 95 điểm, 4 sprint | PO | `product-backlog.md` cần cập nhật | Đề cương chỉ có T3, T4 để code |
+| DEC-04 | 15/12/2026 | Backend **Node.js + Express**, deploy Vercel Functions, truy cập Firestore và Auth qua Firebase Admin SDK | Firebase Cloud Functions | PO | Kiến trúc, API | ADR chi tiết ở `04-architecture/` |
+| DEC-05 | 15/12/2026 | Frontend **React + Vite + TypeScript + Tailwind CSS** | React + Tailwind dùng JavaScript | PO | Cấu trúc code FE | |
+| DEC-06 | 15/12/2026 | Tài liệu ghi "Gemini API (dòng Flash)"; tên model cụ thể chỉ chốt trong AI contract và đặt ở biến môi trường `GEMINI_MODEL` | Ghim "Gemini 1.5 Flash" (Google đã ngừng model này) | PO | README, 01-discovery, skill.md; xử lý R-3 | |
+| DEC-07 | 15/12/2026 | Code đặt **cùng repo** này: `apps/web` (FE), `apps/api` (BE) | Repo code riêng | PO | Cấu trúc repo T3 | |
+| DEC-08 | 15/12/2026 | `00-ai-harness/` là nguồn chuẩn của mọi skill. `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md` chỉ trỏ về đây | Mỗi công cụ AI một bộ hướng dẫn riêng | PO | Cách nhóm dùng AI | |
+
+## Đã xử lý từ open-decisions
+
+| Mục | Xử lý | Ngày |
+|---|---|---|
+| R-2 Tên "SmartTrip Web", link sai tên file | Đổi thành TrekMate, sửa link theo tên file thật | 15/12/2026 |
+| R-3 Ghim tên model Gemini 1.5 Flash | Theo DEC-06 | 15/12/2026 |

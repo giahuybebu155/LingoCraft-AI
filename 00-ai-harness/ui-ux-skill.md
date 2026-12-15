@@ -17,7 +17,7 @@ context_vault:
   - 03-requirements/product-backlog.md
 ---
 
-> **Liên kết ngữ cảnh:** [Skill Discovery (SSOT)](./skill.md) | [PO Kit](./po-kit.md) | [Persona Student](../01-discovery/personas/persona-01-student.md) | [Persona Working Pro](../01-discovery/personas/persona-02-working-pro.md) | [Design Tokens](../02-design-system/design-tokens.md) | [Component Library](../02-design-system/component-library.md) | [Product Backlog](../03-requirements/product-backlog.md)
+> **Liên kết ngữ cảnh:** [Skill Discovery (SSOT)](./skill.md) | [PO Kit](./po-kit.md) | [Persona Student](../01-discovery/personas/persona-01-student.md) | [Persona Working Pro](../01-discovery/personas/persona-02-working-pro.md) | [Design Tokens](../02-design-system/design-tokens-v2.md) | [Component Library](../02-design-system/component-library-v2.md) | [Product Backlog](../03-requirements/product-backlog.md)
 
 # SKILL: Product Designer & Web SPA UI/UX Agent (`ui-ux-skill.md`)
 

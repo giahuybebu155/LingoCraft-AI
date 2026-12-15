@@ -30,7 +30,7 @@ Từ nghiên cứu bối cảnh của **Nhóm F5** (Trường Đại học CNTT 
 * Đảm bảo tính minh bạch, có cơ chế quản trị viên (Admin) giám sát, kiểm duyệt nội dung và khóa tài khoản vi phạm tiêu chuẩn cộng đồng.
 
 #### b) Lập Lịch trình Thông minh & Quản lý Công việc Nhóm (Scope 2)
-* Khả năng sinh lịch trình tự động trong **$< 30\text{s}$** bằng mô hình Gemini 1.5 Flash API theo đúng số ngày, kinh phí và gu du lịch.
+* Khả năng sinh lịch trình tự động trong **$< 30\text{s}$** bằng mô hình Gemini API (dòng Flash) theo đúng số ngày, kinh phí và gu du lịch.
 * Lịch trình được trực quan hóa trên bản đồ tương tác Google Maps: Cho phép kéo thả thay đổi điểm tham quan, trích xuất tọa độ POI chuẩn xác và tự động tính khoảng cách tuyến đường ngắn nhất.
 * Bảng phân công công việc nhóm thời gian thực (Realtime Task Checklist): Mời bạn đồng hành qua liên kết (Link) hoặc mã QR; gán người phụ trách (Assignee), thời hạn (Deadline) cho các đầu việc chuẩn bị; đồng bộ trạng thái *ToDo $\rightarrow$ InProgress $\rightarrow$ Done*.
 
