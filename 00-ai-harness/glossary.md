@@ -6,7 +6,7 @@ Giải nghĩa từ viết tắt và mã dùng trong vault. Mỗi file chỉ gi�
 
 ```mermaid
 flowchart LR
-    G1["GĐ1 Discovery"] --> G2["GĐ2 Design System"] --> G3["GĐ3 Requirements"] --> G4["GĐ4 Architecture"] --> G5["Vibe Code 4 sprint"]
+    G1["GĐ1 Discovery (T1)"] --> G2["GĐ2 Design System (T2)"] --> G3["GĐ3 Requirements + Architecture (T2)"] --> G4["GĐ4 Vibe Code (T3-T4)"] --> G5["GĐ5 Release & Showcase (T5-T6)"]
 ```
 
 ## 1. Quy trình và sản phẩm
@@ -93,3 +93,15 @@ flowchart LR
 | ADR | Architecture Decision Record | Ghi chép một quyết định kiến trúc: bối cảnh, lựa chọn, phương án loại, hệ quả |
 | CI | Continuous Integration | Tự chạy lint, test khi mở PR |
 | PR | Pull Request | Yêu cầu gộp code vào nhánh chính, kèm review |
+| TC | Test Case | Một trường hợp kiểm thử, mã `TC-<EPIC>-nn-mm`, truy về một AC |
+| DoD | Definition of Done | Điều kiện để một story được coi là xong (`build-skill.md` §5) |
+| ESM | ECMAScript Modules | Chuẩn `import`/`export` của JavaScript; repo dùng ESM |
+| Monorepo, npm workspaces | — | Một repo chứa nhiều package (`apps/web`, `apps/api`, `packages/shared`) cài và chạy chung bằng npm |
+| Vitest | — | Công cụ chạy unit test, component test cho TypeScript |
+| Supertest | — | Thư viện gọi thử endpoint Express trong test integration |
+| jsdom | — | Mô phỏng trình duyệt trong Node để test component React |
+| ESLint, Prettier | — | Công cụ kiểm lỗi code (lint) và định dạng code tự động |
+| Vercel | — | Nền tảng deploy web tĩnh và function Node.js của nhóm |
+| Conventional Commits | — | Quy ước viết commit `loại(phạm vi): mô tả`, ví dụ `feat(api): …` |
+| Squash merge | — | Gộp mọi commit của PR thành một commit khi merge vào `main` |
+| Velocity | — | Số điểm story nhóm làm xong trong một sprint; dùng để lên kế hoạch sprint sau |

@@ -1,0 +1,81 @@
+> **Liên kết ngữ cảnh:** [05-development](./README.md) | [Module Setup](../00-ai-harness/build-setup.md) | [Kiến trúc §6–§8](../04-architecture/software-architecture.md) | [Glossary](../00-ai-harness/glossary.md)
+
+# Dev Setup — chạy TrekMate trên máy
+
+**Từ viết tắt trong file:** API, CI, SDK, FE / BE. Nghĩa đầy đủ ở [glossary.md](../00-ai-harness/glossary.md).
+
+## 1. Cần có
+
+| Công cụ | Phiên bản | Ghi chú |
+|---|---|---|
+| Node.js | 22 (xem `.nvmrc`) | Dùng `nvm use` nếu có nvm |
+| npm | đi kèm Node 22 | Repo dùng npm workspaces, không dùng yarn/pnpm |
+| Git | bất kỳ bản mới | |
+| Java | 21 trở lên | Chỉ cần khi chạy Firebase Emulator (từ US-SETUP-02) |
+| Firebase CLI | `npm i -g firebase-tools` | Chỉ cần khi chạy Emulator, deploy Rules |
+
+## 2. Cài và chạy
+
+```bash
+git clone https://github.com/huukhanhh/LingoCraft-AI.git
+cd LingoCraft-AI
+npm install                         # cài mọi workspace, tự build packages/shared
+
+cp apps/api/.env.example apps/api/.env
+npm run dev:api                     # http://localhost:3001/api/v1/health
+
+# terminal khác
+npm run dev:web                     # http://localhost:5173 — thấy "API hoạt động"
+```
+
+Web gọi `/api/...`; Vite chuyển sang `localhost:3001` khi dev.
+
+## 3. Lệnh thường dùng (chạy ở gốc repo)
+
+| Lệnh | Làm gì |
+|---|---|
+| `npm run lint` | ESLint cho mọi file TypeScript |
+| `npm run format` / `format:check` | Prettier sửa / kiểm định dạng |
+| `npm run typecheck` | `tsc --noEmit` cho 3 workspace |
+| `npm test` | Vitest cho 3 workspace |
+| `npm test -w @trekmate/api` | Chỉ test API (tương tự `@trekmate/web`, `@trekmate/shared`) |
+| `npm run build` | Build shared, api, web (`apps/web/dist`) |
+| `node scripts/check-bundle-secrets.mjs apps/web/dist` | Kiểm bundle không có secret server (US-SETUP-01-AC02) |
+| `npm run emulators` | Firebase Auth + Firestore Emulator (UI ở `localhost:4000`) |
+
+CI (`.github/workflows/ci.yml`) chạy lint → format → typecheck → test → build → kiểm secret cho mọi PR.
+
+## 4. Biến môi trường
+
+| Nơi | File mẫu | Bắt buộc hiện tại |
+|---|---|---|
+| API | `apps/api/.env.example` → `apps/api/.env` | `WEB_ORIGIN` |
+| Web | `apps/web/.env.example` → `apps/web/.env.local` | chưa có (Firebase config từ US-AUTH-01) |
+
+Thiếu biến bắt buộc, API dừng và in: `Thiếu hoặc sai biến môi trường: WEB_ORIGIN. Xem apps/api/.env.example.` Bảng đầy đủ: [software-architecture.md](../04-architecture/software-architecture.md) §7. Biến `VITE_*` nằm trong bundle trình duyệt nên chỉ chứa giá trị công khai.
+
+## 5. Firebase Emulator (từ US-SETUP-02)
+
+```bash
+npm run emulators                    # project demo-trekmate, không đụng dữ liệu thật
+# apps/api/.env thêm:
+# FIRESTORE_EMULATOR_HOST=127.0.0.1:8080
+# FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099
+```
+
+## 6. Deploy (Tech Lead làm)
+
+1. Tạo 2 project Vercel trỏ cùng repo: **web** (Root Directory `apps/web`) và **api** (Root Directory `apps/api`).
+2. Nhập biến môi trường vào từng project (Preview, Production riêng).
+3. Thay `REPLACE-WITH-API-PROJECT` trong `apps/web/vercel.json` bằng domain project api.
+4. Kiểm US-SETUP-01-AC01: mở URL web thấy "API hoạt động"; mở `<api>/api/v1/health` thấy `"status":"ok"`.
+5. Ghi URL vào `05-development/README.md` và mục DEV-R1.
+
+## 7. Lỗi hay gặp
+
+| Triệu chứng | Cách sửa |
+|---|---|
+| `Cannot find module '@trekmate/shared'` | Chạy `npm install` ở gốc (postinstall build shared) hoặc `npm run build -w @trekmate/shared` |
+| Trang chủ báo "Không kết nối được API" | Chưa chạy `npm run dev:api`, hoặc `WEB_ORIGIN` sai cổng |
+| `Thiếu hoặc sai biến môi trường` | Tạo `apps/api/.env` từ `.env.example` |
+| ESLint báo `'process' is not defined` ở file mới | File nằm ngoài các nhóm file trong `eslint.config.js`; thêm đường dẫn vào nhóm Node |

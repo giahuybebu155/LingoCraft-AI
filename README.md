@@ -56,8 +56,19 @@ graph TD
 ├── README.md                                 # Bản đồ tri thức & Tổng quan dự án (File này)
 ├── AGENTS.md                                 # Điểm vào chung cho mọi AI Agent (Cursor, Codex…)
 ├── CLAUDE.md                                 # Điểm vào cho Claude Code, trỏ về AGENTS.md
+├── CONTRIBUTING.md                           # Tóm tắt cách đóng góp cho người mới
+├── package.json                              # npm workspaces: apps/*, packages/*
+├── firestore.rules · firebase.json           # Security Rules (chỉ đọc) và cấu hình Emulator
+├── scripts/check-bundle-secrets.mjs          # Kiểm bundle FE không chứa secret server
 ├── .github/
-│   └── copilot-instructions.md               # Chỉ thị ngữ cảnh cho GitHub Copilot
+│   ├── copilot-instructions.md               # Chỉ thị ngữ cảnh cho GitHub Copilot
+│   ├── pull_request_template.md              # Mẫu PR: AC ↔ TC, phần AI sinh, tự review
+│   └── workflows/ci.yml                      # CI: lint, format, typecheck, test, build, kiểm secret
+├── apps/
+│   ├── web/                                  # SPA React + Vite + TypeScript + Tailwind CSS
+│   └── api/                                  # Express 5 + TypeScript (Vercel Function)
+├── packages/
+│   └── shared/                               # Kiểu, Zod schema, mã lỗi dùng chung
 ├── .agents/skills/                           # Skill design bên thứ ba (frontend-design, ui-ux-pro-max)
 ├── 00-ai-harness/                            # Bộ công cụ điều phối, kiểm soát & ghìm cương AI
 │   ├── po-kit.md                             # Quy tắc PO, guardrails & biểu mẫu chuẩn
@@ -75,6 +86,13 @@ graph TD
 │   ├── architecture-data-model.md            # Module database Firestore
 │   ├── architecture-api.md                   # Module API Express
 │   ├── architecture-ai-contract.md           # Module hợp đồng AI Gemini
+│   ├── build-skill.md                        # Vibe Code Skill GĐ4 (T3–T4): một story một PR
+│   ├── build-setup.md                        # Module môi trường, repo, CI, deploy
+│   ├── build-conventions.md                  # Module quy ước code (duy nhất của repo)
+│   ├── build-story.md                        # Module quy trình làm một User Story
+│   ├── build-test.md                         # Module test case, test data, kết quả test
+│   ├── build-review.md                       # Module checklist tự review và review PR
+│   ├── build-docs.md                         # Module cập nhật tài liệu kỹ thuật
 │   └── glossary.md                           # Thuật ngữ và từ viết tắt
 ├── 01-discovery/                             # Giai đoạn Nghiên cứu & Định nghĩa Sản phẩm
 │   ├── 01-market-and-needs.md                # Nhu cầu người dùng, phân tích đối thủ & Market Gap
@@ -103,10 +121,14 @@ graph TD
 │       ├── us-03-interactive-map-routing.md
 │       ├── us-04-group-task-checklist.md
 │       └── us-05-budget-expense-vietqr.md
-└── 04-architecture/                          # Kiến trúc giải pháp & thiết kế CSDL (V1 DRAFT)
-    ├── README.md                             # Mục lục, câu hỏi cho Tech Lead / PO
-    ├── software-architecture.md              # C4, luồng chính, bảo mật, NFR, deploy, cấu trúc repo, ADR
-    ├── db-schema.md                          # Collection Firestore, kiểu, index, ma trận quyền
-    ├── api-spec.md                           # Endpoint Express, middleware, mã lỗi
-    └── ai-contract.md                        # Prompt, JSON Schema, xác minh địa điểm, test
+├── 04-architecture/                          # Kiến trúc giải pháp & thiết kế CSDL (V1 DRAFT)
+│   ├── README.md                             # Mục lục, câu hỏi cho Tech Lead / PO
+│   ├── software-architecture.md              # C4, luồng chính, bảo mật, NFR, deploy, cấu trúc repo, ADR
+│   ├── db-schema.md                          # Collection Firestore, kiểu, index, ma trận quyền
+│   ├── api-spec.md                           # Endpoint Express, middleware, mã lỗi
+│   └── ai-contract.md                        # Prompt, JSON Schema, xác minh địa điểm, test
+└── 05-development/                           # Vibe Code T3–T4 (IN PROGRESS)
+    ├── README.md                             # Trạng thái story Sprint 1–2, velocity
+    ├── dev-setup.md                          # Cài đặt, lệnh, biến môi trường, deploy
+    └── test-cases.md                         # Test case theo AC, test data, kết quả
 ```
