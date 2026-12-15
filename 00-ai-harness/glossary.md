@@ -106,3 +106,14 @@ flowchart LR
 | Squash merge | — | Gộp mọi commit của PR thành một commit khi merge vào `main` |
 | Velocity | — | Số điểm story nhóm làm xong trong một sprint; dùng để lên kế hoạch sprint sau |
 | Guard | — | Bộ middleware kiểm quyền ghép sẵn theo cột Quyền của `api-spec.md` §3 (`apps/api/src/middleware/guards.ts`) |
+| QA | Quality Assurance | Hoạt động kiểm thử, đảm bảo chất lượng trước khi phát hành |
+| UAT | User Acceptance Testing | Người dùng thật thử theo kịch bản để PO quyết định chấp nhận bản phát hành |
+| Defect Log, DEF-nn | — | Danh sách lỗi: mã, mức độ (Critical, High, Medium, Low), AC bị vi phạm, PR sửa |
+| Release Notes | — | Ghi chú phát hành: tính năng mới, lỗi đã sửa, lỗi còn biết (Known Issues) |
+| SemVer | Semantic Versioning | Đánh số phiên bản `MAJOR.MINOR.PATCH`; MVP là `v1.0.0` |
+| Smoke test | — | Kiểm nhanh vài luồng chính ngay sau deploy |
+| Rollback | — | Quay về bản deploy trước khi bản mới lỗi |
+| FAQ | Frequently Asked Questions | Câu hỏi thường gặp trong hướng dẫn sử dụng |
+| SDLC | Software Development Life Cycle | Vòng đời phát triển phần mềm; hồ sơ SDLC nối đầu ra T1–T6 |
+| Retrospective | — | Buổi nhóm nhìn lại cách làm (Start / Stop / Continue) để cải tiến |
+| AI Skills Kit | — | Bộ skill trong `00-ai-harness/` đóng gói để dùng lại, kèm cơ chế kiểm soát AI |

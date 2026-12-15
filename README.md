@@ -93,6 +93,13 @@ graph TD
 │   ├── build-test.md                         # Module test case, test data, kết quả test
 │   ├── build-review.md                       # Module checklist tự review và review PR
 │   ├── build-docs.md                         # Module cập nhật tài liệu kỹ thuật
+│   ├── release-skill.md                      # Release Skill GĐ5a (T5): QA, UAT, deploy, hướng dẫn
+│   ├── release-qa.md · release-uat.md        # Module test report + Defect Log · UAT
+│   ├── release-deploy.md · release-guide.md  # Module deploy + Release Notes · hướng dẫn sử dụng
+│   ├── showcase-skill.md                     # Showcase Skill GĐ5b (T6): SDLC, giá trị, AI Kit, thuyết trình, retro
+│   ├── showcase-sdlc.md · showcase-value.md  # Module hồ sơ SDLC + sản phẩm · đánh giá giá trị
+│   ├── showcase-kit.md · showcase-pitch.md   # Module AI Skills Kit · thuyết trình
+│   ├── showcase-retro.md                     # Module Team Retrospective
 │   └── glossary.md                           # Thuật ngữ và từ viết tắt
 ├── 01-discovery/                             # Giai đoạn Nghiên cứu & Định nghĩa Sản phẩm
 │   ├── 01-market-and-needs.md                # Nhu cầu người dùng, phân tích đối thủ & Market Gap
@@ -127,8 +134,12 @@ graph TD
 │   ├── db-schema.md                          # Collection Firestore, kiểu, index, ma trận quyền
 │   ├── api-spec.md                           # Endpoint Express, middleware, mã lỗi
 │   └── ai-contract.md                        # Prompt, JSON Schema, xác minh địa điểm, test
-└── 05-development/                           # Vibe Code T3–T4 (IN PROGRESS)
-    ├── README.md                             # Trạng thái story Sprint 1–2, velocity
-    ├── dev-setup.md                          # Cài đặt, lệnh, biến môi trường, deploy
-    └── test-cases.md                         # Test case theo AC, test data, kết quả
+├── 05-development/                           # Vibe Code T3–T4 (IN PROGRESS)
+│   ├── README.md                             # Trạng thái story Sprint 1–2, velocity
+│   ├── dev-setup.md                          # Cài đặt, lệnh, biến môi trường, deploy
+│   └── test-cases.md                         # Test case theo AC, test data, kết quả
+├── 06-release/                               # Verify & Release T5 (chưa bắt đầu)
+│   └── README.md                             # 6 đầu ra T5 ↔ file ↔ module, URL bản phát hành
+└── 07-showcase/                              # Validate & Showcase T6 (chưa bắt đầu)
+    └── README.md                             # 6 đầu ra T6 ↔ file ↔ module
 ```
