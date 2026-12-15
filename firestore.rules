@@ -1,0 +1,40 @@
+rules_version = '2';
+
+// Đặc tả: 04-architecture/db-schema.md §5 (ma trận quyền), DEC-09.
+// Client KHÔNG ghi collection nào; mọi ghi đi qua API (Admin SDK bỏ qua Rules).
+// Client chỉ đọc phần cần realtime. Collection không liệt kê ở đây bị từ chối mặc định.
+// Test bằng Emulator thuộc US-SETUP-02 (05-development/test-cases.md).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isActive() { return signedIn() && request.auth.token.status == 'active'; }
+    function isMember(tripId) {
+      return isActive()
+        && request.auth.uid in get(/databases/$(database)/documents/trips/$(tripId)).data.memberIds;
+    }
+
+    // Chính chủ đọc hồ sơ của mình khi active hoặc pending.
+    match /users/{uid} {
+      allow read: if signedIn()
+        && request.auth.uid == uid
+        && request.auth.token.status in ['active', 'pending'];
+      allow write: if false;
+    }
+
+    match /trips/{tripId} {
+      allow read: if isActive() && request.auth.uid in resource.data.memberIds;
+      allow write: if false;
+
+      match /{sub}/{docId} {
+        allow read: if sub in ['members', 'items', 'tasks', 'budget', 'expenses', 'settlements', 'payees']
+          && isMember(tripId);
+        allow write: if false;
+      }
+    }
+
+    // otpCodes, invites, aiRequests, aiUsage, adminAuditLogs: chỉ API (Admin SDK).
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

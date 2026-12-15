@@ -1,0 +1,43 @@
+@import 'tailwindcss';
+
+/*
+ * Token lấy từ 02-design-system/design-tokens-v2.md (light). Dùng class sinh từ token
+ * (bg-brand, text-ink, rounded-card…), không viết mã màu hex trong component.
+ */
+@theme {
+  --font-sans: 'Be Vietnam Pro', 'Segoe UI', system-ui, -apple-system, sans-serif;
+
+  --color-brand: #176b5b;
+  --color-brand-hover: #105447;
+  --color-brand-soft: #e8f4f0;
+  --color-accent: #e6a23c;
+  --color-success: #18794e;
+  --color-warning: #9a6700;
+  --color-error: #b42318;
+  --color-ink: #17211f;
+  --color-ink-muted: #52615d;
+  --color-surface: #ffffff;
+  --color-page: #f5f8f7;
+  --color-line: #d7e1dd;
+
+  --radius-control: 10px;
+  --radius-card: 16px;
+  --radius-panel: 20px;
+
+  --breakpoint-tablet: 768px;
+  --breakpoint-desktop: 1024px;
+}
+
+@layer base {
+  body {
+    @apply bg-page text-ink font-sans antialiased;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

@@ -38,3 +38,13 @@ flowchart LR
     C --> D["Team cung review cheo (Human-in-the-loop)"]
     D --> E["Sprint Review & Cap nhat Audit Log (1 tuan/lan)"]
 ```
+
+---
+
+## 4. Giai đoạn 4: Vibe Code (T3–T4)
+
+Một dòng cho mỗi story hoặc PR có code AI sinh, theo [build-docs.md](./build-docs.md) §3.
+
+| Story / PR | Skill, module | Prompt / Input | Điểm AI làm chưa tốt | Cách nhóm đã sửa (Human Review) |
+| :--- | :--- | :--- | :--- | :--- |
+| US-SETUP-01 Khung dự án | [build-skill.md](./build-skill.md) + [build-setup.md](./build-setup.md) | Dựng monorepo theo `software-architecture.md` §7–§8, kiểm biến môi trường, `/health`, CI | Phiên bản mới nhất của `typescript` không hợp peer dependency của `typescript-eslint`; nếu lấy số phiên bản từ trí nhớ sẽ sai | Tra `npm view` từng gói, ghim `typescript ~6.0.3`; ghi quy tắc "tra phiên bản khi làm" vào `build-setup.md` |
