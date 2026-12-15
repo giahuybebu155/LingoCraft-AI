@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+.vercel/
+*.log
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+.DS_Store
