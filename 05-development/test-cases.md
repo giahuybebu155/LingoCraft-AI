@@ -12,14 +12,15 @@ Cách viết TC, đặt mã và test data: [build-test.md](../00-ai-harness/buil
 |---|---|---|
 | Biến môi trường tối thiểu (`WEB_ORIGIN=http://localhost:5173`, log tắt) | `apps/api/test/helpers.ts` | Mọi test API |
 | Response `/health` giả, lỗi mạng giả | `apps/web/test/*.test.tsx` (mock `fetch`) | Test component |
-| Người dùng, chuyến mẫu theo persona P1, P2 | `apps/api/test/fixtures/` | Từ US-SETUP-02 |
+| Token giả theo vai trò (organizer, member, outsider, pending, locked, admin, disabled, expired, revoked), chuyến `trip-x` | `apps/api/test/fakes.ts` | US-SETUP-02 test nhanh |
+| Người dùng tạo trên Auth Emulator, chuyến ghi vào Firestore Emulator, dữ liệu mẫu cho Rules | `apps/api/test/emulator/*.ts` | US-SETUP-02 test Emulator |
 | Đầu ra Gemini mẫu T1–T8 | `apps/api/test/fixtures/ai/` | US-PLAN-01 (`ai-contract.md` §8) |
 
 Không dùng email, số điện thoại thật; email mẫu dạng `<tên>@example.test`.
 
 ## 2. Bảng test case
 
-Loại: **U** unit · **I** integration API · **C** component web · **T** test tay.
+Loại: **U** unit · **I** integration API (phụ thuộc giả) · **E** integration với Firebase Emulator · **C** component web · **T** test tay.
 
 | TC | Truy về | Loại | Mô tả | File | Kết quả |
 |---|---|---|---|---|---|
@@ -34,6 +35,26 @@ Loại: **U** unit · **I** integration API · **C** component web · **T** test
 | TC-SETUP-01-09 | US-SETUP-01-AC02 | T + CI | `scripts/check-bundle-secrets.mjs apps/web/dist` không thấy tên hoặc giá trị secret server | CI bước cuối | ✅ máy 15/12/2026 |
 | TC-SETUP-01-10 | US-SETUP-01-AC01 | T | Trên URL Vercel: trang chủ và `/api/v1/health` thành công | — | ⏳ chờ tạo project Vercel |
 | TC-SYS-01-01 | US-SYSTEM-01 (một phần) | C | Đường dẫn lạ → SYS-01 trạng thái 404 | `apps/web/test/routes.test.tsx` | ✅ |
+| TC-SETUP-02-01 | US-SETUP-02-AC01 | I | Thiếu header Authorization → 401 `unauthenticated` | `apps/api/test/guards.test.ts` | ✅ |
+| TC-SETUP-02-02 | US-SETUP-02-AC01 | I | Header sai dạng, token hỏng → 401 `unauthenticated`, không có dữ liệu | `apps/api/test/guards.test.ts` | ✅ |
+| TC-SETUP-02-03 | US-SETUP-02-AC01 | I | Token hết hạn, bị thu hồi → 401 `session-expired` | `apps/api/test/guards.test.ts` | ✅ |
+| TC-SETUP-02-04 | US-SETUP-02-AC01 | I | Không phiên thì không đọc Firestore | `apps/api/test/guards.test.ts` | ✅ |
+| TC-SETUP-02-05 | US-SETUP-02-AC02 | I | Tài khoản disabled còn token → 403 `account-locked` | `apps/api/test/guards.test.ts` | ✅ |
+| TC-SETUP-02-06 | US-SETUP-02-AC02 | I | Claim `locked` → 403 `account-locked` ở mọi nhóm quyền, kể cả `/me` | `apps/api/test/guards.test.ts` | ✅ |
+| TC-SETUP-02-07 | api-spec §2 `accountStatus` | I | `pending` chỉ qua route cho phép pending, còn lại `account-pending` | `apps/api/test/guards.test.ts` | ✅ |
+| TC-SETUP-02-08, -09 | US-SETUP-02-AC03 | I | User gọi API quản trị → 403 `forbidden`; Admin → 200 | `apps/api/test/guards.test.ts` | ✅ |
+| TC-SETUP-02-10 | US-SETUP-02-AC04 | I | Người ngoài đọc chuyến → 403 `not-trip-member`, body không có tên, id chuyến | `apps/api/test/guards.test.ts` | ✅ |
+| TC-SETUP-02-11 | US-SETUP-02-AC04 | I | Chuyến không tồn tại trả giống hệt người ngoài | `apps/api/test/guards.test.ts` | ✅ |
+| TC-SETUP-02-12, -13 | US-SETUP-02-AC04 | I | Thành viên đọc được, chỉ Organizer sửa; Admin không phải thành viên cũng bị chặn | `apps/api/test/guards.test.ts` | ✅ |
+| TC-SETUP-02-14…16 | BR-12 | U | Claim thiếu hoặc lạ không nâng quyền | `apps/api/test/deps.test.ts` | ✅ |
+| TC-SETUP-02-17…20 | US-SETUP-01-AC03 | U | Biến Firebase: thiếu, production bật Emulator, service account không phải JSON | `apps/api/test/env.test.ts` | ✅ |
+| TC-SETUP-02-21 | US-SETUP-02-AC01 | E | Token thật của Emulator → 200; không token → 401 | `apps/api/test/emulator/auth.emulator.test.ts` | ✅ |
+| TC-SETUP-02-22 | US-SETUP-02-AC02 | E | Khoá đúng thứ tự api-spec #31 (disable → claim → revoke), token cũ → 403 `account-locked` (không phải `session-expired`) | `apps/api/test/emulator/auth.emulator.test.ts` | ✅ |
+| TC-SETUP-02-23 | api-spec §2 `auth` | E | Chỉ thu hồi phiên → 401 `session-expired` | `apps/api/test/emulator/auth.emulator.test.ts` | ✅ |
+| TC-SETUP-02-24 | US-SETUP-02-AC03 | E | Claim role user gọi API quản trị → 403 | `apps/api/test/emulator/auth.emulator.test.ts` | ✅ |
+| TC-SETUP-02-25 | US-SETUP-02-AC04 | E | Đọc `trips/{id}` thật; người ngoài 403 không lộ tên, thành viên 200 | `apps/api/test/emulator/auth.emulator.test.ts` | ✅ |
+| TC-RULES-01…06 | db-schema §5, DEC-09 | E | Rules: `users` chính chủ; `trips` và 7 collection con chỉ thành viên active; client không ghi; 5 collection chỉ API; collection con lạ bị chặn | `apps/api/test/emulator/rules.emulator.test.ts` | ✅ |
+| TC-API-VAL-01…03 | api-spec §2 `validate` | I | Sai → 400 `validation-failed` kèm `fields`; bỏ trường lạ (`organizerId`); kiểm quyền chạy trước validate | `apps/api/test/guards.test.ts` | ✅ |
 | TC-API-ERR-01 | api-spec §1, §5 | I | Route lạ → 404 `not-found`, đúng dạng lỗi | `apps/api/test/errors.test.ts` | ✅ |
 | TC-API-ERR-02 | api-spec §5 | I | `AppError` → đúng HTTP status và trường thêm | `apps/api/test/errors.test.ts` | ✅ |
 | TC-API-ERR-03 | api-spec §1, NFR-12 | I | Lỗi lạ → 500 `internal`, không lộ message gốc, stack | `apps/api/test/errors.test.ts` | ✅ |
@@ -47,7 +68,8 @@ Loại: **U** unit · **I** integration API · **C** component web · **T** test
 
 | Ngày | Nhánh / PR | Lệnh | Kết quả |
 |---|---|---|---|
-| 15/12/2026 | Khung GĐ4 (US-SETUP-01) | `npm run lint && npm run typecheck && npm test && npm run build` | Lint, typecheck, build xanh. Test: shared 3/3, api 10/10, web 6/6 (19/19 pass) |
+| 15/12/2026 | Khung GĐ4 (US-SETUP-01), PR #3 | `npm run lint && npm run typecheck && npm test && npm run build` | Lint, typecheck, build xanh. Test: shared 3/3, api 10/10, web 6/6 (19/19 pass) |
+| 15/12/2026 | US-SETUP-02 | như trên + `npm run test:emulator` | Lint, typecheck, build xanh. Test: shared 3/3, api 33/33, web 6/6 (42/42); Emulator 11/11 |
 
 Cuối Sprint 1 và Sprint 2 thêm một dòng tổng: số TC, pass/fail, số AC của sprint đã có TC.
 

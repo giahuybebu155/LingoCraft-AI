@@ -31,6 +31,7 @@
 |---|---|
 | Cấu trúc | `routes/<tài-nguyên>.ts` (khai báo route, gọi service) · `middleware/` · `services/<miền>/` (logic, gọi Firestore, Gemini, Places, SMTP) · `lib/` (logger, firebase-admin, lỗi) · `config/env.ts` |
 | Thứ tự middleware | `requestId → cors/json → auth → accountStatus → requireAdmin / tripAccess → validate → handler → notFound → errorHandler` (`api-spec.md` §2) |
+| Kiểm quyền | Gắn router trong `routes/index.ts` với **một** bộ có sẵn trong `middleware/guards.ts` theo cột Quyền của `api-spec.md` §3: `pendingOrActive`, `user`, `admin`, `tripMember`, `tripOrganizer`. Không tự ghép `auth`, `accountStatus` lẻ. Router con có `:tripId` dùng `Router({ mergeParams: true })` |
 | Lỗi | Handler `throw new AppError('<mã>', '<chữ người dùng thấy>', extra?)`. Không `res.status(...).json(...)` tay cho lỗi. Mã chỉ lấy từ `ERROR_HTTP_STATUS` |
 | Input | Kiểm bằng Zod schema từ `packages/shared` qua middleware `validate`. Không tin trường client gửi như `organizerId`, `role`, `memberIds` |
 | Ghi Firestore | Chỉ qua Admin SDK trong `services/`. Thao tác nhiều bước dùng transaction hoặc batch (FR-21 không trùng thành viên, lượt AI) |

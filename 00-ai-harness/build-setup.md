@@ -44,9 +44,10 @@ Bảng biến đầy đủ: `04-architecture/software-architecture.md` §7. Bi�
 
 ## Firebase Emulator
 
-- Test API dùng Auth + Firestore Emulator (`npm run emulators`, cần Java 21+ và `firebase-tools` cài toàn cục) `[DOC: web – firebase.google.com/docs/emulator-suite, 12/2026]`.
+- Test cần Firebase thật nằm ở `apps/api/test/emulator/`, chạy bằng `npm run test:emulator` (gọi `firebase emulators:exec` qua `npx`, cần Java 21+); `npm test` không cần Emulator `[DOC: web – firebase.google.com/docs/emulator-suite, 12/2026]`.
 - Khi chạy API với Emulator đặt `FIRESTORE_EMULATOR_HOST`, `FIREBASE_AUTH_EMULATOR_HOST`; Admin SDK tự nối, không cần service account.
-- Test Rules dùng `@firebase/rules-unit-testing` cho mỗi dòng ma trận quyền ở `db-schema.md` §5 (story US-SETUP-02).
+- Test Rules dùng `@firebase/rules-unit-testing` cho mỗi dòng ma trận quyền ở `db-schema.md` §5 (`test/emulator/rules.emulator.test.ts`). Sửa `firestore.rules` thì thêm TC ở file này.
+- Phụ thuộc ngoài của API (Firebase, sau này Gemini, SMTP) đi qua `AppDeps` trong `src/lib/deps.ts`; test nhanh dùng bản giả ở `test/fakes.ts`, test Emulator dùng bản thật.
 
 ## Deploy (Vercel, kiến trúc §6)
 

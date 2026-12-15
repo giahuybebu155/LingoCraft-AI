@@ -12,7 +12,7 @@
 | npm | đi kèm Node 22 | Repo dùng npm workspaces, không dùng yarn/pnpm |
 | Git | bất kỳ bản mới | |
 | Java | 21 trở lên | Chỉ cần khi chạy Firebase Emulator (từ US-SETUP-02) |
-| Firebase CLI | `npm i -g firebase-tools` | Chỉ cần khi chạy Emulator, deploy Rules |
+| Firebase CLI | không cần cài; script gọi `npx firebase-tools@15.40.0` | Lần đầu chạy tải Emulator (~vài chục MB) |
 
 ## 2. Cài và chạy
 
@@ -41,15 +41,16 @@ Web gọi `/api/...`; Vite chuyển sang `localhost:3001` khi dev.
 | `npm test -w @trekmate/api` | Chỉ test API (tương tự `@trekmate/web`, `@trekmate/shared`) |
 | `npm run build` | Build shared, api, web (`apps/web/dist`) |
 | `node scripts/check-bundle-secrets.mjs apps/web/dist` | Kiểm bundle không có secret server (US-SETUP-01-AC02) |
-| `npm run emulators` | Firebase Auth + Firestore Emulator (UI ở `localhost:4000`) |
+| `npm run emulators` | Bật Firebase Auth + Firestore Emulator (UI ở `localhost:4000`) |
+| `npm run test:emulator` | Bật Emulator, chạy test cần Firebase thật (token, Security Rules), rồi tắt |
 
-CI (`.github/workflows/ci.yml`) chạy lint → format → typecheck → test → build → kiểm secret cho mọi PR.
+CI (`.github/workflows/ci.yml`) có 2 job cho mọi PR: `check` (lint → format → typecheck → test → build → kiểm secret) và `emulator` (`npm run test:emulator`).
 
 ## 4. Biến môi trường
 
 | Nơi | File mẫu | Bắt buộc hiện tại |
 |---|---|---|
-| API | `apps/api/.env.example` → `apps/api/.env` | `WEB_ORIGIN` |
+| API | `apps/api/.env.example` → `apps/api/.env` | `WEB_ORIGIN`; và Firebase: `FIREBASE_AUTH_EMULATOR_HOST` (máy mình) hoặc `FIREBASE_SERVICE_ACCOUNT` (Vercel, bắt buộc ở production, khi đó không được đặt biến Emulator) |
 | Web | `apps/web/.env.example` → `apps/web/.env.local` | chưa có (Firebase config từ US-AUTH-01) |
 
 Thiếu biến bắt buộc, API dừng và in: `Thiếu hoặc sai biến môi trường: WEB_ORIGIN. Xem apps/api/.env.example.` Bảng đầy đủ: [software-architecture.md](../04-architecture/software-architecture.md) §7. Biến `VITE_*` nằm trong bundle trình duyệt nên chỉ chứa giá trị công khai.
@@ -57,11 +58,11 @@ Thiếu biến bắt buộc, API dừng và in: `Thiếu hoặc sai biến môi 
 ## 5. Firebase Emulator (từ US-SETUP-02)
 
 ```bash
-npm run emulators                    # project demo-trekmate, không đụng dữ liệu thật
-# apps/api/.env thêm:
-# FIRESTORE_EMULATOR_HOST=127.0.0.1:8080
-# FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099
+npm run emulators                    # terminal 1: project demo-trekmate, không đụng dữ liệu thật
+npm run dev:api                      # terminal 2: .env mẫu đã trỏ sẵn Emulator
 ```
+
+API gọi Firebase khi có request cần đăng nhập; `/health` chạy được cả khi chưa bật Emulator.
 
 ## 6. Deploy (Tech Lead làm)
 
@@ -78,4 +79,5 @@ npm run emulators                    # project demo-trekmate, không đụng d�
 | `Cannot find module '@trekmate/shared'` | Chạy `npm install` ở gốc (postinstall build shared) hoặc `npm run build -w @trekmate/shared` |
 | Trang chủ báo "Không kết nối được API" | Chưa chạy `npm run dev:api`, hoặc `WEB_ORIGIN` sai cổng |
 | `Thiếu hoặc sai biến môi trường` | Tạo `apps/api/.env` từ `.env.example` |
+| `npm run test:emulator` báo lỗi Java | Cài JDK 21 trở lên (firebase-tools sắp yêu cầu 25) |
 | ESLint báo `'process' is not defined` ở file mới | File nằm ngoài các nhóm file trong `eslint.config.js`; thêm đường dẫn vào nhóm Node |

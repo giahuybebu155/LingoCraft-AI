@@ -33,8 +33,8 @@ Trạng thái: `Todo` → `In progress` → `In review` → `Done`. Người nh�
 
 | Story | Điểm | Người nhận | Trạng thái | PR | Ghi chú |
 |---|---|---|---|---|---|
-| US-SETUP-01 Khởi tạo dự án, deploy | 3 | Tech Lead | In review | PR khung GĐ4 | AC01 phần deploy chờ Tech Lead tạo 2 project Vercel |
-| US-SETUP-02 Xác thực phiên, vai trò | 3 | | Todo | | Thêm `firebase-admin`, middleware `auth`, `accountStatus`, test Rules |
+| US-SETUP-01 Khởi tạo dự án, deploy | 3 | Tech Lead | Done (trừ deploy) | [#3](https://github.com/huukhanhh/LingoCraft-AI/pull/3) | AC01 phần deploy chờ Tech Lead tạo 2 project Vercel |
+| US-SETUP-02 Xác thực phiên, vai trò | 3 | Tech Lead | In review | PR US-SETUP-02 | Middleware + bộ guard, 4 AC có test giả và test Emulator, test Security Rules |
 | US-SETUP-03 Log, giới hạn lượt, secret | 2 | | Todo | | Chờ REQ-OPEN-03 |
 | US-AUTH-02 Đăng ký | 3 | | Todo | | Chờ OPEN-02 (dùng A-2) |
 | US-AUTH-03 Xác minh OTP | 5 | | Todo | | Chờ OPEN-02; SMTP Gmail (DEC-10) |
@@ -70,3 +70,4 @@ Story "T5 nếu kịp" làm theo thứ tự ở [product-backlog.md](../03-requi
 | ID | File | Vấn đề | Đề xuất |
 |---|---|---|---|
 | DEV-R1 | `04-architecture/software-architecture.md` §6 | Chưa ghi cách Vercel cài monorepo cho project api (cần `@trekmate/shared` đã build) | Xác nhận ở lần deploy đầu, cập nhật §6 |
+| DEV-R2 | `04-architecture/api-spec.md` §2 | Chưa nói chuyến **không tồn tại** trả gì ở `tripAccess` | Code trả `not-trip-member` giống người ngoài để không dò được id `[PROP]`; Tech Lead xác nhận rồi ghi vào §2 |

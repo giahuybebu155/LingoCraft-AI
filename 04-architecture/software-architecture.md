@@ -190,7 +190,8 @@ flowchart LR
 |---|---|---|
 | `VITE_FIREBASE_CONFIG` | web | Firebase JS SDK (không phải secret) |
 | `VITE_MAPS_BROWSER_KEY` | web | Maps JS API, giới hạn domain |
-| `FIREBASE_SERVICE_ACCOUNT` | api | Admin SDK |
+| `FIREBASE_SERVICE_ACCOUNT` | api | Admin SDK; bắt buộc ở production (JSON một dòng) |
+| `FIREBASE_PROJECT_ID`, `FIREBASE_AUTH_EMULATOR_HOST`, `FIRESTORE_EMULATOR_HOST` | api | Chạy với Emulator ở máy và CI; production cấm biến Emulator (US-SETUP-02) |
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | api | ai-contract §2 |
 | `PLACES_API_KEY` | api | Xác minh địa điểm |
 | `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | api | OTP, thông báo khoá |
