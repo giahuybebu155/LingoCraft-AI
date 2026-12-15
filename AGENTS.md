@@ -20,8 +20,8 @@ File này dùng chung cho mọi công cụ AI (Cursor, Codex, Claude Code, GitHu
 | Discovery: thị trường, vấn đề, persona, vision, canvas, MoSCoW | `01-discovery/` | `00-ai-harness/po-kit.md`, `00-ai-harness/skill.md` |
 | Design System: token, component, màn hình | `02-design-system/` | `00-ai-harness/ui-ux-skill.md`. Skill trong `.agents/skills/` chỉ dùng để tham khảo; token của nhóm trong `design-tokens-v2.md` luôn ưu tiên |
 | Requirements: PRD, User Story, Acceptance Criteria, backlog | `03-requirements/` | `00-ai-harness/requirements-skill.md`, `requirements-contract.md`, module `requirements-prd.md` hoặc `requirements-user-stories.md` |
-| Kiến trúc, database, API | `04-architecture/` | Chưa có skill; theo `decision-log.md` DEC-04…DEC-07 |
-| Viết code | `apps/web`, `apps/api` | Chưa có skill; tạm theo mục "Vibe Coding Skill" trong `02-design-system/component-library-v2.md` |
+| Kiến trúc, database, API, hợp đồng AI | `04-architecture/` | `00-ai-harness/architecture-skill.md` và module `architecture-*.md` liên quan |
+| Viết code | `apps/web`, `apps/api`, `packages/shared` | Chưa có skill GĐ4; đọc `04-architecture/` (tên dữ liệu, endpoint, mã lỗi chỉ lấy từ đây) và mục "Vibe Coding Skill" trong `02-design-system/component-library-v2.md` |
 | Ghi nhật ký dùng AI | `00-ai-harness/prompts-and-reviews.md` | Thêm một dòng sau mỗi lần AI sinh tài liệu hoặc code được nhóm review |
 
 ## Stack đã chốt

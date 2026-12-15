@@ -69,6 +69,11 @@ graph TD
 │   ├── requirements-prd.md                   # Module PRD
 │   ├── requirements-user-stories.md          # Module User Stories + Backlog
 │   ├── decision-log.md                       # Nhật ký quyết định của PO và nhóm
+│   ├── architecture-skill.md                 # Architecture Skill (cuối T2): kiến trúc, DB, API, AI contract
+│   ├── architecture-solution.md              # Module kiến trúc giải pháp
+│   ├── architecture-data-model.md            # Module database Firestore
+│   ├── architecture-api.md                   # Module API Express
+│   ├── architecture-ai-contract.md           # Module hợp đồng AI Gemini
 │   └── glossary.md                           # Thuật ngữ và từ viết tắt
 ├── 01-discovery/                             # Giai đoạn Nghiên cứu & Định nghĩa Sản phẩm
 │   ├── 01-market-and-needs.md                # Nhu cầu người dùng, phân tích đối thủ & Market Gap
@@ -87,12 +92,17 @@ graph TD
 │   ├── README.md                             # Mục lục, đầu vào đã dùng, bảng độ phủ
 │   ├── prd.md                                # PRD: FR, BR, NFR, vai trò, thực thể nghiệp vụ
 │   ├── open-decisions.md                     # Câu hỏi mở, giả định, lỗi báo lại GĐ trước
-│   ├── product-backlog.md                    # Backlog 4 sprint + ma trận truy vết
+│   ├── product-backlog.md                    # Backlog 2 sprint + T5 nếu kịp (DEC-03), ma trận truy vết
 │   └── user-stories/
 │       ├── us-01-auth-and-profile.md
 │       ├── us-02-ai-itinerary-generator.md
 │       ├── us-03-interactive-map-routing.md
 │       ├── us-04-group-task-checklist.md
 │       └── us-05-budget-expense-vietqr.md
-└── 04-architecture/                          # Kiến trúc giải pháp & thiết kế CSDL (chưa tạo, kế hoạch ở decision-log)
+└── 04-architecture/                          # Kiến trúc giải pháp & thiết kế CSDL (V1 DRAFT)
+    ├── README.md                             # Mục lục, câu hỏi cho Tech Lead / PO
+    ├── software-architecture.md              # C4, luồng chính, bảo mật, NFR, deploy, cấu trúc repo, ADR
+    ├── db-schema.md                          # Collection Firestore, kiểu, index, ma trận quyền
+    ├── api-spec.md                           # Endpoint Express, middleware, mã lỗi
+    └── ai-contract.md                        # Prompt, JSON Schema, xác minh địa điểm, test
 ```

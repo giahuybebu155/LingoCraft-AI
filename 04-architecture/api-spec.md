@@ -1,0 +1,171 @@
+---
+topic: API Specification (Express)
+status: DRAFT
+sources: [03-requirements/prd.md, 03-requirements/user-stories/us-01-auth-and-profile.md, 03-requirements/user-stories/us-02-ai-itinerary-generator.md, 03-requirements/user-stories/us-03-interactive-map-routing.md, 03-requirements/user-stories/us-04-group-task-checklist.md, 03-requirements/user-stories/us-05-budget-expense-vietqr.md, 04-architecture/db-schema.md, 04-architecture/ai-contract.md, 00-ai-harness/decision-log.md]
+updated: 15/12/2026
+---
+
+> **Liên kết ngữ cảnh:** [Architecture Skill](../00-ai-harness/architecture-skill.md) | [Module API](../00-ai-harness/architecture-api.md) | [DB Schema](./db-schema.md) | [AI Contract](./ai-contract.md) | [Software Architecture](./software-architecture.md) | [Product Backlog](../03-requirements/product-backlog.md)
+
+# Đặc tả API — Node.js + Express
+
+**Từ viết tắt trong file:** API, REST, HTTP, JSON, US / AC, BR, ID token (token đăng nhập Firebase), T3 / T4 / T5 (tuần code theo DEC-03). Nghĩa đầy đủ ở [glossary.md](../00-ai-harness/glossary.md).
+
+## TL;DR
+
+- **31 dòng endpoint** dưới `/api/v1`, chia theo tuần code: 6 cho T3 (nền tảng, tài khoản), 18 cho T4 (chuyến, lịch AI, mời nhóm, checklist), 7 "nếu kịp" ở T5 (hồ sơ, ngân sách, quyết toán, Admin).
+- Đăng nhập, đăng xuất dùng **Firebase Auth SDK ở client**; API chỉ nhận `Authorization: Bearer <ID token>` và kiểm token, trạng thái tài khoản, vai trò, tư cách thành viên chuyến.
+- Lỗi luôn có dạng `{ "error": { "code": "...", "message": "..." } }`; mã lỗi ở §5.
+- Checklist, khoản chi, lịch trình hiển thị realtime bằng Firestore listener ở client (§6), không qua API.
+
+## 1. Quy ước chung
+
+| Mục | Quy ước |
+|---|---|
+| Base path | `/api/v1` |
+| Xác thực | `Authorization: Bearer <Firebase ID token>`; API gọi `verifyIdToken(token, checkRevoked = true)` |
+| Định dạng | JSON UTF-8; tiền là số nguyên VNĐ; ngày `YYYY-MM-DD` |
+| Lỗi | `{ "error": { "code": "not-trip-member", "message": "<chữ người dùng thấy>" } }`, không có stack trace |
+| Idempotency | `POST` tạo lịch AI, áp dụng lịch, tham gia chuyến, tạo khoản chi nhận header `Idempotency-Key` (UUID do client sinh); trùng khoá trong 10 phút trả lại kết quả cũ |
+| Phân trang | `?limit=20&cursor=<id>` cho danh sách Admin; danh sách trong chuyến không phân trang (≤ 20 thành viên) |
+| CORS | Chỉ cho origin của SPA (biến `WEB_ORIGIN`) |
+| Request ID | Mỗi response có header `X-Request-Id`, cũng ghi vào log |
+
+## 2. Middleware
+
+```mermaid
+flowchart LR
+    R["requestId"] --> A["auth: verifyIdToken"] --> S["accountStatus"] --> P["role / tripAccess"] --> V["validate (Zod)"] --> H["handler"] --> E["errorHandler"]
+```
+
+| Middleware | Làm gì | Lỗi |
+|---|---|---|
+| `auth` | Không có token → 401. Token hỏng, hết hạn, bị thu hồi → 401 | `unauthenticated`, `session-expired` |
+| `accountStatus` | Claim `status = locked` hoặc user `disabled` → 403. `pending` chỉ được gọi `/auth/otp/*` và `GET /me` | `account-locked`, `account-pending` |
+| `requireAdmin` | Claim `role != admin` → 403 | `forbidden` |
+| `tripAccess(level)` | Đọc `trips/{tripId}`; uid không thuộc `memberIds` → 403 không kèm tên chuyến (US-SETUP-02-AC04); cần Organizer mà không phải → 403 | `not-trip-member`, `not-trip-organizer` |
+| `validate` | Zod schema từ `packages/shared` | `validation-failed` (kèm `fields`) |
+| `errorHandler` | Bắt mọi lỗi, ghi log kèm requestId, trả 500 `internal` | `internal` |
+
+## 3. Bảng endpoint
+
+| # | Method | Path | Mô tả | Quyền | US | Tuần |
+|---|---|---|---|---|---|---|
+| 1 | GET | `/health` | Kiểm tra sống, dùng cho giám sát uptime (NFR-02) | Công khai | US-SETUP-01 | T3 |
+| 2 | POST | `/auth/register` | Tạo tài khoản pending, gửi OTP | Công khai | US-AUTH-02 | T3 |
+| 3 | POST | `/auth/otp/verify` | Xác minh OTP, kích hoạt tài khoản | Pending | US-AUTH-03 | T3 |
+| 4 | POST | `/auth/otp/resend` | Gửi lại OTP (sau 60 giây) | Pending | US-AUTH-03 | T3 |
+| 5 | GET | `/me` | Hồ sơ, trạng thái, vai trò của tôi | Pending, User | US-AUTH-01, US-AUTH-05 | T3 |
+| 6 | PUT | `/me/preferences` | Lưu sở thích, nhịp độ | User | US-AUTH-07 | T3 |
+| 7 | PATCH | `/me/profile` | Sửa tên, avatar, số điện thoại | User | US-AUTH-06 | T5 nếu kịp |
+| 8 | GET | `/trips` | Chuyến của tôi (sắp diễn ra / đã qua) | User | US-TRIP-01 | T4 |
+| 9 | POST | `/trips` | Tạo chuyến, người tạo là Organizer | User | US-TRIP-02 | T4 |
+| 10 | GET | `/trips/:tripId` | Tổng quan chuyến (thông tin, thành viên, số task chưa xong, ngân sách tóm tắt) | Member | US-TRIP-03 | T4 |
+| 11 | PATCH | `/trips/:tripId` | Sửa thông tin chuyến | Organizer | US-TRIP-03 | T4 |
+| 12 | POST | `/trips/:tripId/ai-plans` | Sinh lịch AI xem trước | Organizer | US-PLAN-01 | T4 |
+| 13 | GET | `/trips/:tripId/ai-plans/:requestId` | Lấy trạng thái, preview | Organizer | US-PLAN-01 | T4 |
+| 14 | POST | `/trips/:tripId/ai-plans/:requestId/apply` | Áp dụng preview vào lịch trình | Organizer | US-PLAN-01 | T4 |
+| 15 | POST | `/trips/:tripId/items` | Thêm hoạt động thủ công | Organizer | US-PLAN-02 | T4 |
+| 16 | PATCH | `/trips/:tripId/items/:itemId` | Sửa hoạt động | Organizer | US-PLAN-02 | T4 |
+| 17 | DELETE | `/trips/:tripId/items/:itemId` | Xoá hoạt động | Organizer | US-PLAN-02 | T4 |
+| 18 | PUT | `/trips/:tripId/days/:day/order` | Đổi thứ tự trong ngày | Organizer | US-PLAN-02 | T4 |
+| 19 | POST | `/trips/:tripId/invites` | Tạo lời mời (link + QR) | Organizer | US-COLLAB-01 | T4 |
+| 20 | DELETE | `/trips/:tripId/invites/:code` | Thu hồi lời mời | Organizer | US-COLLAB-01 | T4 |
+| 21 | GET | `/invites/:code` | Xem lời mời (tên chuyến, ngày, người mời) | User | US-COLLAB-01 | T4 |
+| 22 | POST | `/invites/:code/accept` | Tham gia chuyến | User | US-COLLAB-01 | T4 |
+| 23 | POST | `/trips/:tripId/tasks` | Tạo task | Member | US-COLLAB-04 | T4 |
+| 24 | PATCH | `/trips/:tripId/tasks/:taskId` | Sửa, giao, đổi trạng thái task | Người tạo, người được giao, Organizer | US-COLLAB-04 | T4 |
+| 25 | DELETE | `/trips/:tripId/tasks/:taskId` | Xoá task | Người tạo, Organizer | US-COLLAB-04 | T4 |
+| 26 | PUT | `/trips/:tripId/budget` | Đặt hạn mức, tỷ lệ | Organizer | US-BUDGET-01 | T5 nếu kịp |
+| 27 | POST · PATCH · DELETE | `/trips/:tripId/expenses[/:expenseId]` | Ghi, sửa, xoá khoản chi | Member; sửa xoá: người tạo, Organizer | US-BUDGET-03 | T5 nếu kịp |
+| 28 | POST | `/trips/:tripId/settlements` | Tính quyết toán | Member | US-BUDGET-04 | T5 nếu kịp |
+| 29 | PUT | `/trips/:tripId/payees/me` | Lưu thông tin nhận tiền | Member | US-BUDGET-05 | T5 nếu kịp |
+| 30 | GET | `/admin/users?q=` | Tìm tài khoản | Admin | US-ADMIN-01 | T5 nếu kịp |
+| 31 | POST | `/admin/users/:uid/lock` · `/unlock` | Khoá / mở khoá kèm lý do, gửi email | Admin | US-ADMIN-01 | T5 nếu kịp |
+
+Đề xuất tuyến trong ngày (US-PLAN-03) và nhật ký quản trị (US-ADMIN-02) chưa có endpoint vì đã chuyển ra ngoài hai tuần code (DEC-03); thiết kế khi đưa lại vào sprint. VietQR sinh ở client từ `payees` + `settlements` (chuỗi theo chuẩn VietQR), không cần endpoint riêng [PROP].
+
+## 4. Chi tiết endpoint của T3 và các endpoint rủi ro cao
+
+### 2. `POST /auth/register`
+- **Input:** `{ displayName: string; email: string; password: string }` (độ dài theo AUTH-02).
+- **Các bước:** tạo user Firebase Auth (Admin SDK) → đặt claim `{ status: 'pending', role: 'user' }` (BR-12) → tạo `users/{uid}` → sinh OTP 6 số, lưu băm ở `otpCodes/{uid}` → gửi email.
+- **Output:** `201 { uid }`. Client đăng nhập bằng SDK rồi chuyển AUTH-03.
+- **Lỗi:** `email-already-in-use` 409 · `validation-failed` 400 · `email-send-failed` 502 (tài khoản vẫn tạo, cho gửi lại).
+- **AC phủ:** US-AUTH-02-AC01…; NFR-12 (không log mật khẩu, OTP).
+
+### 3. `POST /auth/otp/verify`
+- **Input:** `{ code: string }` (6 chữ số).
+- **Các bước:** đọc `otpCodes/{uid}` → hết hạn → `otp-expired`; sai → giảm `attemptsLeft`, về 0 thì xoá mã → `otp-invalid` kèm `attemptsLeft`; đúng → claim `status: 'active'`, `users.status = 'active'`, xoá `otpCodes/{uid}`.
+- **Output:** `200 { status: 'active' }`. Client gọi `getIdToken(true)` để lấy claim mới.
+- **Lỗi:** `otp-invalid` 400 · `otp-expired` 400 · `otp-attempts-exceeded` 429.
+- **AC phủ:** US-AUTH-03-AC01…AC04.
+
+### 4. `POST /auth/otp/resend`
+- **Lỗi:** `otp-resend-too-soon` 429 kèm `retryAfterSec` (US-AUTH-03-AC05).
+
+### 12. `POST /trips/:tripId/ai-plans`
+- **Input:** `AiPlanInput` trừ các trường lấy từ chuyến ([ai-contract.md](./ai-contract.md) §3.1). Header `Idempotency-Key`.
+- **Các bước và lỗi:** theo [ai-contract.md](./ai-contract.md) §6–§7.
+- **Output:** `200 { requestId, status: 'succeeded', preview }` hoặc `202 { requestId, status: 'running' }`.
+
+### 14. `POST /trips/:tripId/ai-plans/:requestId/apply`
+- **Input:** `{ mode: 'replace' }`. Chuyến đã có lịch mà thiếu `mode` → `409 itinerary-exists` để FE hỏi xác nhận (US-PLAN-01-AC06).
+- **Các bước:** batch xoá items cũ (nếu replace) + ghi items mới + `aiRequests.status = 'applied'`. Gọi lại khi đã `applied` → trả 200 như cũ, không ghi lần hai (US-PLAN-01-AC02).
+
+### 22. `POST /invites/:code/accept`
+- **Các bước:** transaction: lời mời `active` và chưa hết hạn → đã là thành viên thì trả 200 (không tạo trùng, FR-21) → chuyến đủ 20 người → `trip-full` → thêm `members/{uid}`, thêm uid vào `memberIds`.
+- **Lỗi:** `invite-not-found` 404 · `invite-expired` 410 · `invite-revoked` 410 · `trip-full` 409.
+
+### 31. `POST /admin/users/:uid/lock`
+- **Input:** `{ reason: string }` ≥ 10 ký tự (A-13).
+- **Các bước:** `updateUser(uid, { disabled: true })` → claim `status: 'locked'` → `revokeRefreshTokens(uid)` → `users.status = 'locked'` → gửi email → ghi `adminAuditLogs` (email lỗi ghi `result: 'email-failed'`, không huỷ khoá — BR-10).
+- **Lỗi:** `cannot-lock-self` 400 · `user-not-found` 404.
+
+Các endpoint còn lại theo cùng mẫu: Quyền ở §3, input là kiểu trong [db-schema.md](./db-schema.md), kiểm BR tương ứng, lỗi lấy từ §5. GĐ4 bổ sung chi tiết vào file này khi làm story (module `build-docs`).
+
+## 5. Mã lỗi dùng chung
+
+| Mã | HTTP | Ý nghĩa | FE xử lý |
+|---|---|---|---|
+| `unauthenticated` | 401 | Không có hoặc sai token | Về AUTH-01 |
+| `session-expired` | 401 | Token hết hạn hoặc bị thu hồi | AUTH-05 trạng thái hết phiên |
+| `account-locked` | 403 | Tài khoản bị khoá | AUTH-05 trạng thái bị khoá, đăng xuất |
+| `account-pending` | 403 | Chưa xác minh OTP | Về AUTH-03 |
+| `forbidden` | 403 | Không đủ vai trò | SYS-01 trang 403 |
+| `not-trip-member` | 403 | Không thuộc chuyến | SYS-01 trang 403, không hiện tên chuyến |
+| `not-trip-organizer` | 403 | Cần quyền Organizer | Ẩn nút; nếu vẫn gọi thì toast |
+| `validation-failed` | 400 | Dữ liệu sai, có `fields` | Hiện lỗi dưới từng trường |
+| `not-found` | 404 | Không có tài nguyên | SYS-01 trang 404 |
+| `email-already-in-use` | 409 | Email đã đăng ký | Lỗi dưới trường email |
+| `otp-invalid` · `otp-expired` · `otp-attempts-exceeded` · `otp-resend-too-soon` | 400 / 429 | Xem §4 | AUTH-03 |
+| `email-send-failed` | 502 | Không gửi được email | Nút Gửi lại |
+| `ai-limit-reached` | 429 | Hết lượt AI trong ngày, kèm `resetAt` | TRIP-02, gợi ý tự thêm |
+| `ai-invalid-output` · `ai-timeout` · `ai-unavailable` | 502 / 504 / 503 | Xem ai-contract §7 | TRIP-03 trạng thái lỗi |
+| `itinerary-exists` | 409 | Cần xác nhận thay thế lịch | Dialog xác nhận |
+| `invite-not-found` · `invite-expired` · `invite-revoked` · `trip-full` | 404 / 410 / 409 | Xem §4 | USER-03 |
+| `budget-ratio-invalid` | 400 | Tổng tỷ lệ khác 100 | BUD-01 |
+| `settlement-stale` | 409 | Quyết toán cần tính lại (BR-06) | BUD-05 |
+| `cannot-lock-self` · `user-not-found` | 400 / 404 | Admin | ADMIN-03 |
+| `internal` | 500 | Lỗi khác | SYS-01 lỗi dịch vụ |
+
+Chữ người dùng thấy lấy nguyên văn từ `prototype-screens.md`; chỗ chưa có ghi `[chữ: chờ GĐ2]` khi code.
+
+## 6. Realtime (client đọc thẳng Firestore)
+
+| Dữ liệu | Màn hình | Listener | Điều kiện Rules |
+|---|---|---|---|
+| `trips/{tripId}/tasks` | TRIP-09, TRIP-10 | `onSnapshot`, order by `createdAt` | active và thành viên |
+| `trips/{tripId}/items` | TRIP-04, TRIP-06 | `onSnapshot`, order by `day`, `order` | active và thành viên |
+| `trips/{tripId}/expenses` | BUD-02, BUD-03 | `onSnapshot` | active và thành viên |
+| `trips/{tripId}` + `members` | TRIP-01, TRIP-08 | `onSnapshot` | active và thành viên |
+
+Ghi luôn qua API; listener nhận thay đổi trong ≤ 5 giây (NFR-09).
+
+## Giả định
+
+A-1 (quyền trong chuyến), A-2 (OTP), A-4 (lời mời), A-9…A-13. Đổi giả định thì sửa cột Quyền và bảng lỗi.
+
+## Bàn giao
+
+- **GĐ4:** mỗi nhóm endpoint một router trong `apps/api/src/routes/`; Zod schema dùng chung ở `packages/shared`; test Supertest cho mỗi dòng lỗi ở §4, §5 với Firestore Emulator.

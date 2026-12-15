@@ -6,3 +6,4 @@ Trước khi tạo hoặc sửa tài liệu trong thư mục 03-requirements/, b
 
 Trước mọi việc, đọc `00-ai-harness/decision-log.md` (quyết định đã chốt) và `AGENTS.md` ở gốc repo (bảng "Việc nào đọc skill nào"). Sản phẩm chỉ có một tên là TrekMate. Không ghim tên model Gemini cụ thể; ghi "Gemini API (dòng Flash)".
 Trước khi tạo hoặc sửa tài liệu trong thư mục 02-design-system/, bắt buộc đọc 00-ai-harness/ui-ux-skill.md; token trong design-tokens-v2.md luôn ưu tiên hơn gợi ý của skill bên thứ ba trong .agents/skills/.
+Trước khi tạo hoặc sửa tài liệu trong thư mục 04-architecture/, bắt buộc đọc 00-ai-harness/architecture-skill.md và module architecture-*.md liên quan. Khi viết code, tên collection, trường, endpoint và mã lỗi chỉ lấy từ 04-architecture/.
