@@ -26,6 +26,8 @@ File này dùng chung cho mọi công cụ AI (Cursor, Codex, Claude Code, GitHu
 | Test case, test data, kết quả test | `apps/*/test`, `packages/shared/test`, `05-development/test-cases.md` | `00-ai-harness/build-test.md` |
 | Review PR | PR trên GitHub | `00-ai-harness/build-review.md` |
 | Cập nhật tài liệu kỹ thuật sau khi code | `04-architecture/`, `05-development/` | `00-ai-harness/build-docs.md` |
+| T5: báo cáo test, Defect Log, UAT, deploy, Release Notes, hướng dẫn sử dụng | `06-release/` | `00-ai-harness/release-skill.md` và module `release-*.md` |
+| T6: hồ sơ SDLC, đánh giá giá trị, AI Skills Kit, thuyết trình, Retrospective | `07-showcase/` | `00-ai-harness/showcase-skill.md` và module `showcase-*.md` |
 | Ghi nhật ký dùng AI | `00-ai-harness/prompts-and-reviews.md` | Thêm một dòng sau mỗi lần AI sinh tài liệu hoặc code được nhóm review |
 
 ## Stack đã chốt
