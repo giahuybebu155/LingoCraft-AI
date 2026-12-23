@@ -61,3 +61,15 @@ export interface VerifyOtpResponse {
 export interface ResendOtpResponse {
   retryAfterSec: number;
 }
+
+/** Input form AUTH-01 (US-AUTH-01). Chỉ kiểm định dạng; đăng nhập do Firebase Auth xử lý ở client. */
+export const loginInputSchema = z.object({
+  email: z
+    .string({ error: 'Nhập email.' })
+    .trim()
+    .toLowerCase()
+    .pipe(z.email('Email chưa đúng định dạng.')),
+  password: z.string({ error: 'Nhập mật khẩu.' }).min(1, 'Nhập mật khẩu.'),
+});
+
+export type LoginInput = z.input<typeof loginInputSchema>;

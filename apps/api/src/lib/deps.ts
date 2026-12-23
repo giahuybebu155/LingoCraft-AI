@@ -73,7 +73,7 @@ export interface AccountStore {
     uid: string,
     decide: (record: OtpRecord | null) => { result: T; next: OtpRecord | null | 'keep' },
   ): Promise<T>;
-  /** Tên hiển thị trong `users/{uid}`, dùng cho nội dung email. */
+  /** Tên hiển thị trong `users/{uid}` (email OTP, GET /me). null khi chưa có document. */
   getDisplayName(uid: string): Promise<string | null>;
   /** Claim `status: active` + `users.status = active` (api-spec §4 #3). */
   activate(uid: string): Promise<void>;
