@@ -9,6 +9,7 @@ import {
   type ResendOtpResponse,
   type VerifyOtpResponse,
 } from '@trekmate/shared';
+import { OtpInput } from '../../components/OtpInput';
 import { api, ApiError } from '../../lib/api-client';
 import { currentEmail, refreshToken } from '../../lib/session';
 import type { VerifyEmailState } from './RegisterPage';
@@ -23,7 +24,7 @@ const TONE = {
 
 /**
  * AUTH-03 — Xác minh email (US-AUTH-03). Chữ theo 02-design-system/prototype/index.html AUTH-03.
- * Một ô nhập 6 số (thay 6 ô của prototype) để dán mã và tự điền `one-time-code` trên điện thoại.
+ * Ô mã dạng 6 ô như prototype (components/OtpInput), vẫn dán mã và tự điền `one-time-code` được.
  */
 export function VerifyEmailPage() {
   const navigate = useNavigate();
@@ -41,7 +42,9 @@ export function VerifyEmailPage() {
       : null,
   );
   // AC05: vừa gửi mã (đến từ đăng ký) → khoá Gửi lại 60 giây; server vẫn kiểm (otp-resend-too-soon)
-  const [cooldown, setCooldown] = useState(state && !state.sendFailed ? OTP_RESEND_SECONDS : 0);
+  const [cooldown, setCooldown] = useState(
+    state && !state.sendFailed && !state.resendReady ? OTP_RESEND_SECONDS : 0,
+  );
   const [busy, setBusy] = useState<'verify' | 'resend' | null>(null);
 
   useEffect(() => {
@@ -177,20 +180,13 @@ export function VerifyEmailPage() {
       ) : (
         <>
           <form noValidate onSubmit={onVerify} className="mt-6 flex flex-col gap-4">
-            <div>
-              <label htmlFor="otp-code" className="font-medium">
-                Mã OTP {OTP_LENGTH} số
-              </label>
-              <input
-                id="otp-code"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                maxLength={OTP_LENGTH}
-                className="border-line bg-surface rounded-control focus:outline-brand mt-1 block min-h-11 w-full border px-3 text-center text-2xl tracking-[0.5em] focus:outline-2"
-                value={code}
-                onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, OTP_LENGTH))}
-              />
-            </div>
+            <OtpInput
+              value={code}
+              onChange={setCode}
+              length={OTP_LENGTH}
+              label={`Mã OTP ${OTP_LENGTH} số`}
+              invalid={alert?.tone === 'error'}
+            />
             <button
               type="submit"
               disabled={busy !== null}

@@ -78,6 +78,12 @@ Loại: **U** unit · **I** integration API (phụ thuộc giả) · **E** integ
 | TC-AUTH-03-16…18 | US-AUTH-03-AC01, AC04, AC05 | E | Firebase thật: claim và `users.status` active, token mới; 8 lần đoán song song chỉ 5 lần được tính (transaction); gửi lại quá sớm 429 | `apps/api/test/emulator/otp.emulator.test.ts` | ✅ |
 | TC-AUTH-03-19…26 | US-AUTH-03-AC01…AC05, AUTH-03 | C | Màn AUTH-03: đúng mã → USER-01 rỗng; sai mã, hết hạn, quá 5 lần hiện đúng chữ; đếm ngược Gửi lại 60 giây; server báo quá sớm thì khoá theo `retryAfterSec`; chưa đăng nhập; mã thiếu số | `apps/web/test/verify-email-page.test.tsx` | ✅ |
 | TC-AUTH-03-27 | US-AUTH-02, US-AUTH-03 | Tay | Chạy đầu-cuối trên Chromium 390 px với Emulator: đăng ký → nhập sai (còn 4 lần) → nhập mã từ terminal → USER-01 "Bạn chưa có chuyến nào"; tải lại vẫn giữ phiên (23/12/2026, Claude Code thay Thành viên 1) | — | ✅ |
+| TC-AUTH-01-01 | AUTH-01-AC01 | U | Schema đăng nhập: email sai định dạng, thiếu mật khẩu → lỗi tại trường | `packages/shared/test/auth.test.ts` | ✅ |
+| TC-AUTH-01-02…06 | US-AUTH-01-AC01, AC03, AC04 | I | `GET /me`: active trả hồ sơ, status, role theo claim; pending 200; locked hoặc disabled 403; không token 401, thu hồi 401 | `apps/api/test/me.test.ts` | ✅ |
+| TC-AUTH-01-07 | US-AUTH-01-AC01, AC03 | E | `GET /me` với token thật: pending trước, active sau khi xác minh | `apps/api/test/emulator/otp.emulator.test.ts` | ✅ |
+| TC-AUTH-01-08…16 | US-AUTH-01-AC01…AC04, AUTH-01-AC01…AC03 | C | Màn AUTH-01: active → USER-01; mở `/app/*` chưa đăng nhập → AUTH-01 rồi quay lại; sai thông tin báo chung; pending → AUTH-03; bị khoá (disable hoặc claim) → AUTH-05; lỗi tại trường; bấm lặp 1 lần; Đăng xuất; chặn `next` ra ngoài | `apps/web/test/login-page.test.tsx` | ✅ |
+| TC-AUTH-01-17 | US-AUTH-01, FR-03 | Tay | Chromium 390 px với Emulator: mở `/app/trips` chưa đăng nhập → AUTH-01; pending mở `/app/trips` → AUTH-03; xác minh → USER-01; Đăng xuất; sai mật khẩu báo chung; đăng nhập lại → USER-01 (23/12/2026, Claude Code thay Thành viên 1) | — | ✅ |
+| TC-AUTH-03-28, -29 | AUTH-03 (prototype 6 ô) | C | Ô mã 6 ô: gõ từng số tự sang ô kế, Backspace về ô trước, dán cả mã chia đều; thiếu một ô → báo nhập đủ, không gọi API | `apps/web/test/verify-email-page.test.tsx` | ✅ |
 | TC-RULES-01…06 | db-schema §5, DEC-09 | E | Rules: `users` chính chủ; `trips` và 7 collection con chỉ thành viên active; client không ghi; 5 collection chỉ API; collection con lạ bị chặn | `apps/api/test/emulator/rules.emulator.test.ts` | ✅ |
 | TC-API-VAL-01…03 | api-spec §2 `validate` | I | Sai → 400 `validation-failed` kèm `fields`; bỏ trường lạ (`organizerId`); kiểm quyền chạy trước validate | `apps/api/test/guards.test.ts` | ✅ |
 | TC-API-ERR-01 | api-spec §1, §5 | I | Route lạ → 404 `not-found`, đúng dạng lỗi | `apps/api/test/errors.test.ts` | ✅ |
@@ -98,6 +104,7 @@ Loại: **U** unit · **I** integration API (phụ thuộc giả) · **E** integ
 | 23/12/2026 | Sửa lỗi sau rà soát (`fix/firebase-outage-windows`) | như trên | Lint, typecheck, build xanh. Test: shared 3/3, api 36/36, web 6/6 (45/45); Emulator 11/11 |
 | 23/12/2026 | US-AUTH-02 | như trên + `npm run test:emulator` | Lint, typecheck, build xanh. Test: shared 6/6, api 51/51, web 11/11 (68/68); Emulator 14/14 |
 | 23/12/2026 | US-AUTH-03 | như trên + `npm run test:emulator` | Lint, typecheck, build xanh. Test: shared 7/7, api 65/65, web 19/19 (91/91); Emulator 17/17 |
+| 23/12/2026 | US-AUTH-01 | như trên + `npm run test:emulator` | Lint, typecheck, build xanh. Test: shared 8/8, api 70/70, web 30/30 (108/108); Emulator 18/18. Kèm ô OTP 6 ô theo prototype |
 
 Cuối Sprint 1 và Sprint 2 thêm một dòng tổng: số TC, pass/fail, số AC của sprint đã có TC.
 

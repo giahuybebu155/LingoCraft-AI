@@ -76,4 +76,14 @@ describe('US-AUTH-03 trên Emulator', () => {
     expect(res.body.error.code).toBe('otp-resend-too-soon');
     expect(res.body.error.retryAfterSec).toBeGreaterThan(55);
   });
+
+  it('TC-AUTH-01-07 (AC01, AC03): GET /me với token thật — pending trước, active sau khi xác minh', async () => {
+    const { app, sent, post } = await registered();
+    const me = (tok: string) =>
+      request(app).get('/api/v1/me').set('Authorization', `Bearer ${tok}`);
+    const before = await me(await signIn(EMAIL, PASSWORD));
+    expect(before.body).toMatchObject({ email: EMAIL, displayName: 'An', status: 'pending' });
+    await post('/auth/otp/verify', { code: sent[0]! });
+    expect((await me(await signIn(EMAIL, PASSWORD))).body.status).toBe('active');
+  });
 });

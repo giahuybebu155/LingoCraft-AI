@@ -1,0 +1,144 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
+import { describe, expect, it, vi } from 'vitest';
+import { AppRoutes } from '../src/app/routes';
+import { safeNextPath } from '../src/lib/next-path';
+import { currentEmail, login, signOut } from '../src/lib/session';
+
+vi.mock('../src/lib/session', () => ({
+  login: vi.fn(async () => 'ok'),
+  signOut: vi.fn(async () => {}),
+  signInWithPassword: vi.fn(async () => {}),
+  currentEmail: vi.fn(async () => 'an.sv@example.test'),
+  refreshToken: vi.fn(async () => {}),
+}));
+
+/** AUTH-01 (US-AUTH-01) và chặn route /app/* theo trạng thái tài khoản. */
+const me = (status: string) => ({
+  uid: 'u1',
+  email: 'an.sv@example.test',
+  displayName: 'An',
+  status,
+  role: 'user',
+});
+
+function mockApi(...responses: [number, unknown][]) {
+  const spy = vi.spyOn(globalThis, 'fetch');
+  for (const [status, body] of responses) {
+    spy.mockResolvedValueOnce(new Response(JSON.stringify(body), { status }));
+  }
+  return spy;
+}
+
+function renderAt(path: string) {
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <AppRoutes />
+    </MemoryRouter>,
+  );
+}
+
+function fillAndSubmit(email = 'an.sv@example.test', password = 'Matkhau2026') {
+  fireEvent.change(screen.getByLabelText('Email'), { target: { value: email } });
+  fireEvent.change(screen.getByLabelText('Mật khẩu'), { target: { value: password } });
+  fireEvent.click(screen.getByRole('button', { name: 'Đăng nhập' }));
+}
+
+describe('AUTH-01 Đăng nhập', () => {
+  it('TC-AUTH-01-08 (AC01): tài khoản active → vào USER-01', async () => {
+    mockApi([200, me('active')], [200, me('active')]);
+    renderAt('/auth/login');
+    fillAndSubmit();
+    expect(await screen.findByText('Bạn chưa có chuyến nào')).toBeInTheDocument();
+    expect(login).toHaveBeenCalledWith('an.sv@example.test', 'Matkhau2026');
+  });
+
+  it('TC-AUTH-01-09 (AC01): mở /app/trips khi chưa đăng nhập → AUTH-01, đăng nhập xong quay lại đúng đường dẫn', async () => {
+    vi.mocked(currentEmail).mockResolvedValueOnce(null);
+    mockApi([200, me('active')], [200, me('active')]);
+    renderAt('/app/trips?tab=past');
+    expect(await screen.findByRole('heading', { name: 'Đăng nhập' })).toBeInTheDocument();
+    fillAndSubmit();
+    expect(await screen.findByText('Bạn chưa có chuyến nào')).toBeInTheDocument();
+  });
+
+  it('TC-AUTH-01-10 (AC02): sai email hoặc mật khẩu → một thông báo chung, không nói trường nào sai', async () => {
+    vi.mocked(login).mockResolvedValueOnce('invalid');
+    const fetch = vi.spyOn(globalThis, 'fetch');
+    renderAt('/auth/login');
+    fillAndSubmit();
+    expect(await screen.findByRole('alert')).toHaveTextContent('Email hoặc mật khẩu không đúng.');
+    expect(screen.getByLabelText('Email')).not.toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByLabelText('Mật khẩu')).not.toHaveAttribute('aria-invalid', 'true');
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('TC-AUTH-01-11 (AC03): tài khoản pending → AUTH-03, không vào USER-01', async () => {
+    mockApi([200, me('pending')]);
+    renderAt('/auth/login');
+    fillAndSubmit();
+    expect(await screen.findByRole('heading', { name: 'Xác minh email' })).toBeInTheDocument();
+    expect(screen.queryByText('Bạn chưa có chuyến nào')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Gửi lại mã' })).toBeEnabled();
+  });
+
+  it('TC-AUTH-01-12 (AC04): tài khoản bị disable → AUTH-05', async () => {
+    vi.mocked(login).mockResolvedValueOnce('locked');
+    renderAt('/auth/login');
+    fillAndSubmit();
+    expect(
+      await screen.findByRole('heading', { name: 'Tài khoản đã bị khoá' }),
+    ).toBeInTheDocument();
+  });
+
+  it('TC-AUTH-01-13 (AC04): claim locked (API trả account-locked) → đăng xuất, AUTH-05', async () => {
+    mockApi([403, { error: { code: 'account-locked', message: 'x' } }]);
+    renderAt('/auth/login');
+    fillAndSubmit();
+    expect(
+      await screen.findByRole('heading', { name: 'Tài khoản đã bị khoá' }),
+    ).toBeInTheDocument();
+    expect(signOut).toHaveBeenCalled();
+  });
+
+  it('TC-AUTH-01-14 (AUTH-01-AC01, AC02): email sai định dạng → lỗi tại trường, không gửi; bấm lặp chỉ đăng nhập một lần', async () => {
+    renderAt('/auth/login');
+    fillAndSubmit('an.sv', '');
+    expect(screen.getByText('Email chưa đúng định dạng.')).toBeInTheDocument();
+    expect(screen.getByText('Nhập mật khẩu.')).toBeInTheDocument();
+    expect(login).not.toHaveBeenCalled();
+
+    let release: (v: 'invalid') => void = () => {};
+    vi.mocked(login).mockReturnValueOnce(new Promise((r) => (release = r)));
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'an.sv@example.test' } });
+    fireEvent.change(screen.getByLabelText('Mật khẩu'), { target: { value: 'x' } });
+    const button = screen.getByRole('button', { name: 'Đăng nhập' });
+    fireEvent.click(button);
+    fireEvent.click(button);
+    release('invalid');
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(login).toHaveBeenCalledTimes(1);
+  });
+
+  it('TC-AUTH-01-15: Đăng xuất ở USER-01 → về AUTH-01', async () => {
+    mockApi([200, me('active')]);
+    renderAt('/app/trips');
+    fireEvent.click(await screen.findByRole('button', { name: 'Đăng xuất' }));
+    expect(await screen.findByRole('heading', { name: 'Đăng nhập' })).toBeInTheDocument();
+    expect(signOut).toHaveBeenCalled();
+  });
+
+  it('TC-AUTH-01-16: chỉ quay lại đường dẫn nội bộ an toàn', () => {
+    expect(safeNextPath('/app/trips/t1?x=1')).toBe('/app/trips/t1?x=1');
+    for (const bad of [
+      null,
+      '',
+      'https://evil.test',
+      '//evil.test',
+      '/\\evil.test',
+      '/auth/login',
+    ]) {
+      expect(safeNextPath(bad)).toBe('/app/trips');
+    }
+  });
+});

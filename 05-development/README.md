@@ -21,6 +21,7 @@ skill: 00-ai-harness/build-skill.md
 | File | Nội dung | Đầu ra đề cương |
 |---|---|---|
 | [dev-setup.md](./dev-setup.md) | Cài đặt môi trường, lệnh, biến môi trường, Emulator, deploy | T3: môi trường phát triển, cấu trúc repo |
+| [deploy-vercel.md](./deploy-vercel.md) | Deploy lên Vercel từng bước (Firebase, Gmail SMTP, 2 project, biến môi trường) và bảng test sau deploy | T3: bản build chạy được đầu tiên; T5: deploy MVP |
 | [test-cases.md](./test-cases.md) | Test case theo AC, test data, kết quả theo sprint, lỗi phát hiện | T4: test case + test data, kết quả unit/integration test |
 | `../apps/`, `../packages/` | Mã nguồn | T3: nền DB/API, bản chạy đầu tiên; T4: MVP lõi, nối FE–BE |
 | PR trên GitHub | Code review theo [build-review.md](../00-ai-harness/build-review.md) | T3: PR và code review |
@@ -37,8 +38,8 @@ Trạng thái: `Todo` → `In progress` → `In review` → `Done`. Người nh�
 | US-SETUP-02 Xác thực phiên, vai trò | 3 | Tech Lead | Done | [#4](https://github.com/huukhanhh/LingoCraft-AI/pull/4) | Middleware + bộ guard, 4 AC có test giả và test Emulator, test Security Rules |
 | US-SETUP-03 Log, giới hạn lượt, secret | 2 | | Todo | | Chờ REQ-OPEN-03 |
 | US-AUTH-02 Đăng ký | 3 | Thành viên 1 | Done | [#8](https://github.com/huukhanhh/LingoCraft-AI/pull/8) | Dùng A-2; mật khẩu 8–128 ký tự [PROP]; ô nhập mã và Gửi lại mã làm ở US-AUTH-03 |
-| US-AUTH-03 Xác minh OTP | 5 | Thành viên 1 | In review | PR US-AUTH-03 | Dùng A-2; SMTP thật chờ nhóm cấu hình (DEC-10), test dùng mailer giả; kèm khung USER-01 rỗng |
-| US-AUTH-01 Đăng nhập | 2 | | Todo | | |
+| US-AUTH-03 Xác minh OTP | 5 | Thành viên 1 | Done | [#9](https://github.com/huukhanhh/LingoCraft-AI/pull/9) | Dùng A-2; SMTP thật chờ nhóm cấu hình (DEC-10), test dùng mailer giả; kèm khung USER-01 rỗng |
+| US-AUTH-01 Đăng nhập | 2 | Thành viên 1 | In review | PR US-AUTH-01 | GET /me; chặn `/app/*` theo trạng thái; kèm khung AUTH-05 (bị khoá) cho AC04, US-AUTH-05 làm đủ |
 | US-AUTH-05 Trạng thái khoá / hết phiên | 2 | | Todo | | |
 | US-AUTH-07 Sở thích du lịch | 2 | | Todo | | Chờ REQ-OPEN-01 |
 | US-SYSTEM-01 Trang lỗi chung | 2 | | Todo | | 404 đã có trong khung; còn 403, mất mạng, lỗi dịch vụ |

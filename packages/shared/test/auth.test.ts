@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { registerInputSchema, verifyOtpInputSchema } from '../src/auth.js';
+import { loginInputSchema, registerInputSchema, verifyOtpInputSchema } from '../src/auth.js';
 
 const valid = { displayName: 'An', email: 'an.sv@example.test', password: 'matkhau26' };
 
@@ -39,5 +39,17 @@ describe('verifyOtpInputSchema (US-AUTH-03)', () => {
     for (const code of ['12345', '1234567', '12a456', '', '12 345']) {
       expect(verifyOtpInputSchema.safeParse({ code }).success).toBe(false);
     }
+  });
+});
+
+describe('loginInputSchema (US-AUTH-01)', () => {
+  it('TC-AUTH-01-01 (AUTH-01-AC01): email sai định dạng hoặc thiếu mật khẩu → lỗi tại trường', () => {
+    expect(loginInputSchema.parse({ email: ' An.SV@example.test ', password: 'x' })).toEqual({
+      email: 'an.sv@example.test',
+      password: 'x',
+    });
+    const bad = loginInputSchema.safeParse({ email: 'an.sv', password: '' });
+    expect(bad.success).toBe(false);
+    expect(bad.error?.issues.map((i) => i.path[0]).sort()).toEqual(['email', 'password']);
   });
 });

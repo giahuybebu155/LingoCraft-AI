@@ -5,6 +5,7 @@ import type { Logger } from '../lib/logger.js';
 import type { Guards } from '../middleware/guards.js';
 import { authRouter } from './auth.js';
 import { healthRouter } from './health.js';
+import { meRouter } from './me.js';
 
 export interface RouteContext {
   env: Env;
@@ -23,4 +24,5 @@ export interface RouteContext {
 export function registerRoutes(api: Router, ctx: RouteContext): void {
   api.use(healthRouter(ctx.env));
   api.use(authRouter(ctx.deps, ctx.logger, ctx.guards)); // #2 công khai; #3–4 pendingOrActive
+  api.use(meRouter(ctx.deps, ctx.guards)); // #5
 }

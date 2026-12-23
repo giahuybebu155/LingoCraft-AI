@@ -36,3 +36,33 @@ export async function currentEmail(): Promise<string | null> {
 export async function refreshToken(): Promise<void> {
   await (await loadAuth()).currentUser?.getIdToken(true);
 }
+
+/** Kết quả đăng nhập AUTH-01, đã gom mã lỗi Firebase thành các nhánh màn hình cần. */
+export type LoginResult = 'ok' | 'invalid' | 'locked' | 'too-many' | 'network';
+
+/**
+ * Đăng nhập bằng email + mật khẩu (US-AUTH-01). Firebase gộp sai email / sai mật khẩu thành
+ * `auth/invalid-credential` khi bật Email Enumeration Protection; màn hình luôn báo chung (AC02).
+ */
+export async function login(email: string, password: string): Promise<LoginResult> {
+  try {
+    await signInWithPassword(email, password);
+    return 'ok';
+  } catch (error) {
+    const code = (error as { code?: unknown } | null)?.code;
+    switch (code) {
+      case 'auth/user-disabled':
+        return 'locked'; // AC04: Admin khoá = disable user (api-spec #31)
+      case 'auth/too-many-requests':
+        return 'too-many';
+      case 'auth/network-request-failed':
+        return 'network';
+      default:
+        return 'invalid';
+    }
+  }
+}
+
+export async function signOut(): Promise<void> {
+  await (await loadAuth()).signOut();
+}

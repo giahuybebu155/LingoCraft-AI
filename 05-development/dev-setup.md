@@ -70,11 +70,7 @@ Từ US-AUTH-03: `npm run dev:web` không có `VITE_FIREBASE_CONFIG` thì SPA t�
 
 ## 6. Deploy (Tech Lead làm)
 
-1. Tạo 2 project Vercel trỏ cùng repo: **web** (Root Directory `apps/web`) và **api** (Root Directory `apps/api`).
-2. Nhập biến môi trường vào từng project (Preview, Production riêng).
-3. Thay `REPLACE-WITH-API-PROJECT` trong `apps/web/vercel.json` bằng domain project api.
-4. Kiểm US-SETUP-01-AC01: mở URL web thấy "API hoạt động"; mở `<api>/api/v1/health` thấy `"status":"ok"`.
-5. Ghi URL vào `05-development/README.md` và mục DEV-R1.
+Làm theo [deploy-vercel.md](./deploy-vercel.md): Firebase, Gmail SMTP, 2 project Vercel (`apps/api`, `apps/web`), biến môi trường và bảng test sau deploy.
 
 ## 7. Lỗi hay gặp
 
