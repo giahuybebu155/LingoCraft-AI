@@ -27,8 +27,10 @@ function mockApi(...responses: [number, unknown][]) {
   return spy;
 }
 
+/** Điện thoại tự điền cả mã vào ô đầu (`one-time-code`), OtpInput chia ra 6 ô. */
 const typeCode = (code: string) =>
-  fireEvent.change(screen.getByLabelText('Mã OTP 6 số'), { target: { value: code } });
+  fireEvent.change(screen.getByLabelText('Số 1'), { target: { value: code } });
+const boxes = () => [1, 2, 3, 4, 5, 6].map((n) => screen.getByLabelText(`Số ${n}`));
 const clickVerify = () => fireEvent.click(screen.getByRole('button', { name: 'Xác thực' }));
 
 afterEach(() => {
@@ -122,13 +124,42 @@ describe('AUTH-03 Xác minh email', () => {
     vi.mocked(currentEmail).mockResolvedValueOnce(null);
     renderVerify(null);
     expect(await screen.findByText(/cần đăng nhập để xác minh/)).toBeInTheDocument();
-    expect(screen.queryByLabelText('Mã OTP 6 số')).not.toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'Mã OTP 6 số' })).not.toBeInTheDocument();
   });
 
   it('TC-AUTH-03-26: mã chưa đủ 6 số → báo, không gọi API', () => {
     const fetch = vi.spyOn(globalThis, 'fetch');
     renderVerify();
     typeCode('123');
+    clickVerify();
+    expect(screen.getByRole('alert')).toHaveTextContent('Nhập đủ mã 6 số.');
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('TC-AUTH-03-28 (AUTH-03 prototype): 6 ô một số — gõ từng số tự sang ô kế, Backspace về ô trước, dán cả mã chia đều', () => {
+    renderVerify();
+    expect(screen.getByRole('group', { name: 'Mã OTP 6 số' })).toBeInTheDocument();
+    const b = boxes();
+    b[0]!.focus();
+    fireEvent.change(b[0]!, { target: { value: '4' } });
+    expect(b[1]).toHaveFocus();
+    fireEvent.change(b[1]!, { target: { value: '8' } });
+    expect(b[2]).toHaveFocus();
+    fireEvent.keyDown(b[2]!, { key: 'Backspace' });
+    expect(b[1]).toHaveFocus();
+    expect(b[1]).toHaveValue('');
+    expect(b[0]).toHaveValue('4');
+
+    fireEvent.paste(b[0]!, { clipboardData: { getData: () => '48 21 90' } });
+    expect(b.map((x) => (x as HTMLInputElement).value).join('')).toBe('482190');
+    expect(b[5]).toHaveFocus();
+  });
+
+  it('TC-AUTH-03-29: xoá một ô ở giữa → báo nhập đủ mã, không gọi API', () => {
+    const fetch = vi.spyOn(globalThis, 'fetch');
+    renderVerify();
+    typeCode('482190');
+    fireEvent.change(boxes()[2]!, { target: { value: '' } });
     clickVerify();
     expect(screen.getByRole('alert')).toHaveTextContent('Nhập đủ mã 6 số.');
     expect(fetch).not.toHaveBeenCalled();
