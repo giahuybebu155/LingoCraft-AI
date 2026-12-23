@@ -66,6 +66,8 @@ API gọi Firebase khi có request cần đăng nhập; `/health` chạy đượ
 
 Từ US-AUTH-02: chưa đặt `SMTP_*` trong `apps/api/.env` thì API không gửi email thật mà in mã OTP ra terminal 2, dạng `[dev-mailer] Mã OTP cho an.sv@example.test: 430910`. Muốn thử gửi thật thì điền 4 biến `SMTP_*`, `MAIL_FROM` theo `.env.example`.
 
+Từ US-AUTH-03: `npm run dev:web` không có `VITE_FIREBASE_CONFIG` thì SPA tự đăng nhập vào Auth Emulator (`127.0.0.1:9099`, project `demo-trekmate`), nên chạy đủ luồng đăng ký → nhập mã → USER-01 trên máy mà không cần project Firebase thật. Trên Vercel (project web) phải đặt `VITE_FIREBASE_CONFIG`.
+
 ## 6. Deploy (Tech Lead làm)
 
 1. Tạo 2 project Vercel trỏ cùng repo: **web** (Root Directory `apps/web`) và **api** (Root Directory `apps/api`).
