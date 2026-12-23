@@ -1,8 +1,10 @@
+import type { Express } from 'express';
 import { createApp } from './create-app.js';
 import { EnvError, loadEnv } from './config/env.js';
 
 /**
- * Điểm vào cho Vercel: Vercel nhận diện Express khi file này export app mặc định
+ * Giữ import kiểu Express ngay trong file này. @vercel/express đọc mã nguồn trước khi
+ * biên dịch và chỉ chọn entry có import Express trực tiếp. Vercel chạy app export mặc định
  * [DOC: web – vercel.com/docs/frameworks/backend/express, 12/2026].
  * Vercel tìm entry theo thứ tự src/app → src/index → src/server, nên KHÔNG thêm file src/app.ts
  * hay src/server.ts (test/entry.test.ts kiểm).
@@ -19,6 +21,6 @@ function loadEnvOrExit() {
   }
 }
 
-const app = createApp({ env: loadEnvOrExit() });
+const app: Express = createApp({ env: loadEnvOrExit() });
 
 export default app;

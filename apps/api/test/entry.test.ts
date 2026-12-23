@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import request from 'supertest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -16,7 +16,9 @@ const EXTS = ['js', 'cjs', 'mjs', 'ts', 'cts', 'mts'];
 const PROD: Record<string, string | undefined> = {
   NODE_ENV: 'production',
   WEB_ORIGIN: 'https://trekmate-web.vercel.app',
+  PORT: undefined,
   LOG_LEVEL: 'silent',
+  FIREBASE_PROJECT_ID: 'demo-trekmate',
   FIREBASE_SERVICE_ACCOUNT: '{"project_id":"p"}',
   FIREBASE_AUTH_EMULATOR_HOST: undefined,
   FIRESTORE_EMULATOR_HOST: undefined,
@@ -49,19 +51,27 @@ afterEach(() => {
 });
 
 describe('Entry Vercel', () => {
-  it('TC-SETUP-01-09: chỉ src/index.ts là ứng viên entry Express của Vercel', () => {
+  it('TC-SETUP-01-13: chỉ src/index.ts là ứng viên entry và có import Express trực tiếp', () => {
     const candidates = ['app', 'index', 'server', 'src/app', 'src/index', 'src/server'].flatMap(
       (name) => EXTS.map((ext) => `${name}.${ext}`),
     );
     const found = candidates.filter((f) => existsSync(`${root}${f}`));
     expect(found).toEqual(['src/index.ts']);
+    // @vercel/express kiểm tra mã nguồn của chính entry trước khi biên dịch TypeScript.
+    const source = readFileSync(new URL('../src/index.ts', import.meta.url), 'utf8');
+    expect(source).toMatch(/^import\s+[^;]+?\s+from\s+['"]express['"]/m);
   });
 
-  it('TC-SETUP-01-10: đủ biến production → src/index.ts export app, /health 200', async () => {
-    stubProd();
-    const { default: app } = await import('../src/index.js');
-    expect((await request(app).get('/api/v1/health')).status).toBe(200);
-  });
+  // Lần import đầu nạp cả Firebase Admin SDK, có thể vượt 5 giây trên máy chạy CI.
+  it(
+    'TC-SETUP-01-14: đủ biến production → src/index.ts export app, /health 200',
+    { timeout: 15_000 },
+    async () => {
+      stubProd();
+      const { default: app } = await import('../src/index.js');
+      expect((await request(app).get('/api/v1/health')).status).toBe(200);
+    },
+  );
 
   it('TC-SETUP-01-11 (AC03): thiếu SMTP_HOST → dừng khởi động, log máy chủ nêu tên biến, không lộ giá trị', async () => {
     stubProd({ SMTP_HOST: undefined });

@@ -16,7 +16,7 @@ Một thành viên mới clone repo, làm theo `05-development/dev-setup.md`, ch
 |---|---|---|
 | `package.json` | npm workspaces gốc, script `lint`, `typecheck`, `test`, `build`, `format` | `postinstall` build `packages/shared` |
 | `packages/shared` | Kiểu, Zod schema, mã lỗi, quy tắc nghiệp vụ dùng chung | Build ra `dist/` (ESM + `.d.ts`); web và api import `@trekmate/shared` |
-| `apps/api` | Express 5 + TypeScript | `src/index.ts` export app mặc định cho Vercel; `src/create-app.ts` có `createApp({ env })` để test (**không** đặt tên `src/app.ts`, `src/server.ts`: Vercel tìm entry theo thứ tự `app` → `index` → `server` và sẽ chọn nhầm file không export app); `src/dev.ts` chạy máy mình |
+| `apps/api` | Express 5 + TypeScript | `src/index.ts` phải import trực tiếp từ `express` (import kiểu `Express` là đủ) và export app mặc định. Giữ `createApp({ env })` ở `src/create-app.ts` để Vercel không chọn nhầm `src/app.ts`. Chạy trên máy qua `src/dev.ts` |
 | `apps/web` | React + Vite + TypeScript + Tailwind CSS v4 | Token ở `src/styles/index.css` (`@theme`); dev proxy `/api` → `localhost:3001` |
 | `firestore.rules`, `firestore.indexes.json`, `firebase.json`, `.firebaserc` | Firebase Rules, index, Emulator | Project `demo-trekmate` để Emulator không đụng project thật |
 | `scripts/check-bundle-secrets.mjs` | Kiểm bundle FE không có secret server (US-SETUP-01-AC02) | Chạy trong CI sau build |

@@ -34,6 +34,8 @@ Loại: **U** unit · **I** integration API (phụ thuộc giả) · **E** integ
 | TC-SETUP-01-08 | US-SETUP-01-AC01 | C | Trang chủ báo "Không kết nối được API" khi mất kết nối | `apps/web/test/routes.test.tsx` | ✅ |
 | TC-SETUP-01-09 | US-SETUP-01-AC02 | T + CI | `scripts/check-bundle-secrets.mjs apps/web/dist` không thấy tên hoặc giá trị secret server | CI bước cuối | ✅ máy 15/12/2026 |
 | TC-SETUP-01-10 | US-SETUP-01-AC01 | T | Trên URL Vercel: trang chủ và `/api/v1/health` thành công | — | ⏳ chờ tạo project Vercel |
+| TC-SETUP-01-11, -12 | US-SETUP-01-AC03 | I | Thiếu `SMTP_HOST` hoặc service account sai JSON → dừng khởi động, log máy chủ chỉ nêu tên biến | `apps/api/test/entry.test.ts` | ✅ |
+| TC-SETUP-01-13, -14 | US-SETUP-01-AC01 | U, I | Chỉ `src/index.ts` là ứng viên entry và có import trực tiếp từ `express`. Đủ biến production → app export mặc định trả 200 tại `/api/v1/health` | `apps/api/test/entry.test.ts` | ✅ |
 | TC-SYS-01-01 | US-SYSTEM-01 (một phần) | C | Đường dẫn lạ → SYS-01 trạng thái 404 | `apps/web/test/routes.test.tsx` | ✅ |
 | TC-SETUP-02-01 | US-SETUP-02-AC01 | I | Thiếu header Authorization → 401 `unauthenticated` | `apps/api/test/guards.test.ts` | ✅ |
 | TC-SETUP-02-02 | US-SETUP-02-AC01 | I | Header sai dạng, token hỏng → 401 `unauthenticated`, không có dữ liệu | `apps/api/test/guards.test.ts` | ✅ |
@@ -84,7 +86,6 @@ Loại: **U** unit · **I** integration API (phụ thuộc giả) · **E** integ
 | TC-AUTH-01-08…16 | US-AUTH-01-AC01…AC04, AUTH-01-AC01…AC03 | C | Màn AUTH-01: active → USER-01; mở `/app/*` chưa đăng nhập → AUTH-01 rồi quay lại; sai thông tin báo chung; pending → AUTH-03; bị khoá (disable hoặc claim) → AUTH-05; lỗi tại trường; bấm lặp 1 lần; Đăng xuất; chặn `next` ra ngoài | `apps/web/test/login-page.test.tsx` | ✅ |
 | TC-AUTH-01-17 | US-AUTH-01, FR-03 | Tay | Chromium 390 px với Emulator: mở `/app/trips` chưa đăng nhập → AUTH-01; pending mở `/app/trips` → AUTH-03; xác minh → USER-01; Đăng xuất; sai mật khẩu báo chung; đăng nhập lại → USER-01 (23/12/2026, Claude Code thay Thành viên 1) | — | ✅ |
 | TC-AUTH-03-28, -29 | AUTH-03 (prototype 6 ô) | C | Ô mã 6 ô: gõ từng số tự sang ô kế, Backspace về ô trước, dán cả mã chia đều; thiếu một ô → báo nhập đủ, không gọi API | `apps/web/test/verify-email-page.test.tsx` | ✅ |
-| TC-SETUP-01-09…12 | US-SETUP-01-AC01, AC03 | U, I | Chỉ `src/index.ts` là entry Express Vercel nhận (không có `src/app.*`, `src/server.*`); đủ biến production → entry export app, `/health` 200; thiếu `SMTP_HOST` hoặc service account không phải JSON → dừng khởi động, log máy chủ nêu tên biến, không in giá trị (test tự đặt env, không phụ thuộc máy chạy) | `apps/api/test/entry.test.ts` | ✅ |
 | TC-RULES-01…06 | db-schema §5, DEC-09 | E | Rules: `users` chính chủ; `trips` và 7 collection con chỉ thành viên active; client không ghi; 5 collection chỉ API; collection con lạ bị chặn | `apps/api/test/emulator/rules.emulator.test.ts` | ✅ |
 | TC-API-VAL-01…03 | api-spec §2 `validate` | I | Sai → 400 `validation-failed` kèm `fields`; bỏ trường lạ (`organizerId`); kiểm quyền chạy trước validate | `apps/api/test/guards.test.ts` | ✅ |
 | TC-API-ERR-01 | api-spec §1, §5 | I | Route lạ → 404 `not-found`, đúng dạng lỗi | `apps/api/test/errors.test.ts` | ✅ |
