@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import request from 'supertest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { EnvError } from '../src/config/env.js';
 
 /**
  * Entry cho Vercel (US-SETUP-01-AC01). Vercel chọn file Express đầu tiên theo thứ tự
@@ -11,9 +12,40 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const EXTS = ['js', 'cjs', 'mjs', 'ts', 'cts', 'mts'];
 
+/** Môi trường production đủ biến; từng test bỏ hoặc làm hỏng một biến. Không phụ thuộc env của máy chạy. */
+const PROD: Record<string, string | undefined> = {
+  NODE_ENV: 'production',
+  WEB_ORIGIN: 'https://trekmate-web.vercel.app',
+  LOG_LEVEL: 'silent',
+  FIREBASE_SERVICE_ACCOUNT: '{"project_id":"p"}',
+  FIREBASE_AUTH_EMULATOR_HOST: undefined,
+  FIRESTORE_EMULATOR_HOST: undefined,
+  SMTP_HOST: 'smtp.gmail.com',
+  SMTP_PORT: undefined,
+  SMTP_USER: 'nhom@example.test',
+  SMTP_PASS: 'app-password-SECRET',
+  MAIL_FROM: 'TrekMate <nhom@example.test>',
+};
+
+function stubProd(overrides: Record<string, string | undefined> = {}) {
+  for (const [k, v] of Object.entries({ ...PROD, ...overrides })) vi.stubEnv(k, v);
+}
+
+async function importEntryExpectingEnvError() {
+  const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+  const error = await import('../src/index.js').then(
+    () => null,
+    (e: unknown) => e,
+  );
+  // resetModules nạp lại env.ts nên so theo tên lớp, không dùng instanceof
+  expect((error as Error | null)?.name).toBe('EnvError');
+  return { error: error as EnvError, logged: log.mock.calls.flat().join('\n') };
+}
+
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.resetModules();
+  vi.restoreAllMocks();
 });
 
 describe('Entry Vercel', () => {
@@ -25,27 +57,26 @@ describe('Entry Vercel', () => {
     expect(found).toEqual(['src/index.ts']);
   });
 
-  it('TC-SETUP-01-10: src/index.ts export app mặc định; /health trả 200', async () => {
-    vi.stubEnv('NODE_ENV', 'test');
-    vi.stubEnv('WEB_ORIGIN', 'http://localhost:5173');
-    vi.stubEnv('LOG_LEVEL', 'silent');
+  it('TC-SETUP-01-10: đủ biến production → src/index.ts export app, /health 200', async () => {
+    stubProd();
     const { default: app } = await import('../src/index.js');
     expect((await request(app).get('/api/v1/health')).status).toBe(200);
   });
 
-  it('TC-SETUP-01-11 (AC03): thiếu biến → mọi request 500 nêu tên biến, không sập, không lộ giá trị', async () => {
-    const secret = '{"private_key":"SECRET-VALUE"';
-    vi.stubEnv('NODE_ENV', 'production');
-    vi.stubEnv('WEB_ORIGIN', 'https://trekmate-web.vercel.app');
-    vi.stubEnv('FIREBASE_SERVICE_ACCOUNT', secret); // JSON hỏng
-    vi.stubEnv('FIREBASE_AUTH_EMULATOR_HOST', '');
-    vi.spyOn(console, 'error').mockImplementation(() => {});
-    const { default: app } = await import('../src/index.js');
-    const res = await request(app).get('/api/v1/health');
-    expect(res.status).toBe(500);
-    expect(res.body.error.code).toBe('internal');
-    expect(res.body.error.message).toContain('FIREBASE_SERVICE_ACCOUNT');
-    expect(res.body.error.message).toContain('SMTP_HOST');
-    expect(JSON.stringify(res.body)).not.toContain('SECRET-VALUE');
+  it('TC-SETUP-01-11 (AC03): thiếu SMTP_HOST → dừng khởi động, log máy chủ nêu tên biến, không lộ giá trị', async () => {
+    stubProd({ SMTP_HOST: undefined });
+    const { error, logged } = await importEntryExpectingEnvError();
+    expect(error.variables).toEqual(['SMTP_HOST']);
+    expect(logged).toContain('SMTP_HOST');
+    expect(logged).not.toContain(PROD.SMTP_PASS);
+  });
+
+  it('TC-SETUP-01-12 (AC03): service account không phải JSON → dừng, log nêu tên biến, không in giá trị', async () => {
+    const broken = '{"private_key":"SECRET-VALUE"';
+    stubProd({ FIREBASE_SERVICE_ACCOUNT: broken });
+    const { error, logged } = await importEntryExpectingEnvError();
+    expect(error.variables).toEqual(['FIREBASE_SERVICE_ACCOUNT']);
+    expect(logged).toContain('FIREBASE_SERVICE_ACCOUNT');
+    expect(logged).not.toContain('SECRET-VALUE');
   });
 });

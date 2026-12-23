@@ -1,4 +1,3 @@
-import express, { type Express } from 'express';
 import { createApp } from './create-app.js';
 import { EnvError, loadEnv } from './config/env.js';
 
@@ -8,23 +7,18 @@ import { EnvError, loadEnv } from './config/env.js';
  * Vercel tìm entry theo thứ tự src/app → src/index → src/server, nên KHÔNG thêm file src/app.ts
  * hay src/server.ts (test/entry.test.ts kiểm).
  *
- * Thiếu biến môi trường (US-SETUP-01-AC03): không để function sập với lỗi 500 không rõ lý do,
- * mà trả 500 `internal` nêu TÊN biến thiếu (không bao giờ nêu giá trị) và ghi vào Logs của Vercel.
+ * Thiếu biến môi trường → dừng khởi động (US-SETUP-01-AC03). Ghi TÊN biến (không bao giờ ghi giá trị)
+ * vào log máy chủ trước khi dừng, để Logs của Vercel cho biết cần thêm biến nào; client chỉ thấy lỗi chung.
  */
-function buildApp(): Express {
+function loadEnvOrExit() {
   try {
-    return createApp({ env: loadEnv(process.env) });
+    return loadEnv(process.env);
   } catch (error) {
-    if (!(error instanceof EnvError)) throw error;
-    console.error(error.message);
-    const fallback = express();
-    fallback.use((_req, res) => {
-      res.status(500).json({ error: { code: 'internal', message: error.message } });
-    });
-    return fallback;
+    if (error instanceof EnvError) console.error(error.message);
+    throw error;
   }
 }
 
-const app = buildApp();
+const app = createApp({ env: loadEnvOrExit() });
 
 export default app;
