@@ -1,0 +1,204 @@
+import { useState, type FormEvent } from 'react';
+import { Link, useNavigate } from 'react-router';
+import {
+  PASSWORD_MIN,
+  registerInputSchema,
+  type RegisterInput,
+  type RegisterResponse,
+} from '@trekmate/shared';
+import { api, ApiError } from '../../lib/api-client';
+
+type Field = keyof RegisterInput | 'confirm';
+type Errors = Partial<Record<Field, string>>;
+
+/** State truyền sang AUTH-03 (`/auth/verify-email`). */
+export interface VerifyEmailState {
+  email: string;
+  /** US-AUTH-02-AC03: email chưa gửi được, AUTH-03 không được nói "đã gửi mã". */
+  sendFailed?: boolean;
+}
+
+const inputClass =
+  'border-line bg-surface rounded-control mt-1 block min-h-11 w-full border px-3 text-base ' +
+  'focus:outline-brand focus:outline-2 aria-invalid:border-error';
+
+/**
+ * AUTH-02 — Đăng ký tài khoản (US-AUTH-02). Chữ hiển thị theo 02-design-system/prototype/index.html.
+ * Ô "Xác nhận mật khẩu" theo prototype-screens.md AUTH-02, chỉ kiểm ở client (API không nhận trường này).
+ */
+export function RegisterPage() {
+  const navigate = useNavigate();
+  const [form, setForm] = useState({ displayName: '', email: '', password: '', confirm: '' });
+  const [errors, setErrors] = useState<Errors>({});
+  const [emailTaken, setEmailTaken] = useState(false);
+  const [alert, setAlert] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  const set = (field: Field) => (e: React.ChangeEvent<HTMLInputElement>) =>
+    setForm((f) => ({ ...f, [field]: e.target.value }));
+
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (submitting) return; // AUTH-01-AC02 áp dụng tương tự: bấm lặp không gửi nhiều yêu cầu
+    setAlert(null);
+    setEmailTaken(false);
+
+    const { confirm, ...input } = form;
+    const parsed = registerInputSchema.safeParse(input);
+    const next: Errors = {};
+    if (!parsed.success) {
+      for (const issue of parsed.error.issues) {
+        const key = issue.path[0] as Field;
+        next[key] ??= issue.message;
+      }
+    }
+    if (confirm !== form.password) next.confirm = 'Mật khẩu xác nhận chưa khớp.';
+    setErrors(next);
+    if (!parsed.success || next.confirm) return;
+
+    setSubmitting(true);
+    try {
+      await api<RegisterResponse>('/auth/register', {
+        method: 'POST',
+        body: JSON.stringify(parsed.data),
+      });
+      // AC01 → AUTH-03. Đăng nhập bằng Firebase SDK làm ở US-AUTH-03 (cần ID token để gọi /auth/otp/*).
+      navigate('/auth/verify-email', { state: { email: parsed.data.email } as VerifyEmailState });
+    } catch (error) {
+      if (!(error instanceof ApiError)) throw error;
+      if (error.code === 'email-already-in-use') {
+        // AC02: báo tại trường email, giữ dữ liệu đã nhập
+        setErrors({ email: 'Email này đã có tài khoản.' });
+        setEmailTaken(true);
+      } else if (error.code === 'validation-failed' && error.details?.fields) {
+        setErrors(error.details.fields as Errors);
+      } else if (error.code === 'email-send-failed') {
+        // AC03: tài khoản đã tạo, AUTH-03 cho gửi lại mã
+        navigate('/auth/verify-email', {
+          state: { email: parsed.data.email, sendFailed: true } as VerifyEmailState,
+        });
+      } else {
+        setAlert(error.message);
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  const describedBy = (field: Field) => (errors[field] ? `r-${field}-err` : undefined);
+  const fieldError = (field: Field) =>
+    errors[field] ? (
+      <p id={`r-${field}-err`} className="text-error mt-1 text-sm">
+        {errors[field]}
+        {field === 'email' && emailTaken && (
+          <>
+            {' '}
+            <Link to="/auth/login" className="text-brand font-semibold underline">
+              Đăng nhập
+            </Link>
+          </>
+        )}
+      </p>
+    ) : null;
+
+  return (
+    <main className="mx-auto flex min-h-dvh max-w-[440px] flex-col justify-center p-6">
+      <Link to="/" className="text-brand text-sm font-semibold tracking-wide uppercase">
+        TrekMate
+      </Link>
+      <h1 className="mt-6 text-[28px] leading-tight font-bold">Tạo tài khoản</h1>
+
+      <div aria-live="polite">
+        {alert && (
+          <p role="alert" className="border-error text-error rounded-control mt-4 border p-3">
+            {alert}
+          </p>
+        )}
+      </div>
+
+      <form noValidate onSubmit={onSubmit} className="mt-6 flex flex-col gap-4">
+        <div>
+          <label htmlFor="r-displayName" className="font-medium">
+            Tên hiển thị
+          </label>
+          <input
+            id="r-displayName"
+            autoComplete="nickname"
+            className={inputClass}
+            value={form.displayName}
+            onChange={set('displayName')}
+            aria-invalid={!!errors.displayName}
+            aria-describedby={describedBy('displayName')}
+          />
+          {fieldError('displayName')}
+        </div>
+        <div>
+          <label htmlFor="r-email" className="font-medium">
+            Email
+          </label>
+          <input
+            id="r-email"
+            type="email"
+            autoComplete="email"
+            className={inputClass}
+            value={form.email}
+            onChange={set('email')}
+            aria-invalid={!!errors.email}
+            aria-describedby={describedBy('email')}
+          />
+          {fieldError('email')}
+        </div>
+        <div>
+          <label htmlFor="r-password" className="font-medium">
+            Mật khẩu
+          </label>
+          <input
+            id="r-password"
+            type="password"
+            autoComplete="new-password"
+            className={inputClass}
+            value={form.password}
+            onChange={set('password')}
+            aria-invalid={!!errors.password}
+            aria-describedby={describedBy('password') ?? 'r-password-hint'}
+          />
+          {fieldError('password') ?? (
+            <p id="r-password-hint" className="text-ink-muted mt-1 text-sm">
+              Ít nhất {PASSWORD_MIN} ký tự
+            </p>
+          )}
+        </div>
+        <div>
+          <label htmlFor="r-confirm" className="font-medium">
+            Xác nhận mật khẩu
+          </label>
+          <input
+            id="r-confirm"
+            type="password"
+            autoComplete="new-password"
+            className={inputClass}
+            value={form.confirm}
+            onChange={set('confirm')}
+            aria-invalid={!!errors.confirm}
+            aria-describedby={describedBy('confirm')}
+          />
+          {fieldError('confirm')}
+        </div>
+        <button
+          type="submit"
+          disabled={submitting}
+          className="bg-brand hover:bg-brand-hover rounded-control mt-2 min-h-11 w-full px-4 font-semibold text-white disabled:opacity-60"
+        >
+          {submitting ? 'Đang đăng ký…' : 'Đăng ký và nhận mã'}
+        </button>
+      </form>
+
+      <p className="text-ink-muted mt-6 text-sm">
+        Đã có tài khoản?{' '}
+        <Link to="/auth/login" className="text-brand font-semibold underline">
+          Đăng nhập
+        </Link>
+      </p>
+    </main>
+  );
+}
