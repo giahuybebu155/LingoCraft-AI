@@ -21,6 +21,7 @@ skill: 00-ai-harness/build-skill.md
 | File | Nội dung | Đầu ra đề cương |
 |---|---|---|
 | [dev-setup.md](./dev-setup.md) | Cài đặt môi trường, lệnh, biến môi trường, Emulator, deploy | T3: môi trường phát triển, cấu trúc repo |
+| [deploy-vercel.md](./deploy-vercel.md) | Deploy lên Vercel từng bước (Firebase, Gmail SMTP, 2 project, biến môi trường) và bảng test sau deploy | T3: bản build chạy được đầu tiên; T5: deploy MVP |
 | [test-cases.md](./test-cases.md) | Test case theo AC, test data, kết quả theo sprint, lỗi phát hiện | T4: test case + test data, kết quả unit/integration test |
 | `../apps/`, `../packages/` | Mã nguồn | T3: nền DB/API, bản chạy đầu tiên; T4: MVP lõi, nối FE–BE |
 | PR trên GitHub | Code review theo [build-review.md](../00-ai-harness/build-review.md) | T3: PR và code review |
