@@ -41,3 +41,23 @@ export type RegisterInput = z.input<typeof registerInputSchema>;
 export interface RegisterResponse {
   uid: string;
 }
+
+/** Input của endpoint #3 `POST /auth/otp/verify` (US-AUTH-03). */
+export const verifyOtpInputSchema = z.object({
+  code: z
+    .string({ error: 'Nhập mã xác minh.' })
+    .trim()
+    .regex(new RegExp(`^\\d{${OTP_LENGTH}}$`), `Mã gồm ${OTP_LENGTH} chữ số.`),
+});
+
+export type VerifyOtpInput = z.input<typeof verifyOtpInputSchema>;
+
+/** Output `200` của `POST /auth/otp/verify`. Client gọi `getIdToken(true)` để lấy claim mới. */
+export interface VerifyOtpResponse {
+  status: 'active';
+}
+
+/** Output `200` của `POST /auth/otp/resend`: đã gửi mã mới; nút Gửi lại khoá trong `retryAfterSec` giây. */
+export interface ResendOtpResponse {
+  retryAfterSec: number;
+}

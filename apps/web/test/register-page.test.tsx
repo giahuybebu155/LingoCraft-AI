@@ -2,6 +2,13 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 import { AppRoutes } from '../src/app/routes';
+import { signInWithPassword } from '../src/lib/session';
+
+vi.mock('../src/lib/session', () => ({
+  signInWithPassword: vi.fn(async () => {}),
+  currentEmail: vi.fn(async () => 'an.sv@example.test'),
+  refreshToken: vi.fn(async () => {}),
+}));
 
 /** AUTH-02 (US-AUTH-02): trạng thái form và xử lý mã lỗi theo api-spec.md §5. */
 function renderRegister() {
@@ -43,6 +50,8 @@ describe('AUTH-02 Đăng ký', () => {
     expect(screen.getByText('an.sv@example.test')).toBeInTheDocument();
     expect(screen.getByText(/Nhập mã 6 số đã gửi tới/)).toBeInTheDocument();
     expect(fetch).toHaveBeenCalledTimes(1);
+    // US-AUTH-03: đăng nhập ngay để AUTH-03 có ID token
+    expect(signInWithPassword).toHaveBeenCalledWith('an.sv@example.test', 'Matkhau2026');
     const [url, init] = fetch.mock.calls[0]!;
     expect(url).toBe('/api/v1/auth/register');
     expect(JSON.parse(String(init?.body))).toEqual({
@@ -73,6 +82,7 @@ describe('AUTH-02 Đăng ký', () => {
     submit();
 
     expect(await screen.findByRole('alert')).toHaveTextContent(/chưa gửi được mã/);
+    expect(screen.getByRole('button', { name: 'Gửi lại mã' })).toBeEnabled();
     expect(screen.queryByText(/đã gửi tới/)).not.toBeInTheDocument();
   });
 

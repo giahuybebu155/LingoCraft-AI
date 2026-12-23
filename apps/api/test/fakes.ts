@@ -46,7 +46,7 @@ export interface FakeAccount {
 }
 
 /** Bước của AccountStore / Mailer có thể cho lỗi để test nhánh lỗi. */
-export type FailStep = 'setClaims' | 'createProfile' | 'saveOtp' | 'sendOtp';
+export type FailStep = 'setClaims' | 'createProfile' | 'saveOtp' | 'sendOtp' | 'activate';
 
 export function fakeDeps() {
   const tripReads: string[] = [];
@@ -54,6 +54,7 @@ export function fakeDeps() {
   const otps = new Map<string, OtpRecord>();
   const sentMails: { to: string; displayName: string; code: string }[] = [];
   const fail = new Set<FailStep>();
+  const activated: string[] = [];
   let seq = 0;
   const check = (step: FailStep) => {
     if (fail.has(step)) throw new Error(`fake ${step} failed`);
@@ -64,6 +65,7 @@ export function fakeDeps() {
     otps,
     sentMails,
     fail,
+    activated,
     mailer: {
       async sendOtp(to: string, displayName: string, code: string) {
         check('sendOtp');
@@ -94,6 +96,27 @@ export function fakeDeps() {
       },
       async deleteOtp(uid: string) {
         otps.delete(uid);
+      },
+      async getOtp(uid: string) {
+        const r = otps.get(uid);
+        return r ? { ...r } : null;
+      },
+      async updateOtp<T>(
+        uid: string,
+        decide: (record: OtpRecord | null) => { result: T; next: OtpRecord | null | 'keep' },
+      ) {
+        const r = otps.get(uid);
+        const { result, next } = decide(r ? { ...r } : null);
+        if (next === null) otps.delete(uid);
+        else if (next !== 'keep') otps.set(uid, next);
+        return result;
+      },
+      async getDisplayName(uid: string) {
+        return accounts.get(uid)?.displayName ?? null;
+      },
+      async activate(uid: string) {
+        check('activate');
+        activated.push(uid);
       },
       async deleteAccount(uid: string) {
         accounts.delete(uid);

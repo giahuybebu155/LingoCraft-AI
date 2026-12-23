@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { registerInputSchema } from '../src/auth.js';
+import { registerInputSchema, verifyOtpInputSchema } from '../src/auth.js';
 
 const valid = { displayName: 'An', email: 'an.sv@example.test', password: 'matkhau26' };
 
@@ -30,5 +30,14 @@ describe('registerInputSchema (US-AUTH-02)', () => {
     const out = registerInputSchema.parse({ ...valid, role: 'admin', status: 'active' });
     expect(out).not.toHaveProperty('role');
     expect(out).not.toHaveProperty('status');
+  });
+});
+
+describe('verifyOtpInputSchema (US-AUTH-03)', () => {
+  it('TC-AUTH-03-01: chỉ nhận đúng 6 chữ số, giữ số 0 ở đầu', () => {
+    expect(verifyOtpInputSchema.parse({ code: ' 012345 ' })).toEqual({ code: '012345' });
+    for (const code of ['12345', '1234567', '12a456', '', '12 345']) {
+      expect(verifyOtpInputSchema.safeParse({ code }).success).toBe(false);
+    }
   });
 });

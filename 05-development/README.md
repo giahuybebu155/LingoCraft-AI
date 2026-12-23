@@ -36,8 +36,8 @@ Trạng thái: `Todo` → `In progress` → `In review` → `Done`. Người nh�
 | US-SETUP-01 Khởi tạo dự án, deploy | 3 | Tech Lead | Done (trừ deploy) | [#3](https://github.com/huukhanhh/LingoCraft-AI/pull/3) | AC01 phần deploy chờ Tech Lead tạo 2 project Vercel |
 | US-SETUP-02 Xác thực phiên, vai trò | 3 | Tech Lead | Done | [#4](https://github.com/huukhanhh/LingoCraft-AI/pull/4) | Middleware + bộ guard, 4 AC có test giả và test Emulator, test Security Rules |
 | US-SETUP-03 Log, giới hạn lượt, secret | 2 | | Todo | | Chờ REQ-OPEN-03 |
-| US-AUTH-02 Đăng ký | 3 | Thành viên 1 | In review | PR US-AUTH-02 | Dùng A-2; mật khẩu 8–128 ký tự [PROP]; ô nhập mã và Gửi lại mã làm ở US-AUTH-03 |
-| US-AUTH-03 Xác minh OTP | 5 | | Todo | | Chờ OPEN-02; SMTP Gmail (DEC-10) |
+| US-AUTH-02 Đăng ký | 3 | Thành viên 1 | Done | [#8](https://github.com/huukhanhh/LingoCraft-AI/pull/8) | Dùng A-2; mật khẩu 8–128 ký tự [PROP]; ô nhập mã và Gửi lại mã làm ở US-AUTH-03 |
+| US-AUTH-03 Xác minh OTP | 5 | Thành viên 1 | In review | PR US-AUTH-03 | Dùng A-2; SMTP thật chờ nhóm cấu hình (DEC-10), test dùng mailer giả; kèm khung USER-01 rỗng |
 | US-AUTH-01 Đăng nhập | 2 | | Todo | | |
 | US-AUTH-05 Trạng thái khoá / hết phiên | 2 | | Todo | | |
 | US-AUTH-07 Sở thích du lịch | 2 | | Todo | | Chờ REQ-OPEN-01 |

@@ -66,6 +66,18 @@ Loại: **U** unit · **I** integration API (phụ thuộc giả) · **E** integ
 | TC-AUTH-02-14…16 | A-2, ADR-04 | U | Mã 6 số, băm theo uid, so khớp; nội dung email; mailer dev in mã, môi trường khác báo lỗi | `apps/api/test/otp-mailer.test.ts` | ✅ |
 | TC-AUTH-02-17…19 | US-AUTH-02-AC01…04 | E | Firebase thật: Auth user, claim, `users`, `otpCodes`; email trùng → 409; SMTP lỗi → 502 | `apps/api/test/emulator/register.emulator.test.ts` | ✅ |
 | TC-AUTH-02-20…24 | US-AUTH-02-AC01…03, AUTH-02 | C | Màn AUTH-02: thành công → AUTH-03 (bấm lặp gọi 1 lần); email trùng báo tại trường; email lỗi không nói "đã gửi mã"; lỗi nhập không gọi API; mất mạng giữ dữ liệu | `apps/web/test/register-page.test.tsx` | ✅ |
+| TC-AUTH-03-01 | US-AUTH-03 | U | Schema mã: đúng 6 chữ số, giữ số 0 đầu | `packages/shared/test/auth.test.ts` | ✅ |
+| TC-AUTH-03-02 | US-AUTH-03-AC01 | I | Mã đúng, còn hạn → 200 active, kích hoạt, xoá mã | `apps/api/test/otp-flow.test.ts` | ✅ |
+| TC-AUTH-03-03 | US-AUTH-03-AC02 | I | Mã sai → 400 `otp-invalid`, `attemptsLeft` giảm dần, vẫn pending | `apps/api/test/otp-flow.test.ts` | ✅ |
+| TC-AUTH-03-04 | US-AUTH-03-AC03 | I | Mã quá 10 phút → 400 `otp-expired`, không trừ lượt | `apps/api/test/otp-flow.test.ts` | ✅ |
+| TC-AUTH-03-05, -06 | US-AUTH-03-AC04 | I | Sai 5 lần → lần 6 dù đúng mã vẫn 429 `otp-attempts-exceeded`; gửi mã mới thì đủ 5 lượt lại | `apps/api/test/otp-flow.test.ts` | ✅ |
+| TC-AUTH-03-07, -08 | US-AUTH-03-AC05 | I | Gửi lại trước 60 giây → 429 kèm `retryAfterSec`; sau 60 giây → mã mới, mã cũ hết dùng | `apps/api/test/otp-flow.test.ts` | ✅ |
+| TC-AUTH-03-09, -10 | US-AUTH-02-AC03 | I | Lần gửi trước lỗi → gửi lại được ngay; gửi lại mà SMTP lỗi → 502, không giữ mã | `apps/api/test/otp-flow.test.ts` | ✅ |
+| TC-AUTH-03-11…13 | api-spec #3–4 | I | Không token 401, bị khoá 403; đã active gọi lại không ghi gì; mã sai định dạng không trừ lượt | `apps/api/test/otp-flow.test.ts` | ✅ |
+| TC-AUTH-03-14, -15 | NFR-12, A-2 | I, U | Log không có mã; biên hạn 10 phút và chờ 60 giây | `apps/api/test/otp-flow.test.ts` | ✅ |
+| TC-AUTH-03-16…18 | US-AUTH-03-AC01, AC04, AC05 | E | Firebase thật: claim và `users.status` active, token mới; 8 lần đoán song song chỉ 5 lần được tính (transaction); gửi lại quá sớm 429 | `apps/api/test/emulator/otp.emulator.test.ts` | ✅ |
+| TC-AUTH-03-19…26 | US-AUTH-03-AC01…AC05, AUTH-03 | C | Màn AUTH-03: đúng mã → USER-01 rỗng; sai mã, hết hạn, quá 5 lần hiện đúng chữ; đếm ngược Gửi lại 60 giây; server báo quá sớm thì khoá theo `retryAfterSec`; chưa đăng nhập; mã thiếu số | `apps/web/test/verify-email-page.test.tsx` | ✅ |
+| TC-AUTH-03-27 | US-AUTH-02, US-AUTH-03 | Tay | Chạy đầu-cuối trên Chromium 390 px với Emulator: đăng ký → nhập sai (còn 4 lần) → nhập mã từ terminal → USER-01 "Bạn chưa có chuyến nào"; tải lại vẫn giữ phiên (23/12/2026, Claude Code thay Thành viên 1) | — | ✅ |
 | TC-RULES-01…06 | db-schema §5, DEC-09 | E | Rules: `users` chính chủ; `trips` và 7 collection con chỉ thành viên active; client không ghi; 5 collection chỉ API; collection con lạ bị chặn | `apps/api/test/emulator/rules.emulator.test.ts` | ✅ |
 | TC-API-VAL-01…03 | api-spec §2 `validate` | I | Sai → 400 `validation-failed` kèm `fields`; bỏ trường lạ (`organizerId`); kiểm quyền chạy trước validate | `apps/api/test/guards.test.ts` | ✅ |
 | TC-API-ERR-01 | api-spec §1, §5 | I | Route lạ → 404 `not-found`, đúng dạng lỗi | `apps/api/test/errors.test.ts` | ✅ |
@@ -85,6 +97,7 @@ Loại: **U** unit · **I** integration API (phụ thuộc giả) · **E** integ
 | 15/12/2026 | US-SETUP-02 | như trên + `npm run test:emulator` | Lint, typecheck, build xanh. Test: shared 3/3, api 33/33, web 6/6 (42/42); Emulator 11/11 |
 | 23/12/2026 | Sửa lỗi sau rà soát (`fix/firebase-outage-windows`) | như trên | Lint, typecheck, build xanh. Test: shared 3/3, api 36/36, web 6/6 (45/45); Emulator 11/11 |
 | 23/12/2026 | US-AUTH-02 | như trên + `npm run test:emulator` | Lint, typecheck, build xanh. Test: shared 6/6, api 51/51, web 11/11 (68/68); Emulator 14/14 |
+| 23/12/2026 | US-AUTH-03 | như trên + `npm run test:emulator` | Lint, typecheck, build xanh. Test: shared 7/7, api 65/65, web 19/19 (91/91); Emulator 17/17 |
 
 Cuối Sprint 1 và Sprint 2 thêm một dòng tổng: số TC, pass/fail, số AC của sprint đã có TC.
 

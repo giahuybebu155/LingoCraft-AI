@@ -1,5 +1,10 @@
 import { createHash, randomInt, timingSafeEqual } from 'node:crypto';
-import { OTP_LENGTH, OTP_MAX_ATTEMPTS, OTP_TTL_MINUTES } from '@trekmate/shared';
+import {
+  OTP_LENGTH,
+  OTP_MAX_ATTEMPTS,
+  OTP_RESEND_SECONDS,
+  OTP_TTL_MINUTES,
+} from '@trekmate/shared';
 
 /** Document `otpCodes/{uid}` (db-schema.md §3). Không bao giờ lưu mã gốc. */
 export interface OtpRecord {
@@ -38,4 +43,40 @@ export function newOtpRecord(uid: string, code: string, now: Date): OtpRecord {
     attemptsLeft: OTP_MAX_ATTEMPTS,
     lastSentAt: now,
   };
+}
+
+/** Kết quả một lần nhập mã (endpoint #3, US-AUTH-03-AC01…AC04). */
+export type OtpAttemptResult =
+  | { kind: 'ok' }
+  | { kind: 'invalid'; attemptsLeft: number }
+  | { kind: 'expired' }
+  | { kind: 'exceeded' };
+
+/**
+ * Hàm thuần: tính kết quả và document mới, để AccountStore chạy trong transaction (chống đoán song song).
+ * `next = null` → xoá document; `'keep'` → không ghi.
+ * Sai lần thứ 5 → giữ document với `attemptsLeft = 0` thay vì xoá ngay, để lần thứ 6 báo đúng
+ * "đã sai 5 lần" (AC04) chứ không lẫn với "mã hết hạn" [PROP, api-spec §4 #3].
+ */
+export function evaluateOtpAttempt(
+  record: OtpRecord | null,
+  uid: string,
+  code: string,
+  now: Date,
+): { result: OtpAttemptResult; next: OtpRecord | null | 'keep' } {
+  if (!record) return { result: { kind: 'expired' }, next: 'keep' };
+  if (record.attemptsLeft <= 0) return { result: { kind: 'exceeded' }, next: 'keep' };
+  if (now.getTime() >= record.expiresAt.getTime()) {
+    return { result: { kind: 'expired' }, next: 'keep' };
+  }
+  if (otpMatches(uid, code, record.codeHash)) return { result: { kind: 'ok' }, next: null };
+  const attemptsLeft = record.attemptsLeft - 1;
+  return { result: { kind: 'invalid', attemptsLeft }, next: { ...record, attemptsLeft } };
+}
+
+/** Số giây còn phải chờ trước khi được gửi lại (A-2: 60 giây). 0 = gửi được. */
+export function resendWaitSeconds(record: OtpRecord | null, now: Date): number {
+  if (!record) return 0;
+  const elapsed = (now.getTime() - record.lastSentAt.getTime()) / 1000;
+  return Math.max(0, Math.ceil(OTP_RESEND_SECONDS - elapsed));
 }

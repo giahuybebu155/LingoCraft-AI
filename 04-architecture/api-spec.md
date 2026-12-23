@@ -96,13 +96,16 @@ flowchart LR
 
 ### 3. `POST /auth/otp/verify`
 - **Input:** `{ code: string }` (6 chữ số).
-- **Các bước:** đọc `otpCodes/{uid}` → hết hạn → `otp-expired`; sai → giảm `attemptsLeft`, về 0 thì xoá mã → `otp-invalid` kèm `attemptsLeft`; đúng → claim `status: 'active'`, `users.status = 'active'`, xoá `otpCodes/{uid}`.
+- **Các bước (một transaction trên `otpCodes/{uid}`):** không có mã hoặc hết hạn → `otp-expired`; `attemptsLeft = 0` → `otp-attempts-exceeded`; sai → giảm `attemptsLeft` → `otp-invalid` kèm `attemptsLeft`; đúng → xoá `otpCodes/{uid}`, claim `status: 'active'`, `users.status = 'active'`. Lần sai thứ 5 giữ document với `attemptsLeft = 0` thay vì xoá, để lần 6 báo đúng `otp-attempts-exceeded` (US-AUTH-03-AC04) `[PROP]`. Tài khoản đã active gọi lại → 200, không ghi.
 - **Output:** `200 { status: 'active' }`. Client gọi `getIdToken(true)` để lấy claim mới.
 - **Lỗi:** `otp-invalid` 400 · `otp-expired` 400 · `otp-attempts-exceeded` 429.
 - **AC phủ:** US-AUTH-03-AC01…AC04.
 
 ### 4. `POST /auth/otp/resend`
-- **Lỗi:** `otp-resend-too-soon` 429 kèm `retryAfterSec` (US-AUTH-03-AC05).
+- **Input:** không có. **Quyền:** Pending (bộ `pendingOrActive`).
+- **Các bước:** còn trong 60 giây kể từ `lastSentAt` → `otp-resend-too-soon`; ngược lại sinh mã mới thay mã cũ (5 lượt, hạn 10 phút tính lại) → gửi email; email lỗi → xoá mã, `email-send-failed` 502.
+- **Output:** `200 { retryAfterSec: 60 }`. Tài khoản đã active → `200 { retryAfterSec: 0 }`, không gửi.
+- **Lỗi:** `otp-resend-too-soon` 429 kèm `retryAfterSec` (US-AUTH-03-AC05) · `email-send-failed` 502.
 
 ### 12. `POST /trips/:tripId/ai-plans`
 - **Input:** `AiPlanInput` trừ các trường lấy từ chuyến ([ai-contract.md](./ai-contract.md) §3.1). Header `Idempotency-Key`.
