@@ -41,7 +41,9 @@ export function VerifyEmailPage() {
       : null,
   );
   // AC05: vừa gửi mã (đến từ đăng ký) → khoá Gửi lại 60 giây; server vẫn kiểm (otp-resend-too-soon)
-  const [cooldown, setCooldown] = useState(state && !state.sendFailed ? OTP_RESEND_SECONDS : 0);
+  const [cooldown, setCooldown] = useState(
+    state && !state.sendFailed && !state.resendReady ? OTP_RESEND_SECONDS : 0,
+  );
   const [busy, setBusy] = useState<'verify' | 'resend' | null>(null);
 
   useEffect(() => {

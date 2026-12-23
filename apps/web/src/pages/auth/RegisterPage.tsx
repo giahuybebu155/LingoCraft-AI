@@ -22,6 +22,8 @@ export interface VerifyEmailState {
   email: string;
   /** US-AUTH-02-AC03: email chưa gửi được, AUTH-03 không được nói "đã gửi mã". */
   sendFailed?: boolean;
+  /** Đến từ AUTH-01 (US-AUTH-01-AC03): mã có thể đã gửi lâu, nên không khoá nút Gửi lại. */
+  resendReady?: boolean;
 }
 
 const inputClass =

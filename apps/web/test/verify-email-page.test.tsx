@@ -37,7 +37,19 @@ afterEach(() => {
 
 describe('AUTH-03 Xác minh email', () => {
   it('TC-AUTH-03-19 (AC01): mã đúng → làm mới token, vào USER-01 thấy "Bạn chưa có chuyến nào"', async () => {
-    const fetch = mockApi([200, { status: 'active' }]);
+    const fetch = mockApi(
+      [200, { status: 'active' }],
+      [
+        200,
+        {
+          uid: 'u1',
+          email: 'an.sv@example.test',
+          displayName: 'An',
+          status: 'active',
+          role: 'user',
+        },
+      ],
+    );
     renderVerify();
     typeCode('48-2190'); // ký tự lạ bị lọc
     clickVerify();
