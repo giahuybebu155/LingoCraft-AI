@@ -107,6 +107,11 @@ flowchart LR
 - **Output:** `200 { retryAfterSec: 60 }`. Tài khoản đã active → `200 { retryAfterSec: 0 }`, không gửi.
 - **Lỗi:** `otp-resend-too-soon` 429 kèm `retryAfterSec` (US-AUTH-03-AC05) · `email-send-failed` 502.
 
+### 5. `GET /me`
+- **Quyền:** Pending, User (bộ `pendingOrActive`); locked hoặc user bị disable → 403 `account-locked`.
+- **Output:** `200 { uid, email, displayName, status, role }`. `status`, `role` lấy từ custom claim trên token, `displayName` từ `users/{uid}` (null khi chưa có).
+- **FE dùng:** sau đăng nhập và khi vào `/app/*`: `pending` → AUTH-03, `account-locked` → AUTH-05 (US-AUTH-01-AC03, AC04).
+
 ### 12. `POST /trips/:tripId/ai-plans`
 - **Input:** `AiPlanInput` trừ các trường lấy từ chuyến ([ai-contract.md](./ai-contract.md) §3.1). Header `Idempotency-Key`.
 - **Các bước và lỗi:** theo [ai-contract.md](./ai-contract.md) §6–§7.
