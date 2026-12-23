@@ -22,5 +22,5 @@ export interface RouteContext {
  */
 export function registerRoutes(api: Router, ctx: RouteContext): void {
   api.use(healthRouter(ctx.env));
-  api.use(authRouter(ctx.deps, ctx.logger)); // #2 công khai; #3–4 dùng ctx.guards.pendingOrActive
+  api.use(authRouter(ctx.deps, ctx.logger, ctx.guards)); // #2 công khai; #3–4 pendingOrActive
 }

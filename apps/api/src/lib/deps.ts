@@ -64,6 +64,19 @@ export interface AccountStore {
   createProfile(uid: string, profile: { email: string; displayName: string }): Promise<void>;
   saveOtp(uid: string, otp: OtpRecord): Promise<void>;
   deleteOtp(uid: string): Promise<void>;
+  getOtp(uid: string): Promise<OtpRecord | null>;
+  /**
+   * Đọc `otpCodes/{uid}`, chạy `decide`, ghi kết quả trong MỘT transaction, để hai request đoán mã
+   * cùng lúc không qua được giới hạn 5 lần (A-2). `next`: null = xoá, 'keep' = không ghi.
+   */
+  updateOtp<T>(
+    uid: string,
+    decide: (record: OtpRecord | null) => { result: T; next: OtpRecord | null | 'keep' },
+  ): Promise<T>;
+  /** Tên hiển thị trong `users/{uid}`, dùng cho nội dung email. */
+  getDisplayName(uid: string): Promise<string | null>;
+  /** Claim `status: active` + `users.status = active` (api-spec §4 #3). */
+  activate(uid: string): Promise<void>;
   /** Dọn tài khoản dở dang khi một bước sau createAuthUser lỗi. */
   deleteAccount(uid: string): Promise<void>;
 }
@@ -74,6 +87,29 @@ export interface AppDeps {
   trips: TripReader;
   accounts: AccountStore;
   mailer: Mailer;
+}
+
+function otpToDoc(otp: OtpRecord) {
+  return {
+    codeHash: otp.codeHash,
+    expiresAt: Timestamp.fromDate(otp.expiresAt),
+    attemptsLeft: otp.attemptsLeft,
+    lastSentAt: Timestamp.fromDate(otp.lastSentAt),
+  };
+}
+
+function otpFromDoc(data: Record<string, unknown> | undefined): OtpRecord | null {
+  if (!data) return null;
+  const { codeHash, expiresAt, attemptsLeft, lastSentAt } = data;
+  if (
+    typeof codeHash !== 'string' ||
+    !(expiresAt instanceof Timestamp) ||
+    !(lastSentAt instanceof Timestamp) ||
+    typeof attemptsLeft !== 'number'
+  ) {
+    return null;
+  }
+  return { codeHash, attemptsLeft, expiresAt: expiresAt.toDate(), lastSentAt: lastSentAt.toDate() };
 }
 
 const STATUSES: readonly string[] = ['pending', 'active', 'locked'];
@@ -147,14 +183,30 @@ export function createFirebaseDeps(env: Env): AppDeps {
         });
       },
       async saveOtp(uid, otp) {
-        await otpCodes()
+        await otpCodes().doc(uid).set(otpToDoc(otp));
+      },
+      async getOtp(uid) {
+        return otpFromDoc((await otpCodes().doc(uid).get()).data());
+      },
+      async updateOtp(uid, decide) {
+        const ref = otpCodes().doc(uid);
+        return firestore(env).runTransaction(async (tx) => {
+          const { result, next } = decide(otpFromDoc((await tx.get(ref)).data()));
+          if (next === null) tx.delete(ref);
+          else if (next !== 'keep') tx.set(ref, otpToDoc(next));
+          return result;
+        });
+      },
+      async getDisplayName(uid) {
+        const name: unknown = (await users().doc(uid).get()).get('displayName');
+        return typeof name === 'string' ? name : null;
+      },
+      async activate(uid) {
+        // Claim trước: claim là nguồn sự thật khi kiểm quyền; document chỉ để hiển thị (db-schema §3)
+        await firebaseAuth(env).setCustomUserClaims(uid, { status: 'active', role: 'user' });
+        await users()
           .doc(uid)
-          .set({
-            codeHash: otp.codeHash,
-            expiresAt: Timestamp.fromDate(otp.expiresAt),
-            attemptsLeft: otp.attemptsLeft,
-            lastSentAt: Timestamp.fromDate(otp.lastSentAt),
-          });
+          .set({ status: 'active', updatedAt: FieldValue.serverTimestamp() }, { merge: true });
       },
       async deleteOtp(uid) {
         await otpCodes().doc(uid).delete();
