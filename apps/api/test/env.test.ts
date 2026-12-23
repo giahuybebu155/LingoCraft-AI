@@ -62,12 +62,49 @@ describe('US-SETUP-02 — biến Firebase', () => {
     }
   });
 
+  // Từ US-AUTH-02 production cần thêm SMTP_* (xem describe bên dưới)
   it('TC-SETUP-02-20: production có service account JSON → hợp lệ', () => {
     const env = loadEnv({
       ...base,
+      ...SMTP,
       NODE_ENV: 'production',
       FIREBASE_SERVICE_ACCOUNT: '{"project_id":"p"}',
     });
     expect(env.FIREBASE_SERVICE_ACCOUNT).toBeDefined();
+  });
+});
+
+const SMTP = {
+  SMTP_HOST: 'smtp.gmail.com',
+  SMTP_USER: 'nhom@example.test',
+  SMTP_PASS: 'app-password-SECRET',
+  MAIL_FROM: 'TrekMate <nhom@example.test>',
+};
+
+describe('US-AUTH-02 — biến SMTP', () => {
+  const prod = {
+    WEB_ORIGIN: 'https://trekmate.vercel.app',
+    NODE_ENV: 'production',
+    FIREBASE_SERVICE_ACCOUNT: '{"project_id":"p"}',
+  };
+
+  it('TC-AUTH-02-12: production thiếu SMTP_* → báo đủ tên biến thiếu, không in giá trị', () => {
+    try {
+      loadEnv({ ...prod, SMTP_HOST: 'smtp.gmail.com', SMTP_PASS: SMTP.SMTP_PASS });
+      expect.unreachable();
+    } catch (error) {
+      expect((error as EnvError).variables).toEqual(['SMTP_USER', 'MAIL_FROM']);
+      expect((error as Error).message).not.toContain(SMTP.SMTP_PASS);
+    }
+  });
+
+  it('TC-AUTH-02-13: máy mình (development) không cần SMTP; cổng mặc định 465', () => {
+    const env = loadEnv({
+      WEB_ORIGIN: 'http://localhost:5173',
+      FIREBASE_AUTH_EMULATOR_HOST: '127.0.0.1:9099',
+    });
+    expect(env.SMTP_HOST).toBeUndefined();
+    expect(env.SMTP_PORT).toBe(465);
+    expect(loadEnv({ ...prod, ...SMTP }).MAIL_FROM).toBe(SMTP.MAIL_FROM);
   });
 });

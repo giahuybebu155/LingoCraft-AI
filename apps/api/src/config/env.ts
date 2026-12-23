@@ -18,6 +18,13 @@ const envSchema = z
     FIREBASE_SERVICE_ACCOUNT: z.string().min(1).optional(),
     FIREBASE_AUTH_EMULATOR_HOST: z.string().min(1).optional(),
     FIRESTORE_EMULATOR_HOST: z.string().min(1).optional(),
+    // US-AUTH-02: gửi OTP qua SMTP (ADR-04, DEC-10). Production bắt buộc đủ 4 biến; máy mình bỏ trống
+    // thì mã OTP in ra terminal (services/mail/mailer.ts).
+    SMTP_HOST: z.string().min(1).optional(),
+    SMTP_PORT: z.coerce.number().int().positive().default(465),
+    SMTP_USER: z.string().min(1).optional(),
+    SMTP_PASS: z.string().min(1).optional(),
+    MAIL_FROM: z.string().min(1).optional(),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV === 'test') return; // test tự truyền bản giả qua createApp({ deps })
@@ -27,6 +34,11 @@ const envSchema = z
     if (env.NODE_ENV === 'production' && env.FIREBASE_AUTH_EMULATOR_HOST) {
       // Không bao giờ để production tin token của Emulator.
       ctx.addIssue({ code: 'custom', path: ['FIREBASE_AUTH_EMULATOR_HOST'], message: 'forbidden' });
+    }
+    if (env.NODE_ENV === 'production') {
+      for (const name of ['SMTP_HOST', 'SMTP_USER', 'SMTP_PASS', 'MAIL_FROM'] as const) {
+        if (!env[name]) ctx.addIssue({ code: 'custom', path: [name], message: 'required' });
+      }
     }
     if (env.FIREBASE_SERVICE_ACCOUNT && !isJsonObject(env.FIREBASE_SERVICE_ACCOUNT)) {
       ctx.addIssue({ code: 'custom', path: ['FIREBASE_SERVICE_ACCOUNT'], message: 'invalid' });

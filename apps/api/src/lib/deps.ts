@@ -1,5 +1,8 @@
 import type { AccountRole, AccountStatus } from '@trekmate/shared';
+import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import type { Env } from '../config/env.js';
+import { createMailer, type Mailer } from '../services/mail/mailer.js';
+import type { OtpRecord } from '../services/otp/otp.js';
 import { firebaseAuth, firestore } from './firebase-admin.js';
 
 /** Người gọi đã xác thực, lấy từ ID token (custom claim là nguồn sự thật — db-schema.md §3 users). */
@@ -38,10 +41,39 @@ export interface TripReader {
   getAccessInfo(tripId: string): Promise<TripAccessInfo | null>;
 }
 
+/** Email đã có tài khoản Firebase Auth (US-AUTH-02-AC02). */
+export class EmailInUse extends Error {
+  constructor() {
+    super('email-in-use');
+    this.name = 'EmailInUse';
+  }
+}
+
+export interface NewAccount {
+  email: string;
+  password: string;
+  displayName: string;
+}
+
+/** Thao tác ghi tài khoản của luồng đăng ký / OTP. Mỗi hàm một bước để service lo thứ tự và dọn dẹp. */
+export interface AccountStore {
+  /** Tạo user Firebase Auth. Ném EmailInUse khi email đã có. */
+  createAuthUser(input: NewAccount): Promise<string>;
+  setClaims(uid: string, claims: { status: AccountStatus; role: AccountRole }): Promise<void>;
+  /** Ghi `users/{uid}` lần đầu (db-schema.md §3). */
+  createProfile(uid: string, profile: { email: string; displayName: string }): Promise<void>;
+  saveOtp(uid: string, otp: OtpRecord): Promise<void>;
+  deleteOtp(uid: string): Promise<void>;
+  /** Dọn tài khoản dở dang khi một bước sau createAuthUser lỗi. */
+  deleteAccount(uid: string): Promise<void>;
+}
+
 /** Phụ thuộc bên ngoài của app. Test truyền bản giả; production dùng Firebase. */
 export interface AppDeps {
   verifier: TokenVerifier;
   trips: TripReader;
+  accounts: AccountStore;
+  mailer: Mailer;
 }
 
 const STATUSES: readonly string[] = ['pending', 'active', 'locked'];
@@ -82,7 +114,59 @@ export function toAuthUser(claims: Record<string, unknown> & { uid: string }): A
 }
 
 export function createFirebaseDeps(env: Env): AppDeps {
+  const users = () => firestore(env).collection('users');
+  const otpCodes = () => firestore(env).collection('otpCodes');
   return {
+    mailer: createMailer(env),
+    accounts: {
+      async createAuthUser({ email, password, displayName }) {
+        try {
+          const user = await firebaseAuth(env).createUser({ email, password, displayName });
+          return user.uid;
+        } catch (error) {
+          if ((error as { code?: unknown } | null)?.code === 'auth/email-already-exists') {
+            throw new EmailInUse();
+          }
+          throw error;
+        }
+      },
+      async setClaims(uid, claims) {
+        await firebaseAuth(env).setCustomUserClaims(uid, claims);
+      },
+      async createProfile(uid, { email, displayName }) {
+        // create() thay vì set(): không ghi đè nếu document đã tồn tại vì lý do nào đó
+        await users().doc(uid).create({
+          uid,
+          email,
+          displayName,
+          interests: [],
+          status: 'pending',
+          role: 'user',
+          createdAt: FieldValue.serverTimestamp(),
+          updatedAt: FieldValue.serverTimestamp(),
+        });
+      },
+      async saveOtp(uid, otp) {
+        await otpCodes()
+          .doc(uid)
+          .set({
+            codeHash: otp.codeHash,
+            expiresAt: Timestamp.fromDate(otp.expiresAt),
+            attemptsLeft: otp.attemptsLeft,
+            lastSentAt: Timestamp.fromDate(otp.lastSentAt),
+          });
+      },
+      async deleteOtp(uid) {
+        await otpCodes().doc(uid).delete();
+      },
+      async deleteAccount(uid) {
+        await Promise.allSettled([
+          firebaseAuth(env).deleteUser(uid),
+          users().doc(uid).delete(),
+          otpCodes().doc(uid).delete(),
+        ]);
+      },
+    },
     verifier: {
       async verify(idToken) {
         try {
