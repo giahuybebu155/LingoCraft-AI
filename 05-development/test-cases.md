@@ -48,6 +48,8 @@ Loại: **U** unit · **I** integration API (phụ thuộc giả) · **E** integ
 | TC-SETUP-02-12, -13 | US-SETUP-02-AC04 | I | Thành viên đọc được, chỉ Organizer sửa; Admin không phải thành viên cũng bị chặn | `apps/api/test/guards.test.ts` | ✅ |
 | TC-SETUP-02-14…16 | BR-12 | U | Claim thiếu hoặc lạ không nâng quyền | `apps/api/test/deps.test.ts` | ✅ |
 | TC-SETUP-02-17…20 | US-SETUP-01-AC03 | U | Biến Firebase: thiếu, production bật Emulator, service account không phải JSON | `apps/api/test/env.test.ts` | ✅ |
+| TC-SETUP-02-26, -27 | api-spec §2 `auth` | U | Mã `auth/*` ra đúng lý do; lỗi mạng, lỗi nội bộ Firebase không bị coi là lỗi token | `apps/api/test/deps.test.ts` | ✅ |
+| TC-SETUP-02-28 | api-spec §5 `internal` | I | Firebase gián đoạn → 500 `internal`, không 401 (FE không đăng xuất nhầm người dùng) | `apps/api/test/guards.test.ts` | ✅ |
 | TC-SETUP-02-21 | US-SETUP-02-AC01 | E | Token thật của Emulator → 200; không token → 401 | `apps/api/test/emulator/auth.emulator.test.ts` | ✅ |
 | TC-SETUP-02-22 | US-SETUP-02-AC02 | E | Khoá đúng thứ tự api-spec #31 (disable → claim → revoke), token cũ → 403 `account-locked` (không phải `session-expired`) | `apps/api/test/emulator/auth.emulator.test.ts` | ✅ |
 | TC-SETUP-02-23 | api-spec §2 `auth` | E | Chỉ thu hồi phiên → 401 `session-expired` | `apps/api/test/emulator/auth.emulator.test.ts` | ✅ |
@@ -70,6 +72,7 @@ Loại: **U** unit · **I** integration API (phụ thuộc giả) · **E** integ
 |---|---|---|---|
 | 15/12/2026 | Khung GĐ4 (US-SETUP-01), PR #3 | `npm run lint && npm run typecheck && npm test && npm run build` | Lint, typecheck, build xanh. Test: shared 3/3, api 10/10, web 6/6 (19/19 pass) |
 | 15/12/2026 | US-SETUP-02 | như trên + `npm run test:emulator` | Lint, typecheck, build xanh. Test: shared 3/3, api 33/33, web 6/6 (42/42); Emulator 11/11 |
+| 23/12/2026 | Sửa lỗi sau rà soát (`fix/firebase-outage-windows`) | như trên | Lint, typecheck, build xanh. Test: shared 3/3, api 36/36, web 6/6 (45/45); Emulator 11/11 |
 
 Cuối Sprint 1 và Sprint 2 thêm một dòng tổng: số TC, pass/fail, số AC của sprint đã có TC.
 
