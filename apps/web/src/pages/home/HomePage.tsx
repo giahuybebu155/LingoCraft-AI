@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { HealthResponse } from '@trekmate/shared';
+import { Link } from 'react-router';
 import { api } from '../../lib/api-client';
 
 type ApiState = { kind: 'loading' } | { kind: 'ok'; version: string } | { kind: 'error' };
@@ -40,6 +41,13 @@ export function HomePage() {
             <span className="text-error font-semibold">Không kết nối được API</span>
           )}
         </p>
+        {/* PUB-01-AC01: người chưa đăng nhập đi tới đăng ký */}
+        <Link
+          to="/auth/register"
+          className="bg-brand hover:bg-brand-hover rounded-control mt-6 inline-flex min-h-11 items-center px-4 font-semibold text-white"
+        >
+          Bắt đầu
+        </Link>
       </div>
     </main>
   );

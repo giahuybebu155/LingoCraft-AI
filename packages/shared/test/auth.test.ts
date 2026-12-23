@@ -1,0 +1,34 @@
+import { describe, expect, it } from 'vitest';
+import { registerInputSchema } from '../src/auth.js';
+
+const valid = { displayName: 'An', email: 'an.sv@example.test', password: 'matkhau26' };
+
+describe('registerInputSchema (US-AUTH-02)', () => {
+  it('TC-AUTH-02-01 (AC01): input hợp lệ → chuẩn hoá email về chữ thường, bỏ khoảng trắng', () => {
+    const out = registerInputSchema.parse({
+      displayName: '  An  ',
+      email: ' An.SV@Example.TEST ',
+      password: 'matkhau26',
+    });
+    expect(out).toEqual({ displayName: 'An', email: 'an.sv@example.test', password: 'matkhau26' });
+  });
+
+  it('TC-AUTH-02-02: biên tên hiển thị 2–50 ký tự, mật khẩu ≥ 8 ký tự', () => {
+    expect(registerInputSchema.safeParse({ ...valid, displayName: 'A' }).success).toBe(false);
+    expect(registerInputSchema.safeParse({ ...valid, displayName: 'A'.repeat(50) }).success).toBe(
+      true,
+    );
+    expect(registerInputSchema.safeParse({ ...valid, displayName: 'A'.repeat(51) }).success).toBe(
+      false,
+    );
+    expect(registerInputSchema.safeParse({ ...valid, password: '1234567' }).success).toBe(false);
+    expect(registerInputSchema.safeParse({ ...valid, password: '12345678' }).success).toBe(true);
+    expect(registerInputSchema.safeParse({ ...valid, email: 'an.sv' }).success).toBe(false);
+  });
+
+  it('TC-AUTH-02-03 (AC04): trường `role` client gửi bị bỏ khỏi dữ liệu đã kiểm', () => {
+    const out = registerInputSchema.parse({ ...valid, role: 'admin', status: 'active' });
+    expect(out).not.toHaveProperty('role');
+    expect(out).not.toHaveProperty('status');
+  });
+});

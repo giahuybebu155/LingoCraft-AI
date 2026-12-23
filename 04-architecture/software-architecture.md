@@ -194,7 +194,7 @@ flowchart LR
 | `FIREBASE_PROJECT_ID`, `FIREBASE_AUTH_EMULATOR_HOST`, `FIRESTORE_EMULATOR_HOST` | api | Chạy với Emulator ở máy và CI; production cấm biến Emulator (US-SETUP-02) |
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | api | ai-contract §2 |
 | `PLACES_API_KEY` | api | Xác minh địa điểm |
-| `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | api | OTP, thông báo khoá |
+| `SMTP_HOST`, `SMTP_PORT` (mặc định 465), `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | api | OTP, thông báo khoá. Production bắt buộc (trừ `SMTP_PORT`); máy mình bỏ trống thì mã OTP in ra terminal |
 | `WEB_ORIGIN` | api | CORS |
 | `AI_DAILY_LIMIT` | api | Mặc định 5 (A-14) |
 

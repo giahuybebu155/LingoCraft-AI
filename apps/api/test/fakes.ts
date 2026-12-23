@@ -1,4 +1,12 @@
-import { AuthFailure, type AppDeps, type AuthUser, type TripAccessInfo } from '../src/lib/deps.js';
+import type { AccountRole, AccountStatus } from '@trekmate/shared';
+import {
+  AuthFailure,
+  EmailInUse,
+  type AppDeps,
+  type AuthUser,
+  type TripAccessInfo,
+} from '../src/lib/deps.js';
+import type { OtpRecord } from '../src/services/otp/otp.js';
 
 /** Người dùng mẫu theo token giả. Email dạng @example.test (build-test.md §3). */
 export const USERS = {
@@ -26,10 +34,72 @@ export const TRIPS: Record<string, TripAccessInfo & { name: string }> = {
   },
 };
 
-export function fakeDeps(): AppDeps & { tripReads: string[] } {
+/** Email đã có sẵn tài khoản trong bản giả (US-AUTH-02-AC02). */
+export const EXISTING_EMAIL = 'da.co@example.test';
+
+export interface FakeAccount {
+  email: string;
+  password: string;
+  displayName: string;
+  claims?: { status: AccountStatus; role: AccountRole };
+  profile?: { email: string; displayName: string };
+}
+
+/** Bước của AccountStore / Mailer có thể cho lỗi để test nhánh lỗi. */
+export type FailStep = 'setClaims' | 'createProfile' | 'saveOtp' | 'sendOtp';
+
+export function fakeDeps() {
   const tripReads: string[] = [];
-  return {
+  const accounts = new Map<string, FakeAccount>();
+  const otps = new Map<string, OtpRecord>();
+  const sentMails: { to: string; displayName: string; code: string }[] = [];
+  const fail = new Set<FailStep>();
+  let seq = 0;
+  const check = (step: FailStep) => {
+    if (fail.has(step)) throw new Error(`fake ${step} failed`);
+  };
+  const deps = {
     tripReads,
+    accountsById: accounts,
+    otps,
+    sentMails,
+    fail,
+    mailer: {
+      async sendOtp(to: string, displayName: string, code: string) {
+        check('sendOtp');
+        sentMails.push({ to, displayName, code });
+      },
+    },
+    accounts: {
+      async createAuthUser(input: { email: string; password: string; displayName: string }) {
+        const taken =
+          input.email === EXISTING_EMAIL ||
+          [...accounts.values()].some((a) => a.email === input.email);
+        if (taken) throw new EmailInUse();
+        const uid = `u-new-${++seq}`;
+        accounts.set(uid, { ...input });
+        return uid;
+      },
+      async setClaims(uid: string, claims: { status: AccountStatus; role: AccountRole }) {
+        check('setClaims');
+        accounts.get(uid)!.claims = claims;
+      },
+      async createProfile(uid: string, profile: { email: string; displayName: string }) {
+        check('createProfile');
+        accounts.get(uid)!.profile = profile;
+      },
+      async saveOtp(uid: string, otp: OtpRecord) {
+        check('saveOtp');
+        otps.set(uid, otp);
+      },
+      async deleteOtp(uid: string) {
+        otps.delete(uid);
+      },
+      async deleteAccount(uid: string) {
+        accounts.delete(uid);
+        otps.delete(uid);
+      },
+    },
     verifier: {
       async verify(idToken) {
         const name = idToken.replace(/^tok-/, '');
@@ -49,5 +119,8 @@ export function fakeDeps(): AppDeps & { tripReads: string[] } {
         return trip ? { ...trip } : null;
       },
     },
-  };
+  } satisfies AppDeps & Record<string, unknown>;
+  return deps;
 }
+
+export type FakeDeps = ReturnType<typeof fakeDeps>;

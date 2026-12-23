@@ -1,11 +1,16 @@
 import type { Router } from 'express';
 import type { Env } from '../config/env.js';
+import type { AppDeps } from '../lib/deps.js';
+import type { Logger } from '../lib/logger.js';
 import type { Guards } from '../middleware/guards.js';
+import { authRouter } from './auth.js';
 import { healthRouter } from './health.js';
 
 export interface RouteContext {
   env: Env;
   guards: Guards;
+  deps: AppDeps;
+  logger: Logger;
 }
 
 /**
@@ -17,4 +22,5 @@ export interface RouteContext {
  */
 export function registerRoutes(api: Router, ctx: RouteContext): void {
   api.use(healthRouter(ctx.env));
+  api.use(authRouter(ctx.deps, ctx.logger)); // #2 công khai; #3–4 dùng ctx.guards.pendingOrActive
 }

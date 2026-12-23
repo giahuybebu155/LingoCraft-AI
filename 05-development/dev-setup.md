@@ -64,6 +64,8 @@ npm run dev:api                      # terminal 2: .env mẫu đã trỏ sẵn E
 
 API gọi Firebase khi có request cần đăng nhập; `/health` chạy được cả khi chưa bật Emulator.
 
+Từ US-AUTH-02: chưa đặt `SMTP_*` trong `apps/api/.env` thì API không gửi email thật mà in mã OTP ra terminal 2, dạng `[dev-mailer] Mã OTP cho an.sv@example.test: 430910`. Muốn thử gửi thật thì điền 4 biến `SMTP_*`, `MAIL_FROM` theo `.env.example`.
+
 ## 6. Deploy (Tech Lead làm)
 
 1. Tạo 2 project Vercel trỏ cùng repo: **web** (Root Directory `apps/web`) và **api** (Root Directory `apps/api`).
