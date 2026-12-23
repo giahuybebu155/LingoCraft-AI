@@ -55,6 +55,17 @@ Loại: **U** unit · **I** integration API (phụ thuộc giả) · **E** integ
 | TC-SETUP-02-23 | api-spec §2 `auth` | E | Chỉ thu hồi phiên → 401 `session-expired` | `apps/api/test/emulator/auth.emulator.test.ts` | ✅ |
 | TC-SETUP-02-24 | US-SETUP-02-AC03 | E | Claim role user gọi API quản trị → 403 | `apps/api/test/emulator/auth.emulator.test.ts` | ✅ |
 | TC-SETUP-02-25 | US-SETUP-02-AC04 | E | Đọc `trips/{id}` thật; người ngoài 403 không lộ tên, thành viên 200 | `apps/api/test/emulator/auth.emulator.test.ts` | ✅ |
+| TC-AUTH-02-01…03 | US-AUTH-02-AC01, AC04 | U | Schema đăng ký: chuẩn hoá email, biên tên 2–50 và mật khẩu ≥ 8, bỏ trường `role` | `packages/shared/test/auth.test.ts` | ✅ |
+| TC-AUTH-02-04 | US-AUTH-02-AC01 | I | Email mới → 201, claim pending/user, `users/{uid}`, OTP băm (5 lần, hạn 10 phút), gửi đúng mã | `apps/api/test/register.test.ts` | ✅ |
+| TC-AUTH-02-05, -06 | US-AUTH-02-AC02 | I | Email đã có (kể cả khác hoa thường) → 409 `email-already-in-use` tại trường email, không tạo, không gửi | `apps/api/test/register.test.ts` | ✅ |
+| TC-AUTH-02-07 | US-AUTH-02-AC03 | I | SMTP lỗi → 502 `email-send-failed`, tài khoản còn, xoá mã chưa gửi | `apps/api/test/register.test.ts` | ✅ |
+| TC-AUTH-02-08 | US-AUTH-02-AC04, BR-12 | I | Body có `role: admin` → vẫn role user, pending | `apps/api/test/register.test.ts` | ✅ |
+| TC-AUTH-02-09, -10 | api-spec #2 | I | Input sai → 400 kèm `fields`; bước ghi lỗi → 500 và dọn tài khoản dở dang | `apps/api/test/register.test.ts` | ✅ |
+| TC-AUTH-02-11 | NFR-12 | I | Log không chứa mật khẩu, mã OTP | `apps/api/test/register.test.ts` | ✅ |
+| TC-AUTH-02-12, -13 | software-architecture §7 | U | Production thiếu `SMTP_*` → báo tên biến; máy mình không cần SMTP | `apps/api/test/env.test.ts` | ✅ |
+| TC-AUTH-02-14…16 | A-2, ADR-04 | U | Mã 6 số, băm theo uid, so khớp; nội dung email; mailer dev in mã, môi trường khác báo lỗi | `apps/api/test/otp-mailer.test.ts` | ✅ |
+| TC-AUTH-02-17…19 | US-AUTH-02-AC01…04 | E | Firebase thật: Auth user, claim, `users`, `otpCodes`; email trùng → 409; SMTP lỗi → 502 | `apps/api/test/emulator/register.emulator.test.ts` | ✅ |
+| TC-AUTH-02-20…24 | US-AUTH-02-AC01…03, AUTH-02 | C | Màn AUTH-02: thành công → AUTH-03 (bấm lặp gọi 1 lần); email trùng báo tại trường; email lỗi không nói "đã gửi mã"; lỗi nhập không gọi API; mất mạng giữ dữ liệu | `apps/web/test/register-page.test.tsx` | ✅ |
 | TC-RULES-01…06 | db-schema §5, DEC-09 | E | Rules: `users` chính chủ; `trips` và 7 collection con chỉ thành viên active; client không ghi; 5 collection chỉ API; collection con lạ bị chặn | `apps/api/test/emulator/rules.emulator.test.ts` | ✅ |
 | TC-API-VAL-01…03 | api-spec §2 `validate` | I | Sai → 400 `validation-failed` kèm `fields`; bỏ trường lạ (`organizerId`); kiểm quyền chạy trước validate | `apps/api/test/guards.test.ts` | ✅ |
 | TC-API-ERR-01 | api-spec §1, §5 | I | Route lạ → 404 `not-found`, đúng dạng lỗi | `apps/api/test/errors.test.ts` | ✅ |
@@ -73,6 +84,7 @@ Loại: **U** unit · **I** integration API (phụ thuộc giả) · **E** integ
 | 15/12/2026 | Khung GĐ4 (US-SETUP-01), PR #3 | `npm run lint && npm run typecheck && npm test && npm run build` | Lint, typecheck, build xanh. Test: shared 3/3, api 10/10, web 6/6 (19/19 pass) |
 | 15/12/2026 | US-SETUP-02 | như trên + `npm run test:emulator` | Lint, typecheck, build xanh. Test: shared 3/3, api 33/33, web 6/6 (42/42); Emulator 11/11 |
 | 23/12/2026 | Sửa lỗi sau rà soát (`fix/firebase-outage-windows`) | như trên | Lint, typecheck, build xanh. Test: shared 3/3, api 36/36, web 6/6 (45/45); Emulator 11/11 |
+| 23/12/2026 | US-AUTH-02 | như trên + `npm run test:emulator` | Lint, typecheck, build xanh. Test: shared 6/6, api 51/51, web 11/11 (68/68); Emulator 14/14 |
 
 Cuối Sprint 1 và Sprint 2 thêm một dòng tổng: số TC, pass/fail, số AC của sprint đã có TC.
 

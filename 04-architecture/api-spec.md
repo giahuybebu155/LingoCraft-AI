@@ -88,10 +88,10 @@ flowchart LR
 ## 4. Chi tiết endpoint của T3 và các endpoint rủi ro cao
 
 ### 2. `POST /auth/register`
-- **Input:** `{ displayName: string; email: string; password: string }` (độ dài theo AUTH-02).
+- **Input:** `{ displayName: string; email: string; password: string }`: tên 2–50 ký tự (db-schema `users`), email chuẩn hoá chữ thường, mật khẩu 8–128 ký tự (prototype AUTH-02 "Ít nhất 8 ký tự", trần 128 `[PROP]`). Schema `registerInputSchema` trong `packages/shared`; trường lạ như `role` bị bỏ.
 - **Các bước:** tạo user Firebase Auth (Admin SDK) → đặt claim `{ status: 'pending', role: 'user' }` (BR-12) → tạo `users/{uid}` → sinh OTP 6 số, lưu băm ở `otpCodes/{uid}` → gửi email.
 - **Output:** `201 { uid }`. Client đăng nhập bằng SDK rồi chuyển AUTH-03.
-- **Lỗi:** `email-already-in-use` 409 · `validation-failed` 400 · `email-send-failed` 502 (tài khoản vẫn tạo, cho gửi lại).
+- **Lỗi:** `email-already-in-use` 409 (kèm `fields.email`) · `validation-failed` 400 · `email-send-failed` 502 (tài khoản vẫn tạo, xoá `otpCodes/{uid}` để gửi lại ngay được). Bước ghi claim / `users` / `otpCodes` lỗi → xoá tài khoản dở dang, trả 500 `internal`.
 - **AC phủ:** US-AUTH-02-AC01…; NFR-12 (không log mật khẩu, OTP).
 
 ### 3. `POST /auth/otp/verify`
