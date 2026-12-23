@@ -8,13 +8,23 @@ Người làm: Tech Lead hoặc thành viên giữ tài khoản Google, Vercel c
 
 ## TL;DR
 
+0. Chỉ chủ repo import được vào Vercel; thành viên khác deploy từ fork (§0).
 1. Firebase: tạo project, bật đăng nhập email + mật khẩu, tạo Firestore, lấy service account và cấu hình web.
 2. Gmail: tạo App Password để gửi mã OTP.
 3. Vercel project **api** (Root Directory `apps/api`) với 7 biến môi trường.
 4. Vercel project **web** (Root Directory `apps/web`), sửa `apps/web/vercel.json` trỏ về api.
 5. Test: `/api/v1/health` → đăng ký → nhận email OTP → xác minh → đăng xuất → đăng nhập.
 
-## 1. Firebase (một lần)
+## 0. Ai được import repo vào Vercel
+
+Vercel chỉ cho **chủ** repo thuộc tài khoản GitHub cá nhân import repo; cộng tác viên (collaborator) không import được [DOC: vercel.com/docs/git/vercel-for-github, mục Personal account repositories, 12/2026]. `huukhanhh/LingoCraft-AI` là repo cá nhân, nên có hai cách:
+
+| Cách | Làm | Lưu ý |
+|---|---|---|
+| Chủ repo import (khuyến nghị lâu dài) | Chủ repo `huukhanhh` đăng nhập Vercel bằng GitHub và làm bước 3–4 | Mỗi lần merge `main` là Vercel tự deploy |
+| Thành viên deploy từ fork (đang dùng) | Trên GitHub bấm **Fork** về tài khoản mình, import **bản fork** vào Vercel | Sau **mỗi lần merge** vào repo gốc, mở bản fork bấm **Sync fork → Update branch**, nếu không Vercel vẫn chạy code cũ |
+
+
 
 1. Vào <https://console.firebase.google.com> → **Add project**, đặt tên `trekmate-prod` (không cần Google Analytics).
 2. **Build → Authentication → Get started → Sign-in method → Email/Password → Enable** (chỉ bật dòng đầu, không bật Email link).
@@ -38,7 +48,7 @@ Production **bắt buộc** đủ biến SMTP: thiếu thì API dừng khi khở
 
 ## 3. Project Vercel `api`
 
-1. <https://vercel.com/new> → **Import** repo `LingoCraft-AI`.
+1. <https://vercel.com/new> → **Import** repo `LingoCraft-AI` (hoặc bản fork, xem §0).
 2. **Project Name** `trekmate-api`. **Root Directory** → Edit → chọn `apps/api`. **Framework Preset**: Express (Vercel tự nhận). Không sửa Build, Output, Install: `apps/api/vercel.json` đã đặt lệnh cài từ gốc repo (`cd ../.. && npm ci`), lệnh này build luôn `packages/shared`.
 3. Mở **Environment Variables**, thêm cho môi trường **Production** và **Preview**:
 
@@ -60,8 +70,8 @@ Production **bắt buộc** đủ biến SMTP: thiếu thì API dừng khi khở
 
 ## 4. Project Vercel `web`
 
-1. Sửa `apps/web/vercel.json`: thay `REPLACE-WITH-API-PROJECT` bằng tên domain api ở bước 3 (ví dụ `trekmate-api`), mở PR, merge vào `main`.
-2. <https://vercel.com/new> → Import lại cùng repo. **Project Name** `trekmate-web`, **Root Directory** `apps/web`, **Framework Preset**: Vite.
+1. Kiểm `apps/web/vercel.json`: dòng `destination` của `/api/:path*` phải là domain api ở bước 3. Hiện trỏ `https://trekmate-eight.vercel.app` (project api đầu tiên, 23/12/2026). Đổi project api thì sửa dòng này, mở PR, merge vào `main` (và Sync fork nếu deploy từ fork, xem §0).
+2. <https://vercel.com/new> → Import lại cùng repo (hoặc cùng bản fork). **Project Name** `trekmate-web`, **Root Directory** `apps/web`, **Framework Preset**: Vite.
 3. Biến môi trường (Production và Preview):
 
 | Biến | Giá trị |
@@ -96,7 +106,7 @@ Ghi kết quả (ngày, người chạy, đạt hay không, ảnh chụp nếu l
 
 | Triệu chứng | Nguyên nhân | Cách sửa |
 |---|---|---|
-| Web báo "Không kết nối được API" | Chưa thay `REPLACE-WITH-API-PROJECT`, hoặc api chưa deploy xong | Kiểm `apps/web/vercel.json` trên `main`, mở thẳng `<api>/api/v1/health` |
+| Web báo "Không kết nối được API" | `apps/web/vercel.json` trỏ sai domain api, fork chưa Sync, hoặc api chưa deploy xong | Kiểm `apps/web/vercel.json` trên `main`, mở thẳng `<api>/api/v1/health` |
 | Đăng ký báo "Tài khoản đã tạo nhưng chưa gửi được…" | Sai `SMTP_USER` / `SMTP_PASS`, hoặc chưa bật xác minh 2 bước | Tạo lại App Password, sửa biến, Redeploy api; bấm **Gửi lại mã** sau đó |
 | Đăng ký báo "Hệ thống đang gặp sự cố" | Service account sai project, hoặc chưa tạo Firestore | Xem **Logs** của project api; kiểm `FIREBASE_SERVICE_ACCOUNT` đúng `trekmate-prod` |
 | Màn Xác minh báo "Bạn cần đăng nhập để xác minh" | `VITE_FIREBASE_CONFIG` thiếu hoặc sai | Sửa biến ở project web, Redeploy web (biến `VITE_*` chỉ có hiệu lực sau khi build lại) |

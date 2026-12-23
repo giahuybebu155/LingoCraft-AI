@@ -57,7 +57,7 @@ Bảng biến đầy đủ: `04-architecture/software-architecture.md` §7. Bi�
 | api | `apps/api` | Vercel nhận diện Express từ `src/index.ts` export app mặc định `[DOC: web – vercel.com/docs/frameworks/backend/express, 12/2026]` |
 
 - Cả hai project dùng cài đặt monorepo của Vercel (cài từ gốc repo để có `@trekmate/shared`). Kiểm ở lần deploy đầu `[TBD: xác nhận khi Tech Lead tạo project]`.
-- Sau khi có URL project api, Tech Lead thay `REPLACE-WITH-API-PROJECT` trong `apps/web/vercel.json`.
+- Sau khi có URL project api, Tech Lead sửa `destination` của `/api/:path*` trong `apps/web/vercel.json` cho khớp (hiện `https://trekmate-eight.vercel.app`). Các bước deploy: `05-development/deploy-vercel.md`.
 - Biến môi trường nhập trong Vercel Project Settings, tách Preview và Production.
 - Chỉ người có quyền trên Vercel của nhóm mới deploy production. Agent không tự deploy.
 
