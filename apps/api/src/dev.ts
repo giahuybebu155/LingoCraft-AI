@@ -1,4 +1,4 @@
-import { createApp } from './app.js';
+import { createApp } from './create-app.js';
 import { EnvError, loadEnv } from './config/env.js';
 
 /** Chạy API trên máy: `npm run dev:api` (đọc apps/api/.env nếu có). */
