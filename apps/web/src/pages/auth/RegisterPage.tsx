@@ -7,9 +7,15 @@ import {
   type RegisterResponse,
 } from '@trekmate/shared';
 import { api, ApiError } from '../../lib/api-client';
+import { signInWithPassword } from '../../lib/session';
 
 type Field = keyof RegisterInput | 'confirm';
 type Errors = Partial<Record<Field, string>>;
+
+/** Đăng nhập lỗi thì AUTH-03 tự báo "cần đăng nhập", nên không chặn việc chuyển trang. */
+async function signInQuietly(email: string, password: string) {
+  await signInWithPassword(email, password).catch(() => undefined);
+}
 
 /** State truyền sang AUTH-03 (`/auth/verify-email`). */
 export interface VerifyEmailState {
@@ -62,7 +68,8 @@ export function RegisterPage() {
         method: 'POST',
         body: JSON.stringify(parsed.data),
       });
-      // AC01 → AUTH-03. Đăng nhập bằng Firebase SDK làm ở US-AUTH-03 (cần ID token để gọi /auth/otp/*).
+      // AC01 → AUTH-03. Đăng nhập ngay để AUTH-03 có ID token gọi /auth/otp/* (api-spec §4 #2)
+      await signInQuietly(parsed.data.email, parsed.data.password);
       navigate('/auth/verify-email', { state: { email: parsed.data.email } as VerifyEmailState });
     } catch (error) {
       if (!(error instanceof ApiError)) throw error;
@@ -74,6 +81,7 @@ export function RegisterPage() {
         setErrors(error.details.fields as Errors);
       } else if (error.code === 'email-send-failed') {
         // AC03: tài khoản đã tạo, AUTH-03 cho gửi lại mã
+        await signInQuietly(parsed.data.email, parsed.data.password);
         navigate('/auth/verify-email', {
           state: { email: parsed.data.email, sendFailed: true } as VerifyEmailState,
         });
