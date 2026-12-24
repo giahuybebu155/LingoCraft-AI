@@ -1,4 +1,4 @@
-import type { AccountRole, AccountStatus } from '@trekmate/shared';
+import type { AccountRole, AccountStatus, MeResponse } from '@trekmate/shared';
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import type { Env } from '../config/env.js';
 import { createMailer, type Mailer } from '../services/mail/mailer.js';
@@ -73,7 +73,11 @@ export interface AccountStore {
     uid: string,
     decide: (record: OtpRecord | null) => { result: T; next: OtpRecord | null | 'keep' },
   ): Promise<T>;
-  /** Tên hiển thị trong `users/{uid}` (email OTP, GET /me). null khi chưa có document. */
+  /** Hồ sơ cá nhân cho GET /me. Vai trò và trạng thái đọc từ claim. */
+  getProfile(
+    uid: string,
+  ): Promise<Pick<MeResponse, 'displayName' | 'avatarUrl' | 'phone' | 'interests' | 'pace'>>;
+  /** Tên hiển thị cho email OTP. */
   getDisplayName(uid: string): Promise<string | null>;
   /** Claim `status: active` + `users.status = active` (api-spec §4 #3). */
   activate(uid: string): Promise<void>;
@@ -83,6 +87,7 @@ export interface AccountStore {
 
 /** Phụ thuộc bên ngoài của app. Test truyền bản giả; production dùng Firebase. */
 export interface AppDeps {
+  fetch?: typeof fetch;
   verifier: TokenVerifier;
   trips: TripReader;
   accounts: AccountStore;
@@ -196,6 +201,17 @@ export function createFirebaseDeps(env: Env): AppDeps {
           else if (next !== 'keep') tx.set(ref, otpToDoc(next));
           return result;
         });
+      },
+      async getProfile(uid) {
+        const data = (await users().doc(uid).get()).data();
+        // Chỉ trả các trường hồ sơ. Trạng thái và vai trò do middleware cung cấp.
+        return {
+          displayName: data?.displayName ?? null,
+          avatarUrl: data?.avatarUrl,
+          phone: data?.phone,
+          interests: data?.interests,
+          pace: data?.pace,
+        };
       },
       async getDisplayName(uid) {
         const name: unknown = (await users().doc(uid).get()).get('displayName');

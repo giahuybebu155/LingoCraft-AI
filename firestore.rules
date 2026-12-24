@@ -7,7 +7,11 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
-    function isActive() { return signedIn() && request.auth.token.status == 'active'; }
+    // Token cũ có thể giữ claim active sau khi quản trị viên khoá tài khoản.
+    function isActive() {
+      return signedIn() && request.auth.token.status == 'active'
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.status == 'active';
+    }
     function isMember(tripId) {
       return isActive()
         && request.auth.uid in get(/databases/$(database)/documents/trips/$(tripId)).data.memberIds;
@@ -17,7 +21,8 @@ service cloud.firestore {
     match /users/{uid} {
       allow read: if signedIn()
         && request.auth.uid == uid
-        && request.auth.token.status in ['active', 'pending'];
+        && request.auth.token.status in ['active', 'pending']
+        && resource.data.status in ['active', 'pending'];
       allow write: if false;
     }
 
@@ -25,8 +30,12 @@ service cloud.firestore {
       allow read: if isActive() && request.auth.uid in resource.data.memberIds;
       allow write: if false;
 
+      // US-BUDGET-05-AC06: tài khoản người khác chỉ đọc qua API kiểm tra khoản chuyển.
+      match /payees/{uid} {
+        allow read: if isMember(tripId) && request.auth.uid == uid;
+      }
       match /{sub}/{docId} {
-        allow read: if sub in ['members', 'items', 'tasks', 'budget', 'expenses', 'settlements', 'payees']
+        allow read: if sub in ['members', 'items', 'tasks', 'budget', 'expenses', 'settlements']
           && isMember(tripId);
         allow write: if false;
       }

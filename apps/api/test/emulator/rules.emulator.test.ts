@@ -33,6 +33,8 @@ beforeEach(async () => {
   await testEnv.clearFirestore();
   await testEnv.withSecurityRulesDisabled(async (ctx) => {
     const db = ctx.firestore();
+    await setDoc(doc(db, 'users/u-org'), { status: 'active' });
+    await setDoc(doc(db, 'users/u-out'), { status: 'active' });
     await setDoc(doc(db, 'users/u-mem'), { displayName: 'Bình', status: 'active' });
     await setDoc(doc(db, 'trips/trip-x'), {
       name: 'Đà Lạt',
@@ -92,6 +94,18 @@ describe('Security Rules (db-schema.md §5)', () => {
     }
   });
 
+  it('TC-RULES-08: hồ sơ bị khoá chặn đọc bằng claim active cũ', async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'users/u-mem'), { status: 'locked' });
+    });
+    await assertFails(getDoc(doc(as('u-mem'), 'users/u-mem')));
+    await assertFails(getDoc(doc(as('u-mem'), 'trips/trip-x')));
+    await assertFails(getDoc(doc(as('u-mem'), 'trips/trip-x/tasks/t1')));
+  });
+
+  it('TC-RULES-07: không đọc trực tiếp thông tin ngân hàng của người khác', async () => {
+    await assertFails(getDoc(doc(as('u-org'), 'trips/trip-x/payees/u-mem')));
+  });
   it('TC-RULES-04: client không ghi được gì, kể cả Organizer và chính chủ (DEC-09)', async () => {
     await assertFails(setDoc(doc(as('u-mem'), 'users/u-mem'), { role: 'admin' }));
     await assertFails(setDoc(doc(as('u-org'), 'trips/trip-x'), { name: 'Đổi tên' }));

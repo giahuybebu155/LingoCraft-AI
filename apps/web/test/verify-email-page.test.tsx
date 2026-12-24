@@ -51,6 +51,7 @@ describe('AUTH-03 Xác minh email', () => {
           role: 'user',
         },
       ],
+      [200, []],
     );
     renderVerify();
     typeCode('48-2190'); // ký tự lạ bị lọc

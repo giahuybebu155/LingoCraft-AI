@@ -119,7 +119,7 @@ flowchart LR
 
 ### 14. `POST /trips/:tripId/ai-plans/:requestId/apply`
 - **Input:** `{ mode: 'replace' }`. Chuyến đã có lịch mà thiếu `mode` → `409 itinerary-exists` để FE hỏi xác nhận (US-PLAN-01-AC06).
-- **Các bước:** batch xoá items cũ (nếu replace) + ghi items mới + `aiRequests.status = 'applied'`. Gọi lại khi đã `applied` → trả 200 như cũ, không ghi lần hai (US-PLAN-01-AC02).
+- **Các bước:** transaction kiểm tra chuyến và xoá items cũ (nếu replace) + ghi items mới + `aiRequests.status = 'applied'`. Gọi lại khi đã `applied` → trả 200 như cũ, không ghi lần hai (US-PLAN-01-AC02).
 
 ### 22. `POST /invites/:code/accept`
 - **Các bước:** transaction: lời mời `active` và chưa hết hạn → đã là thành viên thì trả 200 (không tạo trùng, FR-21) → chuyến đủ 20 người → `trip-full` → thêm `members/{uid}`, thêm uid vào `memberIds`.
@@ -177,3 +177,13 @@ A-1 (quyền trong chuyến), A-2 (OTP), A-4 (lời mời), A-9…A-13. Đổi g
 ## Bàn giao
 
 - **GĐ4:** mỗi nhóm endpoint một router trong `apps/api/src/routes/`; Zod schema dùng chung ở `packages/shared`; test Supertest cho mỗi dòng lỗi ở §4, §5 với Firestore Emulator.
+
+## Bổ sung hợp đồng T3–T4 và ngân sách [PROP]
+
+- Các schema gửi lên và kiểu phản hồi dùng chung ở `packages/shared/src/mvp.ts`, `budget.ts`. Mật khẩu đăng ký 8–128 ký tự. Giữ luồng đăng ký, xác minh và gửi lại mã ở §4 #2–4. `retryAfterSec` thuộc phản hồi gửi lại mã. GET /me trả thêm các trường hồ sơ đã lưu gồm `phone`, `avatarUrl`, `interests` và `pace`. Trạng thái và vai trò đọc từ claim.
+- #8 trả mảng Trip. #9, #27 hỗ trợ Idempotency-Key cho thao tác tạo. #10 trả TripView kèm thành viên, lịch, việc, trạng thái ngân sách, số lời mời. Chỉ người tổ chức thấy mã mời. #11 nhận một phần TripInput. #15–17 trả 204, PATCH nhận null để xoá giờ, thời lượng, chi phí. #18 nhận itemIds chứa đúng tập hoạt động trong ngày. #22 trả tripId. #23–24 trả id.
+- #26 nhận tổng nhóm và tỷ lệ. #27 nhận ExpenseInput, chỉ người tạo hoặc người tổ chức được sửa, xoá. Mọi thay đổi đánh dấu settlements/latest là stale trong cùng transaction. #28 lưu kết quả, giao diện đọc lại #10. #29 chỉ ghi thông tin nhận tiền của chính người gọi.
+- GET `/trips/:tripId/settlements/:index/qr?version=<computedAt ISO>` bổ sung cho US-BUDGET-05-AC06. Máy chủ kiểm tra thành viên, phiên bản quyết toán còn hiệu lực và vai trò người chuyển, người nhận hoặc người tổ chức. Trả amount và payee hoặc null. Không lưu cache. Không cho client đọc trực tiếp tài khoản người khác. Client tạo VietQR tại chỗ.
+- #7 nhận `displayName`, `phone`, `avatarUrl` và trả 204. Không cho đổi email, trạng thái, vai trò hoặc sửa hồ sơ khác. Tên và ảnh được cập nhật trong các bản ghi thành viên cùng transaction.
+- #30 tìm theo tiền tố email hoặc tên, tối đa 40 tài khoản trên mỗi trường. #31 nhận lý do từ 10 đến 500 ký tự. Ghi trạng thái và nhật ký theo batch, sau khi gửi email thành công mới đánh dấu `ok`. Khi gửi thất bại vẫn phản hồi 200 với `result: 'email-failed'`. Chỉ Admin có quyền đọc `GET /admin/audit` (100 thao tác mới nhất).
+- [PROP] Màn hình khôi phục gọi `sendPasswordResetEmail` của Firebase Auth. Phản hồi giống nhau cho tài khoản có sẵn, chưa tồn tại và bị vô hiệu hoá. Không bổ sung API nhận mật khẩu mới.

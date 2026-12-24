@@ -61,6 +61,9 @@ Production **bắt buộc** đủ biến SMTP: thiếu thì API dừng khi khở
 | `SMTP_USER` | Gmail của nhóm |
 | `SMTP_PASS` | App Password 16 ký tự |
 | `MAIL_FROM` | `TrekMate <gmail-cua-nhom@gmail.com>` |
+| `GEMINI_API_KEY`, `GEMINI_MODEL` | Khoá và tên model Gemini API (dòng Flash) dùng để tạo lịch |
+| `PLACES_API_KEY` | Khoá Places API (New) của máy chủ. Thiếu cấu hình AI hoặc Places vẫn dùng được lịch thủ công |
+| `AI_DAILY_LIMIT` | Tuỳ chọn, mặc định 5 lượt mỗi người mỗi ngày theo giờ Việt Nam |
 
 **Không** thêm `FIREBASE_AUTH_EMULATOR_HOST`, `FIRESTORE_EMULATOR_HOST`: production có hai biến này thì API từ chối khởi động (US-SETUP-02).
 
@@ -77,6 +80,7 @@ Production **bắt buộc** đủ biến SMTP: thiếu thì API dừng khi khở
 | Biến | Giá trị |
 |---|---|
 | `VITE_FIREBASE_CONFIG` | JSON **một dòng** từ bước 1.6, ví dụ `{"apiKey":"AIza…","authDomain":"trekmate-prod.firebaseapp.com","projectId":"trekmate-prod","appId":"1:…"}` |
+| `VITE_MAPS_BROWSER_KEY` | Khoá Maps JavaScript API riêng, giới hạn theo tên miền. Thiếu khoá có thể xem danh sách địa điểm |
 
 Biến `VITE_*` nằm trong bundle trình duyệt: **không** đặt khoá Gemini, SMTP, service account ở project web.
 
@@ -89,16 +93,18 @@ Dùng một email thật mà mình mở được hộp thư (không dùng `@exam
 | # | Làm | Kết quả đúng | Story |
 |---|---|---|---|
 | 1 | Mở `https://<web>/` | Thẻ "API hoạt động · phiên bản 0.1.0" | US-SETUP-01 |
-| 2 | Bấm **Bắt đầu** → điền form → **Đăng ký và nhận mã** | Sang màn "Xác minh email", nút Gửi lại đếm ngược 60 giây | US-AUTH-02 |
+| 2 | Bấm **Bắt đầu ngay** → điền form → **Đăng ký và nhận mã** | Sang màn "Xác minh email", nút Gửi lại đếm ngược 60 giây | US-AUTH-02 |
 | 3 | Mở hộp thư (xem cả Spam) | Email "TrekMate: mã xác minh …" có mã 6 số | US-AUTH-02 |
 | 4 | Nhập sai một mã | "Mã không đúng. Bạn còn 4 lần thử." | US-AUTH-03 |
-| 5 | Dán mã đúng vào ô đầu → **Xác thực** | Mã tự chia vào 6 ô; vào "Chuyến của tôi", thấy "Bạn chưa có chuyến nào" | US-AUTH-03 |
+| 5 | Dán mã đúng vào ô đầu → **Xác thực** | Mã tự chia vào 6 ô, vào "Chuyến đi của tôi", thấy "Bạn chưa có chuyến nào" | US-AUTH-03 |
 | 6 | **Đăng xuất** → đăng nhập với mật khẩu sai | "Email hoặc mật khẩu không đúng." | US-AUTH-01 |
-| 7 | Đăng nhập đúng | Vào "Chuyến của tôi" | US-AUTH-01 |
+| 7 | Đăng nhập đúng | Vào "Chuyến đi của tôi" | US-AUTH-01 |
 | 8 | Đăng xuất, mở thẳng `https://<web>/app/trips` | Bị chuyển về Đăng nhập; đăng nhập xong quay lại `/app/trips` | US-AUTH-01 |
 | 9 | Đăng ký email thứ hai, **không** xác minh; đăng nhập lại bằng email đó | Bị chuyển sang Xác minh email | US-AUTH-01-AC03 |
 | 10 | Firebase Console → Authentication → chọn user ở bước 9 → **Disable account** → đăng nhập lại | Màn "Tài khoản đã bị khoá" | US-AUTH-01-AC04 |
 | 11 | Firebase Console → Firestore | Có `users/{uid}` với `status: active` cho user đã xác minh; **không** thấy mã OTP gốc trong `otpCodes` | NFR-12 |
+
+Áp dụng `firestore.rules` của cùng phiên bản trước khi thử dữ liệu nhóm và tài khoản nhận tiền. Chạy tiếp [các luồng MVP](./dev-setup.md#8-chạy-thử-mvp-theo-vai-trò) với hai tài khoản thử ở hai phiên trình duyệt. Kiểm tra email quản trị, Gemini, Places, bản đồ và nội dung VietQR. Dừng ở bước đọc QR, không chuyển tiền.
 
 Ghi kết quả (ngày, người chạy, đạt hay không, ảnh chụp nếu lỗi) vào `05-development/test-cases.md` §3 và lỗi chưa sửa vào §4. Ghi URL web, api vào `06-release/README.md` mục "Bản phát hành" và đóng DEV-R1 trong `05-development/README.md`.
 

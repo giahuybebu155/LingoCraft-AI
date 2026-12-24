@@ -97,6 +97,25 @@ Loại: **U** unit · **I** integration API (phụ thuộc giả) · **E** integ
 | TC-WEB-API-03 | api-spec §5 | C | Mã lạ hoặc mất mạng → `internal` | `apps/web/test/api-client.test.ts` | ✅ |
 | TC-SHARED-01…03 | api-spec §5 | U | Mã lỗi viết thường gạch nối, HTTP 4xx/5xx, `isErrorCode` | `packages/shared/test/errors.test.ts` | ✅ |
 
+### 2.1. Đối chiếu các luồng trên nhánh feat/trekmate-mvp-integration
+
+Các nhóm dưới đây trỏ tới bài kiểm thử cụ thể. Một bài tích hợp có nhiều bước và có thể kiểm tra nhiều tiêu chí. Không dùng số bài kiểm thử làm số AC đã nghiệm thu.
+
+| TC | Tiêu chí và dữ liệu | Kết quả mong đợi | Bằng chứng |
+|---|---|---|---|
+| TC-AUTH-02/03/07 | US-AUTH-01/02/03/07, email ngẫu nhiên ở example.test, OTP 6 chữ số | Pending không xem chuyến, sai mã còn 4 lần, mã hết hạn bị từ chối, mã hợp lệ kích hoạt tài khoản và lưu sở thích | [API](../apps/api/test/emulator/mvp.emulator.test.ts), [web](../apps/web/test/mvp.test.tsx) |
+| TC-AUTH-05 | US-AUTH-01/05, tài khoản khoá, hết phiên, người dùng theo link mời | Đăng xuất một lần khi bị khoá, về đúng trang khi đăng nhập lại sau khi hết phiên, giữ đích đến qua xác minh | [Web](../apps/web/test/login-page.test.tsx) |
+| TC-AUTH-04 | US-AUTH-04-AC01/02, Firebase thành công, email không tồn tại hoặc bị khoá, mất mạng | Gọi SDK với email, giữ thông báo chung, cho thử lại khi mất mạng | [Component với SDK giả](../apps/web/test/recovery.test.tsx) |
+| TC-AUTH-06 | US-AUTH-06-AC01…05, tên trống, UID khác, ảnh sai định dạng | Lỗi 400 hoặc 403. Tên mới đến danh sách thành viên, số điện thoại chỉ trong hồ sơ, email không đổi | [API](../apps/api/test/emulator/mvp.emulator.test.ts), Chromium |
+| TC-ADMIN-01/02 | US-ADMIN-01-AC02…06, US-ADMIN-02-AC01, lý do thiếu, tự khoá và lỗi SMTP | Nút xác nhận bị chặn khi thiếu lý do, API từ chối sai quyền, khoá có hiệu lực dù email lỗi. Mở khoá và đăng nhập lại được | [API](../apps/api/test/emulator/mvp.emulator.test.ts), [web](../apps/web/test/admin.test.tsx) |
+| TC-TRIP | US-TRIP-01/02/03, 0 hoặc 21 người, ngày đảo ngược, yêu cầu lặp | Chặn dữ liệu sai, không tạo trùng, trạng thái rỗng tách khỏi lỗi mạng, 403 không lộ tên chuyến | [Schema](../packages/shared/test/mvp.test.ts), [web](../apps/web/test/mvp.test.tsx), API |
+| TC-PLAN-01 T1…T8 | US-PLAN-01, US-SETUP-03, [mẫu 4 ngày](../apps/api/test/fixtures/ai/plan.ts), JSON lỗi, hết thời gian, thiếu ngày, sai quyền, hạn mức thử 1 lượt | Chỉ lấy toạ độ từ Places, hoàn lượt khi dịch vụ không khả dụng, mở lại sau khi áp dụng không trừ lượt trong 24 giờ, hỏi trước khi ghi đè, áp dụng một lần | [Gemini](../apps/api/test/gemini.test.ts), [API](../apps/api/test/emulator/mvp.emulator.test.ts) |
+| TC-ITEM, TC-PLAN-03 | US-PLAN-02/03, hai giờ đảo thứ tự, tuyến 3 điểm và 1 điểm chưa xác minh | Chỉ người tổ chức sửa lịch. Giữ điểm đầu, rút ngắn tuyến mẫu, bỏ qua vị trí chưa xác minh. Thiếu khoá vẫn có danh sách | [Thuật toán](../apps/web/test/route.test.ts), API, Chromium |
+| TC-COLLAB | US-COLLAB-01…04, mời hết hạn, thu hồi, mở lặp, đủ 20 người, giao việc ngoài nhóm | Từ chối đúng quyền, không thêm trùng, người được giao cập nhật được nhưng không xoá được | [API](../apps/api/test/emulator/mvp.emulator.test.ts), Chromium |
+| TC-BUDGET-01…05 | US-BUDGET-01…05, tổng 1.000.001 đ, chi hộ, nhóm 1–20 người, chia 100.000 đ cho hai người | Tổng phân bổ đúng đến đồng, cân bằng số dư, thu 50.000 đ. Sửa chi phí khiến QR cũ trả 409 | [Phép tính](../packages/shared/test/budget.test.ts), API, Chromium |
+| TC-RULES-07/08 | US-BUDGET-05-AC06, US-ADMIN-01-AC01, tài khoản khác và claim cũ | Chặn đọc chéo thông tin nhận tiền hoặc đọc chuyến khi đã bị khoá | [Firebase Rules](../apps/api/test/emulator/rules.emulator.test.ts), chạy trên CI |
+| TC-WEB | US-SYSTEM-01-AC01…04, US-COLLAB-03-AC02, hai phiên Chromium | Trang 404, chặn truy cập chuyến người khác, giữ nội dung khi offline, đồng bộ công việc trong 5 giây | [Routes](../apps/web/test/routes.test.tsx), [ảnh 1280 px](./screenshots/overview.png), [ảnh 390 px](./screenshots/tasks.png) |
+
 ## 3. Kết quả theo sprint
 
 | Ngày | Nhánh / PR | Lệnh | Kết quả |
@@ -107,6 +126,11 @@ Loại: **U** unit · **I** integration API (phụ thuộc giả) · **E** integ
 | 23/12/2026 | US-AUTH-02 | như trên + `npm run test:emulator` | Lint, typecheck, build xanh. Test: shared 6/6, api 51/51, web 11/11 (68/68); Emulator 14/14 |
 | 23/12/2026 | US-AUTH-03 | như trên + `npm run test:emulator` | Lint, typecheck, build xanh. Test: shared 7/7, api 65/65, web 19/19 (91/91); Emulator 17/17 |
 | 23/12/2026 | US-AUTH-01 | như trên + `npm run test:emulator` | Lint, typecheck, build xanh. Test: shared 8/8, api 70/70, web 30/30 (108/108); Emulator 18/18. Kèm ô OTP 6 ô theo prototype |
+| 24/12/2026 | `feat/trekmate-mvp-integration` từ `main` f8c7e45 và PR #7 | `npm run test --workspaces --if-present -- --maxWorkers=1` và `npm run test:emulator -w @trekmate/api` với Auth và Firestore Emulator đang chạy | 14/14 shared, 79/79 API, 45/45 web và 29/29 Emulator. Tổng 167/167. Lần chạy song song có ca quá thời gian. Khi chạy lại tuần tự giữ nguyên giới hạn và các kiểm tra |
+| 24/12/2026 | Cùng nhánh, kiểm tra giao diện | Chromium 360, 390 và 1280 px, hai phiên với tài khoản thử | Đăng ký và OTP, hồ sơ, quản trị, tạo chuyến, AI, bản đồ, lời mời, công việc, mất mạng, ngân sách và QR. Đồng bộ trạng thái trong khoảng 0,69 giây và 1,52 giây ở hai lần đo trên Emulator |
+| 24/12/2026 | Kiểm tra hồi quy PR #12 | Cài sạch và build bằng `@vercel/express` trên Cloud | Chọn đúng entry, health 200, đăng ký sai 400, 34 route riêng trả 401 khi chưa đăng nhập. Dừng đúng dự kiến nếu thiếu cấu hình bắt buộc |
+
+SMTP, Gemini, Places và Maps dùng dữ liệu hoặc dịch vụ mô phỏng. Đã kiểm tra cả trường hợp thiếu khoá Maps. Chưa gửi thư thật, đo chất lượng lịch AI thật, xác minh QR bằng ngân hàng, deploy hay UAT.
 
 Cuối Sprint 1 và Sprint 2 thêm một dòng tổng: số TC, pass/fail, số AC của sprint đã có TC.
 

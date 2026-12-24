@@ -250,7 +250,7 @@ interface PayeeBankInfo {
 }
 ```
 
-Đặt trong chuyến để chỉ thành viên cùng chuyến đọc được, không lộ sang chuyến khác.
+Chính chủ đọc trực tiếp trong chuyến. API kiểm quyền xem theo khoản chuyển ở US-BUDGET-05-AC06 [PROP].
 
 ### `aiRequests/{requestId}` — AiPlanRequest
 - **US:** US-PLAN-01, US-SETUP-03 · **Ai ghi:** API · Chi tiết ở [ai-contract.md](./ai-contract.md)
@@ -270,6 +270,8 @@ interface AiPlanRequest {
   preview?: AiPlanPreview;      // kết quả đã xác minh, chờ người dùng Áp dụng (FR-15)
   createdAt: Timestamp;
   appliedAt?: Timestamp;
+  cachedFrom?: string;         // id của đề xuất đã áp dụng khi mở lại
+  cacheOriginAt?: Timestamp;   // mốc gốc của cache 24 giờ
 }
 ```
 
@@ -305,7 +307,7 @@ interface AdminAuditLog {
 | BUD-03 Khoản chi | `trips/{id}/expenses` order by `date` desc | Single-field (mặc định) |
 | ADMIN-02 Tìm tài khoản | `users` where `email` == q hoặc `displayName` >= q | Single-field (mặc định) |
 | Giới hạn lượt AI | get `aiUsage/{uid_yyyymmdd}` | — |
-| Cache AI | `aiRequests` where `tripId` == id, `inputHash` == h, `status` == 'succeeded', `createdAt` > now−24h | Composite: `tripId` + `inputHash` + `status` + `createdAt` |
+| Cache AI | Truy vấn `aiRequests` theo `tripId`, lọc người tạo, trạng thái, đầu vào và hạn 24 giờ trong transaction | Single-field `tripId`. Theo dõi số lượt đọc khi lịch sử dài |
 
 ## 5. Ma trận quyền (đặc tả Security Rules)
 
@@ -323,7 +325,7 @@ Client **không có quyền ghi** collection nào; mọi ghi qua API (Admin SDK)
 | `budget` | active và thành viên | Organizer (A-9) | tổng tỷ lệ = 100 |
 | `expenses` | active và thành viên | thành viên tạo; người tạo hoặc Organizer sửa, xoá (A-10) | BR-04, BR-09; đánh dấu settlement `stale` (BR-06) |
 | `settlements` | active và thành viên | thành viên bấm tính (A-11) | BR-05 |
-| `payees` | active và thành viên | chính chủ | — |
+| `payees` | [PROP] active, thành viên và chính chủ. Người khác xem theo khoản chuyển qua API | chính chủ | — |
 | `aiRequests` | ✗ (xem qua API) | Organizer của chuyến | giới hạn lượt |
 | `aiUsage` | ✗ | API | transaction |
 | `adminAuditLogs` | ✗ (xem qua API) | Admin | — |
@@ -371,3 +373,9 @@ Dùng A-1 (quyền trong chuyến), A-2 (OTP), A-3 (trường chuyến), A-4 (l�
 ## Bàn giao
 
 - **GĐ4:** khối `ts` → `packages/shared/src/types/`; Zod schema cùng chỗ; `firestore.rules` + test Emulator cho mỗi dòng ma trận quyền; `firestore.indexes.json` từ §4; seed từ §8.
+
+## Ghi chú triển khai [PROP]
+
+- Rules kiểm tra cả claim và trạng thái hiện tại trong `users/{uid}` khi đọc chuyến hoặc dữ liệu con. Cách này chặn việc đọc trong lúc token cũ chưa hết hạn sau thao tác khoá. Dự trù thêm lượt đọc hồ sơ khi tính chi phí Firestore.
+- Người dùng chọn JPG, PNG hoặc WebP tối đa 2 MB. Trình duyệt chuyển ảnh thành JPEG, cạnh dài tối đa 192 px. Bản thử lưu data URL giới hạn 80.000 ký tự trong trường `avatarUrl`. Chỉ sao chép tên và ảnh sang hồ sơ thành viên, giữ số điện thoại trong hồ sơ riêng.
+- Việc khoá dùng hai dịch vụ Auth và Firestore. Khi một dịch vụ bị gián đoạn, cần kiểm tra lại trạng thái trên cả hai trước khi thử lại. Firestore ghi trạng thái và nhật ký trong cùng batch. Gửi email thất bại vẫn giữ thay đổi đã ghi.

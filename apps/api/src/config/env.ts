@@ -8,6 +8,13 @@ import { z } from 'zod';
 const envSchema = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+    GEMINI_API_KEY: z.string().min(1).optional(),
+    GEMINI_MODEL: z
+      .string()
+      .regex(/^[a-zA-Z0-9.-]+$/)
+      .optional(),
+    PLACES_API_KEY: z.string().min(1).optional(),
+    AI_DAILY_LIMIT: z.coerce.number().int().positive().default(5),
     WEB_ORIGIN: z.url(),
     PORT: z.coerce.number().int().positive().default(3001),
     LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error', 'silent']).default('info'),
@@ -21,12 +28,14 @@ const envSchema = z
     // US-AUTH-02: gửi OTP qua SMTP (ADR-04, DEC-10). Production bắt buộc đủ 4 biến; máy mình bỏ trống
     // thì mã OTP in ra terminal (services/mail/mailer.ts).
     SMTP_HOST: z.string().min(1).optional(),
-    SMTP_PORT: z.coerce.number().int().positive().default(465),
+    SMTP_PORT: z.coerce.number().int().positive().max(65535).default(465),
     SMTP_USER: z.string().min(1).optional(),
     SMTP_PASS: z.string().min(1).optional(),
     MAIL_FROM: z.string().min(1).optional(),
   })
   .superRefine((env, ctx) => {
+    if (env.NODE_ENV === 'production' && env.FIRESTORE_EMULATOR_HOST)
+      ctx.addIssue({ code: 'custom', path: ['FIRESTORE_EMULATOR_HOST'], message: 'forbidden' });
     if (env.NODE_ENV === 'test') return; // test tự truyền bản giả qua createApp({ deps })
     if (!env.FIREBASE_SERVICE_ACCOUNT && !env.FIREBASE_AUTH_EMULATOR_HOST) {
       ctx.addIssue({ code: 'custom', path: ['FIREBASE_SERVICE_ACCOUNT'], message: 'required' });
