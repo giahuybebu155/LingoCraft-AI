@@ -2,8 +2,8 @@ import { initializeApp, type FirebaseOptions } from 'firebase/app';
 import { connectAuthEmulator, getAuth } from 'firebase/auth';
 
 /**
- * Firebase JS SDK phía trình duyệt (software-architecture.md §3). Chỉ dùng cho phiên đăng nhập;
- * mọi thao tác ghi đi qua API (DEC-04). File này chỉ được nạp qua `lib/session.ts` (import động)
+ * Firebase JS SDK phía trình duyệt cho phiên đăng nhập và dữ liệu realtime.
+ * mọi thao tác ghi đi qua API (DEC-04). Các màn hình nạp SDK theo nhu cầu
  * để SDK tách thành chunk riêng và test thay được bằng bản giả.
  */
 function readConfig(): FirebaseOptions {

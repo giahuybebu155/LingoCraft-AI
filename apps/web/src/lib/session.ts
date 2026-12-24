@@ -1,4 +1,4 @@
-import { setTokenGetter } from './api-client';
+import { ApiError, setTokenGetter } from './api-client';
 
 /**
  * Phiên đăng nhập của SPA. Màn hình gọi các hàm ở đây, không import Firebase trực tiếp.
@@ -9,13 +9,17 @@ const loadAuth = async () => (await import('./firebase')).auth;
 /** Gắn ID token vào mọi lời gọi `api()` (api-spec §1). Gọi một lần ở main.tsx. */
 export function initSession(): void {
   setTokenGetter(async () => {
+    const auth = await loadAuth().catch(() => null);
+    if (!auth?.currentUser) return null;
     try {
-      const user = (await loadAuth()).currentUser;
-      return user ? user.getIdToken() : null;
-    } catch (error) {
-      // Thiếu VITE_FIREBASE_CONFIG: endpoint công khai (/health, /auth/register) vẫn gọi được
-      console.error(error);
-      return null;
+      return await auth.currentUser.getIdToken();
+    } catch (e) {
+      const code = (e as { code?: string }).code;
+      if (code === 'auth/network-request-failed')
+        throw new ApiError('internal', 'Không thể kết nối. Hãy thử lại.', 0);
+      const reason = code === 'auth/user-disabled' ? 'account-locked' : 'session-expired';
+      window.dispatchEvent(new CustomEvent('session-error', { detail: reason }));
+      throw new ApiError(reason, 'Phiên không còn hiệu lực.', 401);
     }
   });
 }

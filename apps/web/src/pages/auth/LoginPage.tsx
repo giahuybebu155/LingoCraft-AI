@@ -2,8 +2,9 @@ import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { loginInputSchema, type LoginInput, type MeResponse } from '@trekmate/shared';
 import { api, ApiError } from '../../lib/api-client';
+import { destination, remember } from '../../app/session';
 import { safeNextPath } from '../../lib/next-path';
-import { login, signOut } from '../../lib/session';
+import { login } from '../../lib/session';
 import type { VerifyEmailState } from './RegisterPage';
 
 type Errors = Partial<Record<keyof LoginInput, string>>;
@@ -59,6 +60,7 @@ export function LoginPage() {
 
       const me = await api<MeResponse>('/me');
       if (me.status === 'pending') {
+        if (params.has('next')) remember(safeNextPath(params.get('next')));
         // AC03: chưa xác minh → AUTH-03, không vào USER-01
         navigate('/auth/verify-email', {
           replace: true,
@@ -66,12 +68,12 @@ export function LoginPage() {
         });
         return;
       }
-      navigate(safeNextPath(params.get('next')), { replace: true }); // AC01
+      navigate(params.has('next') ? safeNextPath(params.get('next')) : destination(), {
+        replace: true,
+      }); // AC01
     } catch (error) {
       if (error instanceof ApiError && error.code === 'account-locked') {
-        // AC04: claim locked nhưng chưa disable → vẫn không vào workspace
-        await signOut().catch(() => undefined);
-        navigate('/auth/account-status', { replace: true });
+        // SessionEvents đã xử lý đăng xuất và chuyển đến AUTH-05 cho mọi trang.
         return;
       }
       setAlert(
@@ -153,7 +155,10 @@ export function LoginPage() {
         </button>
       </form>
 
-      <p className="text-ink-muted mt-6 text-sm">
+      <Link to="/auth/forgot-password" className="text-brand mt-4 text-sm underline">
+        Quên mật khẩu?
+      </Link>
+      <p className="text-ink-muted mt-4 text-sm">
         Chưa có tài khoản?{' '}
         <Link to="/auth/register" className="text-brand font-semibold underline">
           Đăng ký

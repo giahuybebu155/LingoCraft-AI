@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 import { AppRoutes } from '../src/app/routes';
@@ -35,4 +35,18 @@ describe('Routes', () => {
     renderAt('/khong-co-trang-nay');
     expect(screen.getByRole('heading', { name: 'Không tìm thấy trang' })).toBeInTheDocument();
   });
+});
+
+it('TC-SYS-01-02: mất mạng và có mạng lại không xóa dữ liệu đang nhập', () => {
+  const online = vi.spyOn(window.navigator, 'onLine', 'get').mockReturnValue(true);
+  renderAt('/auth/login');
+  const email = screen.getByLabelText('Email');
+  fireEvent.change(email, { target: { value: 'an@example.test' } });
+  online.mockReturnValue(false);
+  fireEvent(window, new Event('offline'));
+  expect(screen.getByRole('alert')).toHaveTextContent('Mất kết nối mạng');
+  online.mockReturnValue(true);
+  fireEvent(window, new Event('online'));
+  expect(screen.queryByRole('alert')).toBeNull();
+  expect(email).toHaveValue('an@example.test');
 });

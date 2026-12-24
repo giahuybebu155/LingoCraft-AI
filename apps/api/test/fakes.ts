@@ -111,6 +111,9 @@ export function fakeDeps() {
         else if (next !== 'keep') otps.set(uid, next);
         return result;
       },
+      async getProfile(uid: string) {
+        return { displayName: accounts.get(uid)?.displayName ?? null };
+      },
       async getDisplayName(uid: string) {
         return accounts.get(uid)?.displayName ?? null;
       },

@@ -25,18 +25,26 @@ export function otpEmail(displayName: string, code: string) {
  * Có đủ SMTP_* → gửi thật. Không có và NODE_ENV=development → in mã ra terminal để chạy thử với Emulator
  * (chỉ máy mình; env.ts bắt buộc SMTP_* ở production nên nhánh này không chạy trên Vercel).
  */
+function transportFor(env: Env) {
+  return nodemailer.createTransport({
+    host: env.SMTP_HOST,
+    port: env.SMTP_PORT,
+    secure: env.SMTP_PORT === 465,
+    requireTLS: true,
+    auth: { user: env.SMTP_USER, pass: env.SMTP_PASS },
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 15_000,
+  });
+}
+export async function deliver(env: Env, email: string, subject: string, text: string) {
+  if (!env.SMTP_HOST || !env.SMTP_USER || !env.SMTP_PASS || !env.MAIL_FROM)
+    throw new Error('SMTP chưa cấu hình');
+  await transportFor(env).sendMail({ from: env.MAIL_FROM, to: email, subject, text });
+}
 export function createMailer(env: Env): Mailer {
   if (env.SMTP_HOST && env.SMTP_USER && env.SMTP_PASS && env.MAIL_FROM) {
-    const transport = nodemailer.createTransport({
-      host: env.SMTP_HOST,
-      port: env.SMTP_PORT,
-      secure: env.SMTP_PORT === 465,
-      auth: { user: env.SMTP_USER, pass: env.SMTP_PASS },
-      // Một request Vercel không nên chờ SMTP quá lâu
-      connectionTimeout: 10_000,
-      greetingTimeout: 10_000,
-      socketTimeout: 15_000,
-    });
+    const transport = transportFor(env);
     const from = env.MAIL_FROM;
     return {
       async sendOtp(to, displayName, code) {

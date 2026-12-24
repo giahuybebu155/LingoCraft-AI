@@ -1,15 +1,25 @@
 import { useEffect, useState } from 'react';
 import type { HealthResponse } from '@trekmate/shared';
-import { Link } from 'react-router';
 import { api } from '../../lib/api-client';
 
 type ApiState = { kind: 'loading' } | { kind: 'ok'; version: string } | { kind: 'error' };
 
-/**
- * Trang khởi động của US-SETUP-01 (AC01): chứng minh SPA chạy và gọi được API.
- * Sẽ được thay bằng AUTH-01 (US-AUTH-01) ở story sau.
- */
+import { Link } from 'react-router';
+import { currentEmail } from '../../lib/session';
+import { dashboard } from '../../app/session';
 export function HomePage() {
+  const [profile, setProfile] = useState(false);
+  useEffect(() => {
+    let active = true;
+    void currentEmail()
+      .then((email) => {
+        if (active) setProfile(!!email);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
   const [state, setState] = useState<ApiState>({ kind: 'loading' });
 
   useEffect(() => {
@@ -23,13 +33,28 @@ export function HomePage() {
   }, []);
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-[1200px] flex-col justify-center gap-6 p-6">
-      <div className="rounded-panel bg-surface border-line border p-6 shadow-sm">
-        <p className="text-brand text-sm font-semibold tracking-wide uppercase">TrekMate</p>
-        <h1 className="mt-2 text-[28px] leading-tight font-bold">Lên kế hoạch du lịch nhóm</h1>
-        <p className="text-ink-muted mt-2">
-          Khung dự án cho Sprint 1. Màn hình đăng nhập (AUTH-01) sẽ thay trang này.
+    <main className="wrap welcome">
+      <section className="stack">
+        <small className="eyebrow">TREKMATE &nbsp; / &nbsp; DU LỊCH NHÓM</small>
+        <h1>
+          Cùng lên lịch.
+          <br />
+          <em>Cùng khám phá.</em>
+        </h1>
+        <p>
+          Từ gợi ý lịch trình đến phân công việc, cả nhóm luôn biết mình sẽ đi đâu và cần chuẩn bị
+          gì.
         </p>
+        <div className="row">
+          <Link className="btn" to={profile ? dashboard : '/auth/register'}>
+            {profile ? 'Chuyến đi của tôi' : 'Bắt đầu ngay'} &nbsp; →
+          </Link>
+          {!profile && (
+            <Link className="btn secondary" to="/auth/login">
+              Đăng nhập
+            </Link>
+          )}
+        </div>
         <p className="mt-4 text-sm" role="status" aria-live="polite">
           {state.kind === 'loading' && <span className="text-ink-muted">Đang kiểm tra API…</span>}
           {state.kind === 'ok' && (
@@ -41,14 +66,14 @@ export function HomePage() {
             <span className="text-error font-semibold">Không kết nối được API</span>
           )}
         </p>
-        {/* PUB-01-AC01: người chưa đăng nhập đi tới đăng ký */}
-        <Link
-          to="/auth/register"
-          className="bg-brand hover:bg-brand-hover rounded-control mt-6 inline-flex min-h-11 items-center px-4 font-semibold text-white"
-        >
-          Bắt đầu
-        </Link>
-      </div>
+      </section>
+      <figure>
+        <img
+          src="/bay.svg"
+          alt="Thuyền buồm giữa những đảo đá vôi trên vịnh Hạ Long lúc hoàng hôn"
+        />
+        <figcaption>Vịnh Hạ Long · Quảng Ninh</figcaption>
+      </figure>
     </main>
   );
 }

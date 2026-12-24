@@ -1,3 +1,4 @@
+import { destination } from '../../app/session';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import {
@@ -69,7 +70,13 @@ export function VerifyEmailPage() {
   }, [cooldown]);
 
   function showError(error: unknown) {
-    if (!(error instanceof ApiError)) throw error;
+    if (!(error instanceof ApiError)) {
+      setAlert({
+        tone: 'error',
+        text: 'Không thể cập nhật phiên. Hãy kiểm tra kết nối và đăng nhập lại.',
+      });
+      return;
+    }
     const left = error.details?.attemptsLeft;
     switch (error.code) {
       case 'otp-invalid':
@@ -119,7 +126,7 @@ export function VerifyEmailPage() {
         body: JSON.stringify(parsed.data),
       });
       await refreshToken(); // nhận claim active trước khi vào khu vực User
-      navigate('/app/trips', { replace: true }); // AC01 → USER-01
+      navigate(destination(), { replace: true }); // AC01 → USER-01
     } catch (error) {
       showError(error);
     } finally {

@@ -4,7 +4,7 @@ import type { AppDeps } from '../lib/deps.js';
 import { currentUser } from '../middleware/auth.js';
 import type { Guards } from '../middleware/guards.js';
 
-/** Nhóm `/me` (api-spec.md §3 #5–#7). #6, #7 thêm ở US-AUTH-07, US-AUTH-06. */
+/** Nhóm `/me` (api-spec.md §3 #5–#7). #6 và #7 ở accounts.ts. */
 export function meRouter(deps: AppDeps, guards: Guards): Router {
   const router = Router();
 
@@ -14,7 +14,7 @@ export function meRouter(deps: AppDeps, guards: Guards): Router {
     const body: MeResponse = {
       uid: user.uid,
       email: user.email,
-      displayName: await deps.accounts.getDisplayName(user.uid),
+      ...(await deps.accounts.getProfile(user.uid)),
       // Claim là nguồn sự thật (db-schema §3 users), không đọc status từ document
       status: user.status,
       role: user.role,

@@ -54,7 +54,7 @@ Tạo lại một ngày, gợi ý thay thế: chưa có US, không thiết kế.
 | Nhiệt độ | 0.4 | [PROP] |
 | Timeout gọi Gemini | 20 giây, huỷ request khi quá | NFR-01 [PROP chia thời gian] |
 | Thử lại | Tối đa 1 lần khi sai schema, chỉ nếu còn ≥ 12 giây | [PROP] |
-| SDK | `@google/genai` cho Node.js | [TBD: kiểm tra phiên bản khi tích hợp] |
+| SDK | REST generateContent qua fetch của Node.js, JSON Schema từ Zod | [PROP] Kiểm tra với model của nhóm trước khi phát hành |
 | Khoá | `GEMINI_API_KEY` chỉ ở biến môi trường của API | requirements-contract §6 |
 
 ## 3. Đầu vào
@@ -182,7 +182,7 @@ Trừ lượt bằng transaction trên `aiUsage/{uid_yyyymmdd}` **trước** khi
 
 ## 8. Chi phí, cache, log
 
-- Cache: tìm `aiRequests` cùng `tripId` + `inputHash`, `status = succeeded`, trong 24 giờ (US-SETUP-03-AC03).
+- Cache theo người tạo, chuyến và đầu vào chuẩn hoá trong 24 giờ (US-SETUP-03-AC03). Tái sử dụng bản xem trước thành công. Nếu đã áp dụng, yêu cầu mới tạo bản xem trước từ kết quả cũ, giữ mốc hết hạn ban đầu và vẫn hỏi trước khi thay lịch. Gửi lại cùng `Idempotency-Key` trả về yêu cầu gốc.
 - Log mỗi lần gọi (NFR-12): `requestId`, `uid`, `tripId`, `model`, `promptVersion`, `durationMs`, số token vào/ra nếu API trả, số hoạt động, tỷ lệ verified, `errorCode`. Không log prompt và kết quả đầy đủ.
 - Số liệu demo GĐ5: p95 thời gian (NFR-01), tỷ lệ verified (NFR-03), số lượt / ngày và chi phí ước tính (NFR-06).
 

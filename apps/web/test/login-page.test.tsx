@@ -46,7 +46,7 @@ function fillAndSubmit(email = 'an.sv@example.test', password = 'Matkhau2026') {
 
 describe('AUTH-01 Đăng nhập', () => {
   it('TC-AUTH-01-08 (AC01): tài khoản active → vào USER-01', async () => {
-    mockApi([200, me('active')], [200, me('active')]);
+    mockApi([200, me('active')], [200, me('active')], [200, []]);
     renderAt('/auth/login');
     fillAndSubmit();
     expect(await screen.findByText('Bạn chưa có chuyến nào')).toBeInTheDocument();
@@ -55,7 +55,7 @@ describe('AUTH-01 Đăng nhập', () => {
 
   it('TC-AUTH-01-09 (AC01): mở /app/trips khi chưa đăng nhập → AUTH-01, đăng nhập xong quay lại đúng đường dẫn', async () => {
     vi.mocked(currentEmail).mockResolvedValueOnce(null);
-    mockApi([200, me('active')], [200, me('active')]);
+    mockApi([200, me('active')], [200, me('active')], [200, []]);
     renderAt('/app/trips?tab=past');
     expect(await screen.findByRole('heading', { name: 'Đăng nhập' })).toBeInTheDocument();
     fillAndSubmit();
@@ -98,7 +98,7 @@ describe('AUTH-01 Đăng nhập', () => {
     expect(
       await screen.findByRole('heading', { name: 'Tài khoản đã bị khoá' }),
     ).toBeInTheDocument();
-    expect(signOut).toHaveBeenCalled();
+    expect(signOut).toHaveBeenCalledTimes(1);
   });
 
   it('TC-AUTH-01-14 (AUTH-01-AC01, AC02): email sai định dạng → lỗi tại trường, không gửi; bấm lặp chỉ đăng nhập một lần', async () => {
@@ -121,7 +121,7 @@ describe('AUTH-01 Đăng nhập', () => {
   });
 
   it('TC-AUTH-01-15: Đăng xuất ở USER-01 → về AUTH-01', async () => {
-    mockApi([200, me('active')]);
+    mockApi([200, me('active')], [200, []]);
     renderAt('/app/trips');
     fireEvent.click(await screen.findByRole('button', { name: 'Đăng xuất' }));
     expect(await screen.findByRole('heading', { name: 'Đăng nhập' })).toBeInTheDocument();
@@ -141,4 +141,39 @@ describe('AUTH-01 Đăng nhập', () => {
       expect(safeNextPath(bad)).toBe('/app/trips');
     }
   });
+});
+
+it('TC-AUTH-05-01: hết phiên → thông báo → đăng nhập → trở về sở thích', async () => {
+  mockApi(
+    [401, { error: { code: 'session-expired', message: 'Phiên đã hết hạn.' } }],
+    [200, me('active')],
+    [200, me('active')],
+  );
+  renderAt('/app/preferences');
+  expect(await screen.findByRole('heading', { name: 'Phiên đăng nhập đã hết hạn' })).toBeVisible();
+  fireEvent.click(screen.getByRole('link', { name: 'Về trang đăng nhập' }));
+  fillAndSubmit();
+  expect(await screen.findByRole('heading', { name: 'Sở thích của bạn' })).toBeVisible();
+});
+
+it('TC-AUTH-05-02: bị khóa khi gửi lại mã → rời màn xác minh', async () => {
+  mockApi([403, { error: { code: 'account-locked', message: 'Đã khoá.' } }]);
+  renderAt('/auth/verify-email');
+  fireEvent.click(await screen.findByRole('button', { name: 'Gửi lại mã' }));
+  expect(await screen.findByRole('heading', { name: 'Tài khoản đã bị khoá' })).toBeVisible();
+  expect(screen.queryByRole('button', { name: 'Xác thực' })).toBeNull();
+});
+
+it('TC-COLLAB-01-08: khách đăng nhập xong quay lại đúng lời mời', async () => {
+  vi.mocked(currentEmail).mockResolvedValueOnce(null);
+  const calls = mockApi(
+    [200, me('active')],
+    [200, me('active')],
+    [404, { error: { code: 'not-found', message: 'Lời mời không còn.' } }],
+  );
+  renderAt('/invite/abc123');
+  await screen.findByRole('heading', { name: 'Đăng nhập' });
+  fillAndSubmit();
+  await screen.findByRole('alert');
+  expect(calls.mock.calls.at(-1)?.[0]).toBe('/api/v1/invites/abc123');
 });

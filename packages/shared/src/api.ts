@@ -1,3 +1,4 @@
+import type { Preferences } from './mvp.js';
 import type { AccountRole, AccountStatus } from './domain.js';
 
 /** Kiểu request/response theo 04-architecture/api-spec.md. Thêm dần theo từng story. */
@@ -12,7 +13,9 @@ export interface HealthResponse {
 }
 
 /** Endpoint #5 `GET /me` — US-AUTH-01, US-AUTH-05. `status`, `role` lấy từ custom claim (nguồn sự thật). */
-export interface MeResponse {
+export interface MeResponse extends Partial<Preferences> {
+  phone?: string;
+  avatarUrl?: string;
   uid: string;
   email: string | null;
   displayName: string | null;

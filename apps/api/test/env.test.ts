@@ -108,3 +108,15 @@ describe('US-AUTH-02 — biến SMTP', () => {
     expect(loadEnv({ ...prod, ...SMTP }).MAIL_FROM).toBe(SMTP.MAIL_FROM);
   });
 });
+
+it('TC-SETUP-02-23: từ chối Firestore Emulator riêng lẻ ở production', () => {
+  expect(() =>
+    loadEnv({
+      ...SMTP,
+      WEB_ORIGIN: 'https://demo.example.test',
+      NODE_ENV: 'production',
+      FIREBASE_SERVICE_ACCOUNT: '{"project_id":"demo-trekmate"}',
+      FIRESTORE_EMULATOR_HOST: '127.0.0.1:8080',
+    }),
+  ).toThrow(/FIRESTORE_EMULATOR_HOST/);
+});
