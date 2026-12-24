@@ -36,6 +36,7 @@ Loại: **U** unit · **I** integration API (phụ thuộc giả) · **E** integ
 | TC-SETUP-01-10 | US-SETUP-01-AC01 | T | Trên URL Vercel: trang chủ và `/api/v1/health` thành công | — | ⏳ chờ tạo project Vercel |
 | TC-SETUP-01-11, -12 | US-SETUP-01-AC03 | I | Thiếu `SMTP_HOST` hoặc service account sai JSON → dừng khởi động, log máy chủ chỉ nêu tên biến | `apps/api/test/entry.test.ts` | ✅ |
 | TC-SETUP-01-13, -14 | US-SETUP-01-AC01 | U, I | Chỉ `src/index.ts` là ứng viên entry và có import trực tiếp từ `express`. Đủ biến production → app export mặc định trả 200 tại `/api/v1/health` | `apps/api/test/entry.test.ts` | ✅ |
+| TC-SETUP-01-15 | US-SETUP-01-AC01 | I | Mọi thư viện của API nạp được khi tắt `require()` module ESM, giống runtime của Vercel | `apps/api/test/entry.test.ts` | ✅ |
 | TC-SYS-01-01 | US-SYSTEM-01 (một phần) | C | Đường dẫn lạ → SYS-01 trạng thái 404 | `apps/web/test/routes.test.tsx` | ✅ |
 | TC-SETUP-02-01 | US-SETUP-02-AC01 | I | Thiếu header Authorization → 401 `unauthenticated` | `apps/api/test/guards.test.ts` | ✅ |
 | TC-SETUP-02-02 | US-SETUP-02-AC01 | I | Header sai dạng, token hỏng → 401 `unauthenticated`, không có dữ liệu | `apps/api/test/guards.test.ts` | ✅ |

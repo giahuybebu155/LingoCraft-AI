@@ -113,6 +113,7 @@ Ghi kết quả (ngày, người chạy, đạt hay không, ảnh chụp nếu l
 | Triệu chứng | Nguyên nhân | Cách sửa |
 |---|---|---|
 | `<api>/api/v1/health` báo 500 `FUNCTION_INVOCATION_FAILED` | (1) Code trước PR #12: Vercel chọn nhầm `src/app.ts` làm entry. (2) Thiếu hoặc sai biến môi trường: API dừng khởi động (US-SETUP-01-AC03) | Sync fork lên `main` mới rồi Redeploy. Vẫn lỗi thì mở **Logs** của project api, tìm dòng `Thiếu hoặc sai biến môi trường: …`, thêm hoặc sửa đúng các biến được nêu tên, **Redeploy** (biến mới chỉ có hiệu lực sau khi deploy lại) |
+| Logs của api báo `ERR_REQUIRE_ESM … jose … jwks-rsa` | Runtime của Vercel không cho thư viện CommonJS `require()` module ESM; `jwks-rsa` (đi kèm `firebase-admin`) kéo bản `jose` chỉ có ESM | Đã giữ `jose` 5 cho `jwks-rsa` bằng `overrides` ở `package.json` gốc. Không xoá mục này khi nâng `firebase-admin`; TC-SETUP-01-15 kiểm |
 | Web báo "Không kết nối được API" | `apps/web/vercel.json` trỏ sai domain api, fork chưa Sync, hoặc api chưa deploy xong | Kiểm `apps/web/vercel.json` trên `main`, mở thẳng `<api>/api/v1/health` |
 | Đăng ký báo "Tài khoản đã tạo nhưng chưa gửi được…" | Sai `SMTP_USER` / `SMTP_PASS`, hoặc chưa bật xác minh 2 bước | Tạo lại App Password, sửa biến, Redeploy api; bấm **Gửi lại mã** sau đó |
 | Đăng ký báo "Hệ thống đang gặp sự cố" | Service account sai project, hoặc chưa tạo Firestore | Xem **Logs** của project api; kiểm `FIREBASE_SERVICE_ACCOUNT` đúng `trekmate-prod` |

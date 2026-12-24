@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import request from 'supertest';
@@ -70,6 +71,27 @@ describe('Entry Vercel', () => {
       stubProd();
       const { default: app } = await import('../src/index.js');
       expect((await request(app).get('/api/v1/health')).status).toBe(200);
+    },
+  );
+
+  // Lỗi 24/12/2026: jwks-rsa (của firebase-admin) require() bản jose chỉ có ESM. Node trên máy cho phép,
+  // còn runtime của Vercel thì không → ERR_REQUIRE_ESM, mọi request 500. Cờ bên dưới tắt require(ESM)
+  // để máy và CI giống Vercel. Bản jose có CommonJS được giữ bằng "overrides" ở package.json gốc.
+  it(
+    'TC-SETUP-01-15: mọi thư viện của API nạp được khi runtime không hỗ trợ require(ESM)',
+    { timeout: 30_000 },
+    () => {
+      const pkg = JSON.parse(readFileSync(`${root}package.json`, 'utf8')) as {
+        dependencies: Record<string, string>;
+      };
+      const names = Object.keys(pkg.dependencies).flatMap((name) =>
+        name === 'firebase-admin' ? [`${name}/app`, `${name}/auth`, `${name}/firestore`] : [name],
+      );
+      const code = names.map((name) => `await import(${JSON.stringify(name)});`).join('');
+      const args = ['--no-experimental-require-module', '--input-type=module', '-e', code];
+      expect(() =>
+        execFileSync(process.execPath, args, { cwd: root, stdio: 'pipe' }),
+      ).not.toThrow();
     },
   );
 
