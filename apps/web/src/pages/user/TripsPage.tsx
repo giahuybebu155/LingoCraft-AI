@@ -170,7 +170,12 @@ export function TripForm({ trip, done }: { trip?: Trip; done?: () => void }) {
     <form
       noValidate
       className="stack card"
-      onChange={(e) => action.clearField((e.target as unknown as HTMLInputElement).name)}
+      onChange={(e) => {
+        const { name } = e.target as unknown as HTMLInputElement;
+        action.clearField(name);
+        // Lỗi "ngày về trước ngày đi" nằm ở ô Ngày về nhưng có thể sửa bằng ô Ngày đi
+        if (name === 'startDate') action.clearField('endDate');
+      }}
       onSubmit={(e) => {
         e.preventDefault();
         const data = values(e.currentTarget);
@@ -268,7 +273,16 @@ export function InvitePage() {
   const { value, error, retry } = useLoad<Invitation>(path);
   const action = useAction();
   const navigate = useNavigate();
-  if (error) return <Notice error={error} retry={retry} />;
+  if (error) {
+    // Lời mời sai, hết hạn hoặc đã thu hồi: thử lại không giúp gì
+    const gone = error.status === 404 || error.status === 410;
+    return (
+      <div className="narrow stack">
+        <Notice error={error} retry={gone ? undefined : retry} />
+        <Link to={dashboard}>← Chuyến đi của tôi</Link>
+      </div>
+    );
+  }
   if (!value) return <Loading />;
   if (value.joinedTripId) return <Navigate replace to={dashboard + '/' + value.joinedTripId} />;
   return (

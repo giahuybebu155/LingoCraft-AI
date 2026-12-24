@@ -62,9 +62,9 @@ export type Invitation = Pick<TripInput, 'name' | 'startDate' | 'endDate'> & {
 };
 export const taskSchema = z.object({
   title: text(120),
-  description: z.string().trim().max(1000).optional(),
+  description: z.string().trim().max(1000, 'Nội dung quá dài.').optional(),
   assigneeId: idSchema.nullable().optional(),
-  dueDate: z.iso.date().nullable().optional(),
+  dueDate: z.iso.date('Chọn ngày hợp lệ.').nullable().optional(),
 });
 export const taskPatch = taskSchema
   .partial()
@@ -78,12 +78,19 @@ export type Task = z.infer<typeof taskSchema> & {
 };
 export const timeSchema = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 export const itemSchema = z.object({
-  day: z.int().positive(),
+  day: z.int('Chọn ngày trong chuyến đi.').positive('Chọn ngày trong chuyến đi.'),
   title: text(120),
-  placeName: z.string().trim().max(200).optional(),
+  placeName: z.string().trim().max(200, 'Nội dung quá dài.').optional(),
   startTime: timeSchema.nullish(),
-  durationMin: z.int().positive().max(1440).nullish(),
-  estimatedCost: z.int().nonnegative().nullish(),
+  durationMin: z
+    .int('Thời lượng phải là số nguyên.')
+    .positive('Thời lượng phải lớn hơn 0.')
+    .max(1440, 'Tối đa 1440 phút (24 giờ).')
+    .nullish(),
+  estimatedCost: z
+    .int('Chi phí phải là số nguyên.')
+    .nonnegative('Chi phí không được âm.')
+    .nullish(),
 });
 export type Activity = z.infer<typeof itemSchema> & {
   order: number;
@@ -92,6 +99,22 @@ export type Activity = z.infer<typeof itemSchema> & {
   location?: { lat: number; lng: number };
   source: 'ai' | 'manual';
 };
+/**
+ * US-PLAN-02-AC05: hai hoạt động cùng ngày có chồng giờ không.
+ * Không có giờ bắt đầu thì không tính; không có thời lượng thì coi như một thời điểm.
+ */
+export function timesOverlap(
+  a: Pick<Activity, 'startTime' | 'durationMin'>,
+  b: Pick<Activity, 'startTime' | 'durationMin'>,
+) {
+  if (!a.startTime || !b.startTime) return false;
+  const minutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
+  const [startA, startB] = [minutes(a.startTime), minutes(b.startTime)];
+  if (startA === startB) return true;
+  return startA < startB
+    ? startB < startA + (a.durationMin ?? 0)
+    : startA < startB + (b.durationMin ?? 0);
+}
 export type Item = Activity & { id: string };
 export const orderSchema = z.object({ itemIds: z.array(idSchema).min(1).max(200) });
 export const planSchema = preferencesSchema.extend({
