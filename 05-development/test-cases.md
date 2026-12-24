@@ -98,6 +98,8 @@ Loại: **U** unit · **I** integration API (phụ thuộc giả) · **E** integ
 | TC-TRIP-02-09 | US-TRIP-02-AC03, DEF-06 | U | Lỗi trong schema tạo chuyến đều là tiếng Việt | `packages/shared/test/mvp.test.ts` | ✅ |
 | TC-TRIP-03-05…07 | US-TRIP-03-AC01…03, DEF-03, DEF-08 | C | Chưa có hoạt động → "Chưa có lịch trình"; ngân sách lỗi chỉ báo ở vùng ngân sách, Quyết toán và VietQR báo lỗi kèm Thử lại | `apps/web/test/trip-pages.test.tsx` | ✅ |
 | TC-TRIP-02-10 | US-TRIP-02-AC02 | C | Sửa ngày đi cũng xoá lỗi ở ô Ngày về | `apps/web/test/mvp.test.tsx` | ✅ |
+| TC-TRIP-02-11 | US-TRIP-02-AC02, DEF-35 | C | Lưu ngày chuyến xong, form chỉ đóng khi thông tin mới đã tải | `apps/web/test/trip-pages.test.tsx` | ✅ |
+| TC-TRIP-03-08 | US-TRIP-03, US-SETUP-02, DEF-35 | C | Hai lần tải chuyến trả lời lệch thứ tự: không hiện lại bản cũ, mất quyền xem thì không hiện lại chuyến | `apps/web/test/trip-pages.test.tsx` | ✅ |
 | TC-PLAN-02-09, -11 | US-PLAN-02-AC04, AC05, DEF-09 | C | Tên trống, thời lượng sai báo tại trường; cảnh báo trùng giờ theo ngày sẽ lưu | `apps/web/test/trip-pages.test.tsx` | ✅ |
 | TC-PLAN-02-10 | US-PLAN-02-AC05, DEF-10 | U | Chồng giờ tính theo thời lượng, liền kề thì không cảnh báo | `packages/shared/test/mvp.test.ts` | ✅ |
 | TC-PLAN-01-10 | US-PLAN-01, US-SETUP-03, DEF-12 | E | Yêu cầu AI khác đầu vào khi đang chạy → 409 `ai-in-progress`, không trừ lượt; cùng đầu vào thì dùng chung | `apps/api/test/emulator/mvp.emulator.test.ts` | ✅ |
@@ -114,6 +116,7 @@ Loại: **U** unit · **I** integration API (phụ thuộc giả) · **E** integ
 | TC-PLAN-01-21 | US-PLAN-01-AC01, DEF-34 | U | Gửi số hoạt động tối thiểu theo nhịp độ; ngày thiếu thì xin lại đúng một lần, log ghi lý do | `apps/api/test/gemini.test.ts` | ✅ |
 | TC-PLAN-01-22 | US-PLAN-01-AC01, DEF-34 | U | Lần xin lại vẫn thiếu, 503, sai schema hoặc quá giờ: trả lịch của lần đầu | `apps/api/test/gemini.test.ts` | ✅ |
 | TC-PLAN-01-23 | US-PLAN-01-AC01, DEF-34 | U | Cùng một nơi viết khác dấu, chữ hoa hoặc địa chỉ thì chỉ giữ lần đầu | `apps/api/test/gemini.test.ts` | ✅ |
+| TC-SETUP-03-03 | US-SETUP-03-AC03 | E | Đổi model hoặc phiên bản prompt thì không dùng lại lịch cũ trong 24 giờ | `apps/api/test/emulator/mvp.emulator.test.ts` | ✅ |
 | TC-COLLAB-01-09, -10 | US-COLLAB-01-AC01, AC05, DEF-14, DEF-15 | C | Lời mời đã thu hồi có đường về; link mời ghi "Hiệu lực đến" | `apps/web/test/trip-pages.test.tsx` | ✅ |
 | TC-COLLAB-03-07, -08 | US-COLLAB-03-AC03, AC06, DEF-11, DEF-13 | C | Mobile chọn từng trạng thái; nhiều việc cùng giữ nhãn "Chưa lưu"; hạn dạng dd/mm/yyyy | `apps/web/test/trip-pages.test.tsx` | ✅ |
 | TC-COLLAB-04-07 | US-COLLAB-04-AC02 | C | Tên công việc trống báo tại trường, không gọi API | `apps/web/test/trip-pages.test.tsx` | ✅ |
