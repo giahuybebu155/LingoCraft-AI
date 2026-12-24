@@ -4,7 +4,7 @@
 
 **Từ viết tắt trong file:** SDLC (vòng đời phát triển phần mềm), US (câu chuyện người dùng), AC (tiêu chí chấp nhận), PR (yêu cầu gộp), DEC (quyết định). Xem [thuật ngữ](../00-ai-harness/glossary.md).
 
-TrekMate giúp nhóm du lịch tự lên lịch, giao việc và quyết toán. Tính đến 25/12/2026, bản trên `main` có [29 US và 140 AC](./phieu-nhom.xlsx) trong phạm vi rà soát, [204 bài kiểm thử tự động đạt](../06-release/test-report.md). Số liệu trên mô tả hồ sơ và kiểm thử kỹ thuật. UAT và ngày phát hành còn trống.
+TrekMate giúp nhóm du lịch tự lên lịch, giao việc và quyết toán. Tính đến 25/12/2026, bản trên `main` có [29 US và 140 AC](./phieu-nhom.xlsx) trong phạm vi rà soát, [209 bài kiểm thử tự động đạt](../06-release/test-report.md). Số liệu trên mô tả hồ sơ và kiểm thử kỹ thuật. UAT và ngày phát hành còn trống.
 
 ## 1. Sản phẩm
 
@@ -16,7 +16,7 @@ Bản đề xuất v1.0.0 chưa gắn thẻ. [Ghi chú](../06-release/release-no
 
 ### Kịch bản trình diễn 3 phút
 
-Dùng hai cửa sổ và chuyến Huế đã chuẩn bị. Đổi sang video nếu mất mạng. Video quay các màn đã có dữ liệu trên Cloud, không ghi thao tác chuyển tiền hay phản hồi của người dùng thật.
+Dùng hai cửa sổ và chuyến Huế đã chuẩn bị. Đổi sang video nếu mất mạng. Video quay các màn đã có dữ liệu trên môi trường thử với Firebase Emulator, không ghi thao tác chuyển tiền hay phản hồi của người dùng thật.
 
 | Thời gian | Người trình diễn thực hiện | Điều khán giả kiểm tra |
 |---|---|---|
@@ -51,9 +51,9 @@ Dùng hai cửa sổ và chuyến Huế đã chuẩn bị. Đổi sang video n�
 | 18 | T3 | Initial working application | [PR #3](https://github.com/huukhanhh/LingoCraft-AI/pull/3) · [Bằng chứng](../05-development/test-cases.md) | Có | Ứng dụng ban đầu trên máy phát triển |
 | 19 | T3 | Pull Requests and code review records | [Trao đổi PR #12](https://github.com/huukhanhh/LingoCraft-AI/pull/12#issuecomment-7993783328) | Có | Review bằng bình luận, chưa có lượt duyệt chính thức trên GitHub |
 | 20 | T4 | Core MVP features | [PR #13](https://github.com/huukhanhh/LingoCraft-AI/pull/13) | Có | Có mã chạy thử ba phân hệ |
-| 21 | T4 | Integrated frontend and backend | [Web](../apps/web/src/) · [API](../apps/api/src/) · [Luồng thử](../06-release/test-report.md) | Có | Kiểm tích hợp trên Cloud |
+| 21 | T4 | Integrated frontend and backend | [Web](../apps/web/src/) · [API](../apps/api/src/) · [Luồng thử](../06-release/test-report.md) | Có | Kiểm tích hợp trên Firebase Emulator và CI |
 | 22 | T4 | Test Cases and Test Data | [Ca kiểm thử](../05-development/test-cases.md) · [Dữ liệu AI](../apps/api/test/fixtures/ai/) | Có | Có dữ liệu thử |
-| 23 | T4 | Unit and Integration Test Results | [CI](https://github.com/huukhanhh/LingoCraft-AI/actions/runs/51629328212) · [Kết quả](../06-release/test-report.md) | Có | 204/204 |
+| 23 | T4 | Unit and Integration Test Results | [CI](https://github.com/huukhanhh/LingoCraft-AI/actions/runs/51631873141) · [Kết quả](../06-release/test-report.md) | Có | 209/209 |
 | 24 | T4 | Updated technical documentation | [Kỹ thuật](../05-development/README.md) · [Cấu hình](../05-development/deploy-vercel.md) | Có | Ghi cả chênh lệch cần phản hồi |
 | 25 | T5 | Test Execution Report | [Báo cáo](../06-release/test-report.md) | Một phần | Đã chạy trên môi trường giả lập. Còn kiểm trên web thật |
 | 26 | T5 | Defect Log | [Nhật ký lỗi](../06-release/defect-log.md) | Có | 35 lỗi được truy vết |
