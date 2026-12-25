@@ -164,6 +164,7 @@ Loại: **U** unit · **I** integration API (phụ thuộc giả) · **E** integ
 | TC-WEB-API-02 | api-spec §5 | C | Lỗi đúng dạng → `ApiError` giữ `code`, trường thêm | `apps/web/test/api-client.test.ts` | ✅ |
 | TC-WEB-API-03 | api-spec §5 | C | Mã lạ hoặc mất mạng → `internal` | `apps/web/test/api-client.test.ts` | ✅ |
 | TC-SHARED-01…03 | api-spec §5 | U | Mã lỗi viết thường gạch nối, HTTP 4xx/5xx, `isErrorCode` | `packages/shared/test/errors.test.ts` | ✅ |
+| TC-PRINT-01-01…06 | F-S2-08, DEC-20 | C | Link "In hoặc lưu PDF" hiện cho mọi thành viên; trang in đủ thông tin chuyến và mọi ngày theo thứ tự; bấm In gọi `window.print()`; ngày trống ghi "Chưa có hoạt động"; chuyến chưa có lịch có link quay về Lịch trình; CSS `@media print` khổ A4, ẩn điều hướng và chống cắt đôi hoạt động | `apps/web/test/print-page.test.tsx` | ✅ |
 
 ### 2.1. Đối chiếu các luồng trên nhánh feat/trekmate-mvp-integration
 
@@ -207,6 +208,7 @@ Các nhóm dưới đây trỏ tới bài kiểm thử cụ thể. Một bài t�
 | 25/12/2026 | Bản đồ OpenStreetMap (DEC-15) | như trên, thêm Chromium 360 và 1280 px với Nominatim, ảnh bản đồ giả | Lint, typecheck, build xanh. Test: shared 16/16, api 129/129, web 114/114 (259/259); Emulator 39/39. Lịch 12 địa điểm tìm xong sau khoảng 18 giây, không tràn ngang |
 | 25/12/2026 | Lịch AI đã tạo (DEC-16) | như trên, thêm Chromium 360 và 1280 px | Lint, typecheck, build xanh. Test: shared 16/16, api 129/129, web 117/117 (262/262); Emulator 40/40. Hết lượt, mở lịch cũ và áp dụng lại được, không tràn ngang |
 | 25/12/2026 | Link chỉ để xem (FR-34, DEC-17) | như trên, Chromium 360 và 1280 px | Lint, typecheck, build xanh. Test: shared 16/16, api 129/129, web 121/121 (tổng 266), Emulator 41/41. Đi tay: tạo, sao chép, khách mở, tắt link |
+| 25/12/2026 | In hoặc lưu PDF lịch trình (`feat/f-s2-08-in-lich-trinh`, F-S2-08, DEC-20) | `npm run lint && npm run typecheck && npm test && npm run build`, `npx prettier --check .` | Lint, format, typecheck, build xanh. Test: shared 16/16, api 134/134, web 130/130 (tổng 280/280) |
 
 SMTP, Gemini, Nominatim và ảnh bản đồ dùng dữ liệu hoặc dịch vụ mô phỏng. Đã kiểm tra cả trường hợp bản đồ không tải được. Chưa gửi thư thật, đo chất lượng lịch AI thật, xác minh QR bằng ngân hàng, deploy hay UAT.
 
