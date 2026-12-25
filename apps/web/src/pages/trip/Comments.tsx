@@ -42,13 +42,14 @@ export function Comments() {
   const remove = useAction();
   const textError = submit.error?.details?.fields?.text;
 
-  const drop = (row: TripComment) =>
-    remove.run(async () => {
-      if (!confirm('Xoá bình luận này?')) return;
+  const drop = (row: TripComment) => {
+    if (!confirm('Xoá bình luận này?')) return;
+    void remove.run(async () => {
       await write(endpoint + '/' + row.id, undefined, 'DELETE');
       retry();
       focusLater('binh-luan');
     });
+  };
 
   return (
     <section className="stack gap-4" aria-labelledby="binh-luan">
