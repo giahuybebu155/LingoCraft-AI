@@ -33,6 +33,7 @@ trips/{tripId}                      Trip
   members/{uid}                     TripMember
   items/{itemId}                    ItineraryItem
   tasks/{taskId}                    Task
+  comments/{commentId}              Comment (bình luận chuyến, đọc/ghi qua API)
   budget/main                       Budget (một document)
   expenses/{expenseId}              Expense
   settlements/latest                Settlement (bản mới nhất)
@@ -200,6 +201,18 @@ interface Task {
 }
 ```
 
+### `trips/{tripId}/comments/{commentId}` — Bình luận chuyến đi (F-S2-07, DEC-21)
+- **US:** F-S2-07 · **Ai ghi:** API · **Client đọc:** qua API (`GET /trips/:tripId/comments`), không sửa `firestore.rules`
+
+```ts
+interface Comment {
+  id: string;
+  authorId: string;             // uid lấy từ ID token, không nhận từ client
+  text: string;                 // 1–500 ký tự
+  createdAt: Timestamp;
+}
+```
+
 ### `trips/{tripId}/budget/main` — Budget
 - **US:** US-BUDGET-01, US-BUDGET-02 · **Ai ghi:** API
 
@@ -321,6 +334,7 @@ interface AdminAuditLog {
 | USER-01 Chuyến của tôi | `trips` where `memberIds` array-contains uid, order by `startDate` desc | Composite: `memberIds` (array-contains) + `startDate` desc |
 | TRIP-04 Lịch trình | `trips/{id}/items` order by `day`, `order` | Composite: `day` asc + `order` asc |
 | TRIP-09 Checklist | `trips/{id}/tasks` order by `createdAt` | Single-field (mặc định) |
+| TRIP-01 Bình luận | `trips/{id}/comments` order by `createdAt` desc, limit 50 | Single-field (mặc định) |
 | BUD-03 Khoản chi | `trips/{id}/expenses` order by `date` desc | Single-field (mặc định) |
 | ADMIN-02 Tìm tài khoản | `users` where `email` == q hoặc `displayName` >= q | Single-field (mặc định) |
 | Giới hạn lượt AI | get `aiUsage/{uid_yyyymmdd}` | — |
@@ -339,6 +353,7 @@ Client **không có quyền ghi** collection nào; mọi ghi qua API (Admin SDK)
 | `invites` | ✗ (xem qua API) | Organizer tạo, thu hồi | hết hạn 7 ngày (A-4) |
 | `items` | active và thành viên | Organizer (A-1) | BR-11: `location` chỉ từ OpenStreetMap |
 | `tasks` | active và thành viên | thành viên tạo; sửa nếu là người tạo, người được giao, hoặc Organizer (A-1) | BR-09 |
+| `comments` | ✗ (đọc qua API `GET /trips/:tripId/comments`) | thành viên viết; người viết hoặc Organizer xoá | F-S2-07, DEC-21; không trả ở `/shared/:code` |
 | `budget` | active và thành viên | Organizer (A-9) | tổng tỷ lệ = 100 |
 | `expenses` | active và thành viên | thành viên tạo; người tạo hoặc Organizer sửa, xoá (A-10) | BR-04, BR-09; đánh dấu settlement `stale` (BR-06) |
 | `settlements` | active và thành viên | thành viên bấm tính (A-11) | BR-05 |
