@@ -22,6 +22,8 @@ interface StoredPlan {
   cacheOriginAt?: Timestamp;
   model: string;
   promptVersion: string;
+  /** Places đã trả lời cho mọi địa điểm. False hoặc thiếu: chưa có khoá, khoá sai hoặc Places lỗi. */
+  placesChecked?: boolean;
   input: PlanInput;
   status: PlanResponse['status'] | 'failed';
   preview?: Activity[];
@@ -40,6 +42,7 @@ export function plans(ctx: RouteContext, trip: DocumentReference, uid: string) {
   const requests = db.collection('aiRequests');
   const { env, logger } = ctx;
   const model = env.GEMINI_MODEL ?? '';
+  const hasPlaces = !!env.PLACES_API_KEY;
   function scoped(data: StoredPlan) {
     if (data.tripId !== trip.id || data.uid !== uid)
       throw new AppError('not-found', 'Không tìm thấy đề xuất.');
@@ -92,15 +95,24 @@ export function plans(ctx: RouteContext, trip: DocumentReference, uid: string) {
           );
         }
 
-        const matches = history.filter(
-          (old) =>
-            old.inputHash === inputHash &&
-            old.preview &&
-            // Đổi prompt hoặc model thì lịch cũ không còn đại diện cho kết quả sẽ nhận được.
-            old.promptVersion === promptVersion &&
-            old.model === model &&
-            start - (old.cacheOriginAt ?? old.createdAt).toMillis() < 86400000,
-        );
+        const matches = history
+          .filter(
+            (old) =>
+              old.inputHash === inputHash &&
+              old.preview &&
+              // Đổi prompt hoặc model thì lịch cũ không còn đại diện cho kết quả sẽ nhận được.
+              old.promptVersion === promptVersion &&
+              old.model === model &&
+              // Vừa có khoá Places, hoặc vừa sửa khoá sai, thì tạo lại để địa điểm có vị trí trên bản đồ.
+              (!hasPlaces || old.placesChecked) &&
+              start - (old.cacheOriginAt ?? old.createdAt).toMillis() < 86400000,
+          )
+          // Ưu tiên lịch có đủ vị trí, rồi tới lịch mới nhất: đúng lịch người dùng vừa xem.
+          .sort(
+            (a, b) =>
+              Number(b.placesChecked ?? false) - Number(a.placesChecked ?? false) ||
+              b.createdAt.toMillis() - a.createdAt.toMillis(),
+          );
         const preview = matches.find((old) => old.status === 'succeeded');
         if (preview) return { cached: response(preview) };
         const applied = matches.find((old) => old.status === 'applied');
@@ -117,6 +129,7 @@ export function plans(ctx: RouteContext, trip: DocumentReference, uid: string) {
             preview: applied.preview,
             model: applied.model,
             promptVersion: applied.promptVersion,
+            placesChecked: applied.placesChecked ?? false,
             createdAt: Timestamp.now(),
             cacheOriginAt: applied.cacheOriginAt ?? applied.createdAt,
           };
@@ -148,20 +161,24 @@ export function plans(ctx: RouteContext, trip: DocumentReference, uid: string) {
       });
       if (reservation.cached) return reservation.cached;
       const fields = { uid, tripId: trip.id, requestId: ref.id, model, promptVersion };
+      let placesChecked = hasPlaces;
       try {
         const { preview, ...stats } = await generate(
           reservation.input,
           env,
           ctx.deps.fetch ?? fetch,
-          (call) =>
-            logger.log(
-              call.status === 'failed' || call.status === 'timeout' ? 'warn' : 'info',
-              'places-search',
-              { requestId: ref.id, tripId: trip.id, ...call },
-            ),
+          (call) => {
+            const answered = call.status === 'matched' || call.status === 'not-found';
+            placesChecked &&= answered;
+            logger.log(answered ? 'info' : 'warn', 'places-search', {
+              requestId: ref.id,
+              tripId: trip.id,
+              ...call,
+            });
+          },
         );
         const durationMs = Date.now() - start;
-        await ref.update({ status: 'succeeded', preview, durationMs });
+        await ref.update({ status: 'succeeded', preview, durationMs, placesChecked });
         logger.log('info', 'ai-plan', {
           ...fields,
           durationMs,
