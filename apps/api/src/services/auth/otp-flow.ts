@@ -42,7 +42,11 @@ export async function verifyOtp(
         { attemptsLeft: 0 },
       );
     case 'ok':
-      await accounts.activate(user.uid);
+      if (!(await accounts.activate(user.uid)))
+        throw new AppError(
+          'forbidden',
+          'Email của tài khoản đã thay đổi sau khi đăng ký. Hãy đăng ký lại.',
+        );
       logger.log('info', 'Xác minh email thành công', { uid: user.uid });
       return { status: 'active' };
   }
@@ -56,7 +60,15 @@ export async function resendOtp(
   now: Date = new Date(),
 ): Promise<ResendOtpResponse> {
   if (user.status === 'active') return { retryAfterSec: 0 }; // không còn gì để xác minh
-  if (!user.email) throw new AppError('validation-failed', 'Tài khoản chưa có email.');
+  if (user.google) {
+    // Phiên Google bị ngắt giữa chừng: không cần mã, đăng nhập Google lại là xong (FR-33)
+    throw new AppError(
+      'validation-failed',
+      'Tài khoản Google không cần mã. Hãy về trang đăng nhập và bấm Tiếp tục với Google.',
+    );
+  }
+  const contact = await accounts.getContact(user.uid);
+  if (!contact) throw new AppError('validation-failed', 'Tài khoản chưa đăng ký xong.');
 
   const wait = resendWaitSeconds(await accounts.getOtp(user.uid), now);
   if (wait > 0) {
@@ -68,9 +80,8 @@ export async function resendOtp(
   const code = generateOtp();
   // Mã mới thay mã cũ: đủ 5 lần thử, hạn 10 phút tính lại (A-2)
   await accounts.saveOtp(user.uid, newOtpRecord(user.uid, code, now));
-  const displayName = (await accounts.getDisplayName(user.uid)) ?? user.email;
   try {
-    await mailer.sendOtp(user.email, displayName, code);
+    await mailer.sendOtp(contact.email, contact.displayName, code);
   } catch (error) {
     await accounts.deleteOtp(user.uid).catch(() => undefined);
     logger.log('warn', 'Gửi lại email OTP thất bại', {

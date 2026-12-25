@@ -62,6 +62,15 @@ export interface ResendOtpResponse {
   retryAfterSec: number;
 }
 
+/**
+ * Output `200` của `POST /auth/google`. Có `customToken` thì client đăng nhập bằng token đó
+ * vì API đã tạo tài khoản mới; không có thì gọi `getIdToken(true)`.
+ */
+export interface GoogleSignInResponse {
+  status: 'active';
+  customToken?: string;
+}
+
 /** Input form AUTH-01 (US-AUTH-01). Chỉ kiểm định dạng; đăng nhập do Firebase Auth xử lý ở client. */
 export const loginInputSchema = z.object({
   email: z
