@@ -219,6 +219,7 @@ Các nhóm dưới đây trỏ tới bài kiểm thử cụ thể. Một bài t�
 | 25/12/2026 | Tìm địa điểm (FR-35, DEC-19) | như trên, Chromium 360 và 1280 px, `vercel build` | Lint, typecheck, build xanh. Test: shared 16/16, api 138/138, web 127/127 (tổng 281), Emulator 49/49. Gói deploy có `places.json`. Đi tay: tìm, lọc, đổi khu vực, thêm vào ngày 2, về lịch trình |
 | 25/12/2026 | In hoặc lưu PDF lịch trình (`feat/f-s2-08-in-lich-trinh`, F-S2-08, DEC-20) | `npm run lint && npm run typecheck && npm test && npm run build`, `npx prettier --check .` | Lint, format, typecheck, build xanh. Test: shared 16/16, api 134/134, web 130/130 (tổng 280/280) |
 | 25/12/2026 | Bình luận trong chuyến (`feat/f-s2-07-binh-luan`, F-S2-07, DEC-21) | `npm run lint && npm run typecheck && npm test && npm run build`, `npx prettier --check .`, `npm run test:emulator` | Lint, format, typecheck, build xanh. Test: shared 16/16, api 134/134, web 129/129 (tổng 279/279); Emulator 54/54 |
+| 25/12/2026 | Ghép in lịch trình và bình luận với bản có Tìm địa điểm | như trên, thêm Chromium 360 và 1280 px, hai tài khoản | Lint, typecheck, build xanh. Test: shared 16/16, api 138/138, web 140/140 (tổng 294), Emulator 55/55. Bản PDF A4 5 trang không cắt đôi hoạt động; gửi, báo lỗi 501 ký tự, xoá bình luận đạt |
 
 SMTP, Gemini, Nominatim và ảnh bản đồ dùng dữ liệu hoặc dịch vụ mô phỏng. Đã kiểm tra cả trường hợp bản đồ không tải được. Chưa gửi thư thật, đo chất lượng lịch AI thật, xác minh QR bằng ngân hàng, deploy hay UAT.
 
