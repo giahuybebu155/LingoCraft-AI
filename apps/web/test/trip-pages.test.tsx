@@ -1,13 +1,18 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Outlet, Route, Routes } from 'react-router';
 import { expect, it, vi } from 'vitest';
-import { BudgetPage, ExpensesPage, QRPage, SettlementPage } from '../src/pages/trip/BudgetPage';
-import { defaultRatios, type Expense, type Item, type TripView } from '@trekmate/shared';
+import { BudgetPage } from '../src/pages/trip/BudgetPage';
+import { ExpensesPage } from '../src/pages/trip/ExpensesPage';
+import { QRPage } from '../src/pages/trip/QRPage';
+import { SettlementPage } from '../src/pages/trip/SettlementPage';
+import { defaultRatios, type Expense, type Item, type Task, type TripView } from '@trekmate/shared';
 import { MapPage } from '../src/pages/trip/MapPage';
 import { ItineraryPage } from '../src/pages/trip/ItineraryPage';
 import { TasksPage } from '../src/pages/trip/TasksPage';
-import { MembersPage, OverviewPage, TripPage } from '../src/pages/trip/TripPage';
-import { InvitePage } from '../src/pages/user/TripsPage';
+import { MembersPage } from '../src/pages/trip/MembersPage';
+import { OverviewPage } from '../src/pages/trip/OverviewPage';
+import { TripPage } from '../src/pages/trip/TripPage';
+import { InvitePage } from '../src/pages/user/InvitePage';
 
 vi.mock('../src/lib/firestore', () => ({ db: {} }));
 vi.mock('firebase/firestore', () => ({
@@ -124,6 +129,32 @@ it('TC-COLLAB-03-07 (AC06): bộ chọn trạng thái trên mobile chỉ mở m�
   fireEvent.click(screen.getByRole('button', { name: 'Hoàn thành (1)' }));
   expect(section('Hoàn thành')).not.toHaveClass('max-tablet:hidden');
   expect(section('Cần làm')).toHaveClass('max-tablet:hidden');
+});
+it('TC-COLLAB-03-09: đang sửa việc mà người khác đổi trạng thái → thẻ ở yên, chữ đang gõ còn', () => {
+  const page = (status: Task['status']) => {
+    const task = { id: 'k1', title: 'Đặt vé', status, createdBy: 'u1', updatedBy: 'u2' };
+    const context = { trip: { ...trip, tasks: [task] }, owner: true, path: '', refresh: vi.fn() };
+    return (
+      <MemoryRouter>
+        <Routes>
+          <Route element={<Outlet context={context} />}>
+            <Route index element={<TasksPage />} />
+          </Route>
+        </Routes>
+      </MemoryRouter>
+    );
+  };
+  const column = () => screen.getByRole('heading', { name: 'Đặt vé' }).closest('section');
+  const { rerender } = render(page('todo'));
+  fireEvent.click(screen.getByRole('button', { name: 'Thao tác với Đặt vé' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Sửa' }));
+  fireEvent.change(screen.getByLabelText('Mô tả'), { target: { value: 'Ghế cạnh cửa sổ' } });
+  rerender(page('done'));
+  expect(screen.getByLabelText('Mô tả')).toHaveValue('Ghế cạnh cửa sổ');
+  expect(column()?.querySelector('h3')).toHaveTextContent('Cần làm');
+  expect(screen.getByLabelText('Trạng thái Đặt vé')).toHaveValue('done');
+  fireEvent.click(screen.getByRole('button', { name: 'Huỷ' }));
+  expect(column()?.querySelector('h3')).toHaveTextContent('Hoàn thành');
 });
 it('TC-PLAN-02-11 (AC05, DEF-09): cảnh báo trùng giờ theo ngày sẽ lưu, không theo ngày đang xem', () => {
   const item = { order: 0, verified: false, source: 'manual' as const };
