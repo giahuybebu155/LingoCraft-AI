@@ -9,6 +9,7 @@ import { accountRoutes } from './accounts.js';
 import { adminRoutes } from './admin.js';
 import { authRouter } from './auth.js';
 import { budgetRoutes } from './budget.js';
+import { commentRoutes } from './comments.js';
 import { healthRouter } from './health.js';
 import { itineraryRoutes } from './itinerary.js';
 import { meRouter } from './me.js';
@@ -22,7 +23,16 @@ export interface RouteContext {
 }
 
 export function registerRoutes(api: Router, ctx: RouteContext): void {
-  for (const name of ['uid', 'tripId', 'itemId', 'taskId', 'code', 'requestId', 'expenseId'])
+  for (const name of [
+    'uid',
+    'tripId',
+    'itemId',
+    'taskId',
+    'code',
+    'requestId',
+    'expenseId',
+    'commentId',
+  ])
     api.param(name, (_req, _res, next, value) =>
       next(
         idSchema.safeParse(value).success
@@ -38,4 +48,5 @@ export function registerRoutes(api: Router, ctx: RouteContext): void {
   tripRoutes(api, ctx);
   itineraryRoutes(api, ctx);
   budgetRoutes(api, ctx);
+  commentRoutes(api, ctx);
 }

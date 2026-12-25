@@ -5,3 +5,4 @@ export * from './auth.js';
 export * from './mvp.js';
 export * from './budget.js';
 export * from './place.js';
+export * from './comment.js';

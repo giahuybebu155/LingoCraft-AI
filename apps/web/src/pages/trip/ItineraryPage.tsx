@@ -221,6 +221,9 @@ export function ItineraryPage() {
               Tìm địa điểm
             </Link>
           )}
+          <Link className="inline-flex min-h-11 items-center" to="../print">
+            In hoặc lưu PDF
+          </Link>
         </div>
         {owner && (
           <div className="flex gap-2 max-tablet:w-full max-tablet:text-sm">

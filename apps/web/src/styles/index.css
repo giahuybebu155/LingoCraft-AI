@@ -300,3 +300,45 @@
     @apply from-ink/80 absolute inset-x-0 bottom-0 bg-linear-to-t to-transparent px-4 pt-10 pb-3 text-xs text-white;
   }
 }
+
+/* F-S2-08, DEC-20: bản in khổ A4 bằng window.print(), ẩn điều hướng và không cắt đôi hoạt động */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+  body {
+    background: var(--color-surface);
+  }
+  header,
+  nav,
+  .skip,
+  .tabs,
+  .no-print,
+  button,
+  .btn {
+    display: none !important;
+  }
+  .trip:has(.print-sheet) > :not(:has(.print-sheet)) {
+    display: none !important;
+  }
+  .wrap,
+  main.wrap,
+  .narrow,
+  .trip {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+  .print-day > h3 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  .print-item {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .card {
+    box-shadow: none;
+  }
+}

@@ -170,6 +170,9 @@ Loại: **U** unit · **I** integration API (phụ thuộc giả) · **E** integ
 | TC-WEB-API-02 | api-spec §5 | C | Lỗi đúng dạng → `ApiError` giữ `code`, trường thêm | `apps/web/test/api-client.test.ts` | ✅ |
 | TC-WEB-API-03 | api-spec §5 | C | Mã lạ hoặc mất mạng → `internal` | `apps/web/test/api-client.test.ts` | ✅ |
 | TC-SHARED-01…03 | api-spec §5 | U | Mã lỗi viết thường gạch nối, HTTP 4xx/5xx, `isErrorCode` | `packages/shared/test/errors.test.ts` | ✅ |
+| TC-PRINT-01-01…06 | F-S2-08, DEC-20 | C | Link "In hoặc lưu PDF" hiện cho mọi thành viên; trang in đủ thông tin chuyến và mọi ngày theo thứ tự; bấm In gọi `window.print()`; ngày trống ghi "Chưa có hoạt động"; chuyến chưa có lịch có link quay về Lịch trình; CSS `@media print` khổ A4, ẩn điều hướng và chống cắt đôi hoạt động | `apps/web/test/print-page.test.tsx` | ✅ |
+| TC-COMMENT-01-01…06 | F-S2-07, DEC-21 | E | Chưa đăng nhập 401, ngoài chuyến 403; gửi/xem mới nhất trước với tên từ phiên đăng nhập; rỗng hoặc > 500 ký tự 400; người viết và Organizer xoá được, thành viên khác 403; giới hạn 50 bình luận mới nhất; `/shared/:code` không trả bình luận | `apps/api/test/emulator/comments.emulator.test.ts` | ✅ |
+| TC-COMMENT-01-07…12 | F-S2-07, DEC-21 | C | Mục Bình luận cuối trang Tổng quan hiện tên, giờ, nội dung; lỗi rỗng/quá dài hiện dưới ô nhập và giữ chữ; gửi/lỗi mạng; quyền hiện nút Xoá và xác nhận trước khi xoá; lỗi tải có Thử lại | `apps/web/test/comments.test.tsx` | ✅ |
 
 ### 2.1. Đối chiếu các luồng trên nhánh feat/trekmate-mvp-integration
 
@@ -214,6 +217,9 @@ Các nhóm dưới đây trỏ tới bài kiểm thử cụ thể. Một bài t�
 | 25/12/2026 | Lịch AI đã tạo (DEC-16) | như trên, thêm Chromium 360 và 1280 px | Lint, typecheck, build xanh. Test: shared 16/16, api 129/129, web 117/117 (262/262); Emulator 40/40. Hết lượt, mở lịch cũ và áp dụng lại được, không tràn ngang |
 | 25/12/2026 | Link chỉ để xem (FR-34, DEC-17) | như trên, Chromium 360 và 1280 px | Lint, typecheck, build xanh. Test: shared 16/16, api 129/129, web 121/121 (tổng 266), Emulator 41/41. Đi tay: tạo, sao chép, khách mở, tắt link |
 | 25/12/2026 | Tìm địa điểm (FR-35, DEC-19) | như trên, Chromium 360 và 1280 px, `vercel build` | Lint, typecheck, build xanh. Test: shared 16/16, api 138/138, web 127/127 (tổng 281), Emulator 49/49. Gói deploy có `places.json`. Đi tay: tìm, lọc, đổi khu vực, thêm vào ngày 2, về lịch trình |
+| 25/12/2026 | In hoặc lưu PDF lịch trình (`feat/f-s2-08-in-lich-trinh`, F-S2-08, DEC-20) | `npm run lint && npm run typecheck && npm test && npm run build`, `npx prettier --check .` | Lint, format, typecheck, build xanh. Test: shared 16/16, api 134/134, web 130/130 (tổng 280/280) |
+| 25/12/2026 | Bình luận trong chuyến (`feat/f-s2-07-binh-luan`, F-S2-07, DEC-21) | `npm run lint && npm run typecheck && npm test && npm run build`, `npx prettier --check .`, `npm run test:emulator` | Lint, format, typecheck, build xanh. Test: shared 16/16, api 134/134, web 129/129 (tổng 279/279); Emulator 54/54 |
+| 25/12/2026 | Ghép in lịch trình và bình luận với bản có Tìm địa điểm | như trên, thêm Chromium 360 và 1280 px, hai tài khoản | Lint, typecheck, build xanh. Test: shared 16/16, api 138/138, web 140/140 (tổng 294), Emulator 55/55. Bản PDF A4 5 trang không cắt đôi hoạt động; gửi, báo lỗi 501 ký tự, xoá bình luận đạt |
 
 SMTP, Gemini, Nominatim và ảnh bản đồ dùng dữ liệu hoặc dịch vụ mô phỏng. Đã kiểm tra cả trường hợp bản đồ không tải được. Chưa gửi thư thật, đo chất lượng lịch AI thật, xác minh QR bằng ngân hàng, deploy hay UAT.
 

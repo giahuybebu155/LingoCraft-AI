@@ -5,6 +5,7 @@ import { BudgetLevel } from '../../components/BudgetLevel';
 import { Icon, type IconName } from '../../components/Icon';
 import { Avatar, date, money } from '../../components/ui';
 import { TripForm } from '../user/TripForm';
+import { Comments } from './Comments';
 import { openingDay, tripDay, useTrip } from './trip-context';
 
 const PREVIEW = 4;
@@ -134,6 +135,7 @@ export function OverviewPage() {
           )}
         </>
       )}
+      <Comments />
     </>
   );
 }
