@@ -55,10 +55,10 @@ describe('AUTH-01 Đăng nhập', () => {
     expect(login).toHaveBeenCalledWith('an.sv@example.test', 'Matkhau2026');
   });
 
-  it('TC-AUTH-01-09 (AC01): mở /app/trips khi chưa đăng nhập → AUTH-01, đăng nhập xong quay lại đúng đường dẫn', async () => {
+  it('TC-AUTH-01-09 (AC01): mở /app/preferences khi chưa đăng nhập → AUTH-01, đăng nhập xong vào danh sách chuyến', async () => {
     vi.mocked(currentEmail).mockResolvedValueOnce(null);
     mockApi([200, me('active')], [200, me('active')], [200, []]);
-    renderAt('/app/trips?tab=past');
+    renderAt('/app/preferences');
     expect(await screen.findByRole('heading', { name: 'Đăng nhập' })).toBeInTheDocument();
     fillAndSubmit();
     expect(await screen.findByText('Bạn chưa có chuyến nào')).toBeInTheDocument();
@@ -177,6 +177,21 @@ it('TC-COLLAB-01-08: khách đăng nhập xong quay lại đúng lời mời', a
   await screen.findByRole('heading', { name: 'Đăng nhập' });
   fillAndSubmit();
   await screen.findByRole('alert');
+  expect(calls.mock.calls.at(-1)?.[0]).toBe('/api/v1/invites/abc123');
+});
+
+it('TC-COLLAB-01-11 (US-COLLAB-01-AC03): hết phiên ở trang lời mời → đăng nhập lại về đúng lời mời', async () => {
+  const calls = mockApi(
+    [200, me('active')],
+    [401, { error: { code: 'session-expired', message: 'Phiên đã hết hạn.' } }],
+    [200, me('active')],
+    [200, me('active')],
+    [404, { error: { code: 'not-found', message: 'Lời mời không còn.' } }],
+  );
+  renderAt('/invite/abc123');
+  fireEvent.click(await screen.findByRole('link', { name: 'Về trang đăng nhập' }));
+  fillAndSubmit();
+  expect(await screen.findByText('Lời mời không còn.')).toBeVisible();
   expect(calls.mock.calls.at(-1)?.[0]).toBe('/api/v1/invites/abc123');
 });
 
