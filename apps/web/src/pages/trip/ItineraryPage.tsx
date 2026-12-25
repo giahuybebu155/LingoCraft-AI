@@ -212,8 +212,11 @@ export function ItineraryPage() {
         <h2 id="ngay" tabIndex={-1} className="outline-none">
           Ngày {day} / {dayCount(trip)}
         </h2>
-        <Link className="mr-auto inline-flex min-h-11 items-center" to={'../map?day=' + day}>
+        <Link className="inline-flex min-h-11 items-center" to={'../map?day=' + day}>
           Xem bản đồ ngày {day}
+        </Link>
+        <Link className="mr-auto inline-flex min-h-11 items-center" to="../print">
+          In hoặc lưu PDF
         </Link>
         {owner && (
           <div className="flex gap-2 max-tablet:w-full max-tablet:text-sm">

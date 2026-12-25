@@ -37,6 +37,7 @@ const ItineraryPage = lazyPage(() =>
   import('../pages/trip/ItineraryPage').then((m) => m.ItineraryPage),
 );
 const MapPage = lazyPage(() => import('../pages/trip/MapPage').then((m) => m.MapPage));
+const PrintPage = lazyPage(() => import('../pages/trip/PrintPage').then((m) => m.PrintPage));
 const BudgetPage = lazyPage(() => import('../pages/trip/BudgetPage').then((m) => m.BudgetPage));
 const ExpensesPage = lazyPage(() =>
   import('../pages/trip/ExpensesPage').then((m) => m.ExpensesPage),
@@ -78,6 +79,7 @@ export function AppRoutes() {
             <Route path="members" element={<MembersPage />} />
             <Route path="tasks" element={<TasksPage />} />
             <Route path="itinerary" element={<ItineraryPage />} />
+            <Route path="print" element={<PrintPage />} />
             <Route path="ai" element={<AIPage />} />
           </Route>
         </Route>
